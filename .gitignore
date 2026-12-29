@@ -1,0 +1,25 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+dist/
+build/
+.DS_Store
+
+# Raw upstream catalog snapshots and private vendor enrichment caches must not be committed
+data/
+docs/enrichment_*.json
+
+# Compiled LaTeX artifacts (distributed via GitHub Releases, not tracked in Git)
+paper/build/
+paper/*.pdf
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.fls
+paper/*.fdb_latexmk

@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+title: "mcp-sifter: Zero-Training 3-Stage Conformal MCP Router and Runtime Safety Proxy"
+message: "If you use mcp-sifter in your software, benchmarks, or research, please cite it using the metadata from this file."
+type: software
+version: "0.2.1"
+date-released: "2026-12-29"
+# doi: automatically assigned by Zenodo upon publishing GitHub Release v0.2.1
+authors:
+  - family-names: "Zhang"
+    given-names: "Cong"
+    affiliation: "Independent Researcher"
+    website: "https://bakeyzhang.dev"
+license: Apache-2.0
+repository-code: "https://github.com/yes999zc/mcp-sifter"
+url: "https://mcpsifter.bakeyzhang.dev"
+abstract: >-
+  Zero-training open-source Model Context Protocol (MCP) tool catalog denoiser,
+  3-stage conformal router (Stage-0 schema denoising and offline multi-view intent
+  enrichment, Stage-1 online ridge-whitened MaxSim retrieval, and Stage-1.5
+  cross-encoder reranking with multi-clause Boole conformal pruning and ID-calibrated
+  OOV abstention), and transparent safety proxy featuring schema-agnostic loop
+  interception (LoopGuard) and two-tier secret/sink taint isolation (TaintGuard),
+  evaluated across a 240-tool 7-server open-source MCP catalog, an anonymized
+  1,010-tool live commercial snapshot (Catalog-1010), and a 100-trajectory proxy
+  red-team suite.
+keywords:
+  - mcp
+  - model-context-protocol
+  - tool-routing
+  - schema-denoising
+  - online-ridge-whitening
+  - conformal-prediction
+  - loop-detection
+  - prompt-injection-defense

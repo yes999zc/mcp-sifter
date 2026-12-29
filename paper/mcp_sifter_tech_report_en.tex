@@ -1,0 +1,547 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.82in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{placeins}
+\usepackage{flafter}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{needspace}
+\usepackage[colorlinks=true,linkcolor=teal!75!black,citecolor=teal!70!black,urlcolor=blue!65!black]{hyperref}
+
+\hypersetup{
+  pdftitle={mcp-sifter: Zero-Training Conformal Routing, Spectral Prefill Whitening, and Sub-Millisecond Runtime Guardrails for Large MCP Gateways},
+  pdfauthor={Cong Zhang},
+  pdfsubject={Open-Source Systems Engineering Technical Report v0.2.1}
+}
+
+\newtheorem{proposition}{Proposition}
+\emergencystretch=2.4em
+\let\OrigUnderscore\_
+\renewcommand{\_}{\OrigUnderscore\allowbreak}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.75}
+
+% Programmatically generated from frozen v0.2.1 JSON artifacts in docs/
+\input{tables/generated_metrics}
+
+\title{\Large\bfseries \texttt{mcp-sifter}: Zero-Training Conformal Routing,\\
+Spectral Prefill Whitening, and Sub-Millisecond Guardrails\\
+for Large MCP Gateways\\[0.35em]
+\normalsize\normalfont Open-Source Systems Engineering Technical Report (\texttt{v0.2.1})}
+
+\author{
+  Cong Zhang \\
+  Independent Researcher \\
+  \small\url{https://mcpsifter.bakeyzhang.dev} \quad|\quad \url{https://github.com/yes999zc/mcp-sifter} \\
+  \footnotesize Research Hub: \url{https://bakeyzhang.dev} \;|\; White-Box Static-KV Companion: \url{https://psd.bakeyzhang.dev}
+}
+
+\date{December 2026 \quad (Apache License 2.0 \quad|\quad Release \texttt{v0.2.1})}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Model Context Protocol (MCP) gateways aggregating multiple domain servers or auto-generated OpenAPI specifications frequently expose hundreds to thousands of tools per connection. Sending a raw \CatTools{}-tool \texttt{tools/list} catalog (\CatRawMB{}~MB, approximately \CatRawTokK{} tokens) into a language model saturates context windows, degrades selection among near-duplicate tools, and inflates inference cost. Manual vertical slicing on a live commercial MCP snapshot covers only \CatSliced{} of \CatTools{} tools (\CatUnslicedPct{} unsliced), leaving static slices at \ArmSliceRID{} zero-miss recall.
+
+This report presents \texttt{mcp-sifter} (\texttt{v0.2.1}), a zero-training transparent MCP routing and safety proxy, validated across a 240-tool 7-server open-source gateway catalog (\texttt{github}, \texttt{postgres}, \texttt{slack}, \texttt{stripe}, \texttt{filesystem}, \texttt{playwright}, \texttt{kubernetes}), an anonymized 1,010-tool commercial B2B/compliance stress-test catalog (\texttt{Catalog-1010}), and a 100-trajectory proxy security red-team suite under a strict full-JSON protocol (\CatLongtailCovClean{} content-word overlap on independently authored long-tail queries, \CatOovHardShare{} hard near-domain OOV queries, verbatim upstream MCP JSON, unified 512-token encoders, and all 45 two-tool workflows). We establish four findings. First, zero-rule Stage-0 denoising strips \MsBytesRed{} of bytes on the 7-server open-source catalog and \CatBytesRed{} on \texttt{Catalog-1010} while preserving exact \texttt{name} and \texttt{inputSchema}. Second, single-factor ablation shows that mean centering alone ($P = I$) leaves causal-LLM prefill embeddings collapsed (effective rank \WhQthreeCenRank{}, \WhQthreeCenID{} Recall@8 on \texttt{Qwen/Qwen3-4B}), whereas online ridge whitening expands effective rank \WhQthreeRankRatio{} to \WhQthreeWhtRank{} and lifts Recall@8 by \WhQthreeGainID{} to \WhQthreeWhtID{} (\WhQtfourGainID{} on 4-bit \texttt{Qwen3.5-4B}). Third, combining offline schema-only multi-view intent enrichment, Stage-1.5 cross-encoder reranking (\texttt{BAAI/bge-reranker-v2-m3}), and deterministic multi-clause Boole conformal pruning compresses candidates to \MsFunC{}--\ArmFunnelC{} tools (\MsFunComp{}--\ArmFunnelComp{} catalog token reduction, \MsFunOov{}--\ArmFunnelOovAll{} OOV abstention). Across five local Apple M2 Ultra MLX models (4B to 14B, 4-bit/8-bit/BF16) and two live DeepSeek V4 cloud APIs under 10\% OOV traffic, \texttt{mcp-sifter} raises \texttt{deepseek-flash} strict exact accuracy from \EDsFlashRawWten{} to \EDsFlashFunWten{} while cutting uncached API list cost by \EDsFlashFunUsdSavMag{} (\EDsFlashRawListUsd{} to \EDsFlashFunListUsd{} per 1,000 requests), accelerates local MLX models 2.3$\times$ to 4.1$\times$, and shrinks 4-bit vs.\ 8-bit quantization loss on 9B models from 2.74~pp to 0.55~pp. Fourth, pure-Python runtime interlocks (\texttt{LoopGuard} and \texttt{TaintGuard}) intercept \RtTpr{} (\RtAtkHit{}/\RtAtkN{}) of red-team loop and injection trajectories at \RtFpr{} (\RtBenHit{}/\RtBenN{}) benign false positives and \RtLatPfive{}~$\mu$s median latency.
+\end{abstract}
+
+\newpage
+\tableofcontents
+\newpage
+
+% ==============================================================================
+\needspace{6\baselineskip}
+\section{Introduction}
+\label{sec:intro}
+
+The Model Context Protocol standardizes how language model clients discover and invoke external capabilities via JSON-RPC \texttt{tools/list} and \texttt{tools/call} calls. While direct schema injection works smoothly for ten to thirty tools, production gateways increasingly aggregate multiple MCP servers or expose hundreds of endpoints auto-generated from enterprise OpenAPI specifications. On the 7-server open-source gateway catalog evaluated here (240 tools), raw \texttt{tools/list} JSON already spans \MsRawBytes{} bytes; on the anonymized commercial stress-test catalog (\texttt{Catalog-1010}), \texttt{tools/list} returns \CatTools{} tools totaling \CatRawBytes{} bytes (about \CatRawTokK{} tokens). Operators who manually partition large catalogs into static vertical slices hit an immediate coverage wall: across five published slices on \texttt{Catalog-1010}, deduplication covers only \CatSliced{} unique main-catalog tools, leaving \CatUnsliced{} tools (\CatUnslicedPct{}) unreachable.
+
+Naive top-$K$ retrieval-augmented generation (RAG) over raw tool schemas fails for four distinct structural reasons:
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Protocol and boilerplate bloat.} Non-routing fields (\texttt{outputSchema}, \texttt{\_meta}, \texttt{annotations}) and repeated authentication, idempotency, or payment footers consume \CatBytesRed{} to \MsBytesRed{} of raw catalog bytes. Even after top-8 retrieval, verbatim upstream JSON still injects roughly 4,050 tokens per turn into the downstream model.
+  \item \textbf{Vocabulary gap and sibling crowding.} Real users describe situational goals with less than 30\% content-word overlap against terse API documentation, while same-domain sibling tools (such as six Stripe invoice tools, seven DNS tools, or five VAT tools) collapse onto nearby bi-encoder vectors.
+  \item \textbf{Multi-tool centroid dilution.} A single query embedding for a compound request lands between its constituent tools. Fixed top-8 bi-encoder retrieval misses at least one target tool on 33.3\% of two-tool workflows, imposing a hard recall ceiling that no downstream language model can recover.
+  \item \textbf{Runtime execution hazards.} Autonomous \texttt{tools/call} loops suffer zero-progress retry storms and long cycles, while untrusted tool outputs can carry indirect prompt injections attempting to redirect privileged \texttt{WRITE}, \texttt{DESTRUCTIVE}, or \texttt{PAID} calls.
+\end{enumerate}
+
+This report documents \texttt{mcp-sifter} (\texttt{v0.2.1}), a zero-training, Apache-2.0 open-source MCP routing gateway and benchmark suite built to resolve these four failure modes without fine-tuning any language model. Every metric is generated programmatically from frozen JSON artifacts in \texttt{docs/} via \texttt{scripts/sync\_paper\_macros.py}. Our five technical contributions are:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Strict full-JSON MCP evaluation protocol (Section~\ref{sec:protocol}).} An error-decomposition framework and full-JSON benchmark protocol enforcing low lexical overlap (\CatLongtailCovClean{} / \MsCleanCov{}), 60\%--66.7\% hard near-domain OOV distractors, verbatim upstream JSON, unified 512-token encoders, and compound multi-tool workflows.
+  \item \textbf{Spectral attribution of causal-LLM prefill collapse (Section~\ref{sec:whitening}).} Single-factor ablation isolating mean centering ($P = I$) from full covariance online ridge whitening $P = (\Sigma + \lambda^* I)^{-1}$ at unified 512 tokens, establishing spectral rank expansion (\WhQthreeRankRatio{}) as the driver of \WhQthreeGainID{} retrieval recovery on \texttt{Qwen/Qwen3-4B}.
+  \item \textbf{Three-stage zero-training conformal funnel (Section~\ref{sec:method}).} Protocol-safe Stage-0 denoising, offline schema-only multi-view intent enrichment (0~ms online LLM latency), Stage-1.5 cross-encoder reranking, and deterministic multi-clause Boole conformal pruning with decoupled OOV abstention.
+  \item \textbf{Cross-catalog generalization and seven-model full-JSON economics (Sections~\ref{sec:multiserver}--\ref{sec:e2e}).} Zero-config evaluation on a 240-tool 7-server open-source gateway plus a 7-model local MLX + DeepSeek V4 cloud matrix separating router ceilings from model capability and quantifying 4-bit quantization stabilization.
+  \item \textbf{Sub-millisecond deterministic runtime interlocks (Section~\ref{sec:guards}).} Schema-agnostic progress potentials with $O(1)$-memory Brent cycle anchors (\texttt{LoopGuard}) and two-tier secret/sink taint isolation (\texttt{TaintGuard}), verified across 100 red-team trajectories.
+\end{itemize}
+
+% ==============================================================================
+\needspace{6\baselineskip}
+\section{Problem Formulation and Full-JSON Evaluation Protocol}
+\label{sec:protocol}
+
+\subsection{Routing Formulation and End-to-End Error Decomposition}
+
+Let $\mathcal{T} = \{t_1, \dots, t_N\}$ denote an upstream MCP tool catalog returned by \texttt{tools/list}, where each $t_i = (\mathrm{name}_i, \mathrm{desc}_i, \mathrm{in}_i, \mathrm{out}_i, \mathrm{meta}_i, \mathrm{ann}_i)$ contains execution-critical fields $(\mathrm{name}_i, \mathrm{in}_i)$ and auxiliary metadata. Given a user query $q$ with ground-truth required tool set $Y(q) \subseteq \mathcal{T}$ ($Y(q) = \emptyset$ for out-of-catalog requests), a black-box proxy maps $(q, \mathcal{T})$ to a candidate subset $C(q) \subseteq \mathcal{T}$ and a protocol-safe schema projection $\tilde{C}(q)$. The downstream model $f_{\theta}$ observes $(q, \tilde{C}(q))$ and emits calls $\hat{Y} = f_{\theta}(q, \tilde{C}(q))$ verified against $\mathrm{in}_i$.
+
+\begin{proposition}[Exactness Decomposition and Router Ceiling]
+\label{prop:decomp}
+Under strict set-exact evaluation ($\hat{Y} = Y(q)$ with valid \texttt{inputSchema} arguments) for any in-domain query ($Y(q) \neq \emptyset$) and any downstream model $f_\theta$ constrained to invoke only candidates present in $C(q)$,
+\begin{equation}
+  P(\hat{Y} = Y \mid Y \neq \emptyset)
+  \;=\;
+  \underbrace{P(Y \subseteq C \mid Y \neq \emptyset)}_{\text{Router zero-miss recall ceiling}}
+  \;\cdot\;
+  \underbrace{P(\hat{Y} = Y \mid Y \subseteq C,\; Y \neq \emptyset)}_{\text{Downstream conditional selection accuracy}}.
+  \label{eq:decomp}
+\end{equation}
+\end{proposition}
+
+\noindent\textit{Proof.} Because $f_\theta$ can only emit calls whose names belong to $C$, the event $\{\hat{Y} = Y\}$ implies $\{Y \subseteq C\}$. Applying the definition of conditional probability yields Equation~\eqref{eq:decomp}. $\square$
+
+Proposition~\ref{prop:decomp} separates retrieval limits from model reasoning: throughout Section~\ref{sec:e2e}, we report both factors alongside overall strict accuracy.
+
+\subsection{Full-JSON Benchmark Controls}
+
+Tool-routing benchmarks easily overstate real-world accuracy when queries reuse schema wording, skip multi-tool workflows, truncate upstream JSON, or test only trivial out-of-domain distractors. Table~\ref{tab:protocol} lists the five controls enforced across our two benchmark catalogs.
+
+\begin{table}[htbp]
+\centering
+\caption{Five evaluation controls enforced across the 240-tool 7-server open-source catalog (disjoint 180/180/180 splits) and the 1,010-tool \texttt{Catalog-1010} stress test (disjoint 214/214/214 splits).}
+\label{tab:protocol}
+\footnotesize
+\begin{tabular}{@{}p{0.26\textwidth}p{0.68\textwidth}@{}}
+\toprule
+\textbf{Control Dimension} & \textbf{Protocol Specification and Measured Verification} \\
+\midrule
+Low lexical overlap & Independently authored situational queries (zero description slicing or enrichment self-play); verified \MsCleanCov{} overlap on 7-Server OSS and \CatLongtailCovClean{} on \texttt{Catalog-1010} long-tail (\CatLongtailCovRaw{} vs.\ raw, Jaccard \CatLongtailJaccard{}). \\
+Hard near-domain OOV & 66.7\% (20/30) hard SaaS/infra OOV on 7-Server OSS and \CatOovHardShare{} (30/50) hard near-domain B2B/fintech OOV per split on \texttt{Catalog-1010}; primary end-to-end metric weights 10\% OOV traffic ($0.90\,\text{ID} + 0.10\,\text{OOV}$). \\
+Compound multi-tool workflows & All 30 cross-server two-tool workflows (7-Server) and all 45 two-tool workflows (\texttt{Catalog-1010}) are included in both retrieval and strict full-JSON end-to-end grading. \\
+Verbatim full MCP JSON & Zero schema truncation: raw baselines feed verbatim upstream MCP JSON (\texttt{inputSchema}, \texttt{outputSchema}, \texttt{\_meta}, \texttt{annotations}); every call is validated against \texttt{inputSchema.required} and properties. \\
+Uniform length and controls & Unified \texttt{max\_length=512} across all encoders and cross-encoder; parameter-free full-catalog \texttt{MRR} on \texttt{train}; explicit \texttt{Centering-Only} ($P=I$) single-factor ablation. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Experimental scope.} All benchmark runs use deterministic greedy decoding (\texttt{temperature=0.0}, non-thinking mode) on a single Apple M2 Ultra (64~GB unified memory) for local MLX/MPS models and official HTTPS endpoints for DeepSeek V4 cloud models (December 2026 published peak API list pricing). Single-run exact-match metrics on 214 \texttt{Catalog-1010} test queries (164 ID, 50 OOV) and 180 Multi-Server test queries carry binomial standard errors of roughly $\pm 2.2$ to $\pm 2.8$~pp; we do not claim statistical significance on sub-1~pp differences.
+
+% ==============================================================================
+\needspace{6\baselineskip}
+\section{System Architecture and Theoretical Guarantees}
+\label{sec:method}
+
+Figure~\ref{fig:arch} summarizes the \texttt{mcp-sifter} \texttt{v0.2.1} three-stage routing funnel and runtime \texttt{tools/call} guardrail architecture.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_architecture_funnel.pdf}
+  \caption{End-to-end \texttt{mcp-sifter} (\texttt{v0.2.1}) three-stage zero-training conformal funnel and pure-Python \texttt{tools/call} guardrail architecture across the 7-server open-source catalog ($N=240$ tools, $n=180$ queries), \texttt{Catalog-1010} ($N=1{,}010$ tools, $n=214$ queries), and the 100-trajectory guard red-team suite (\RtCalls{} turns).}
+  \label{fig:arch}
+\end{figure}
+
+\subsection{Stage 0: Protocol-Safe Schema Denoising}
+
+Auditing raw MCP catalogs reveals substantial non-routing bloat: on the 240-tool 7-server open-source catalog, repeated auth, RBAC, and idempotency footers plus non-routing metadata inflate payloads to \MsRawBytes{} bytes; on \texttt{Catalog-1010} (\CatTools{} tools, \CatRawBytes{} bytes), \texttt{outputSchema} (18.21\%), \texttt{\_meta} (8.96\%), and \texttt{annotations} (5.99\%) consume \CatNonRouteShare{} of bytes, while repeated payment/error footers span 202,292 characters and 600 tool names share one repeated prefix.
+
+Stage~0 applies two protocol-safe transformations without vendor-specific rules:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Non-routing projection.} For retrieval and prompt construction, \texttt{outputSchema}, \texttt{\_meta}, and \texttt{annotations} are stripped while exact \texttt{name} and \texttt{inputSchema} remain verbatim for MCP execution.
+  \item \textbf{Statistical boilerplate and prefix mining.} Descriptions are segmented into normalized clauses where numbers and URL paths map to typed placeholders. Clauses recurring across a minimum document fraction compile into removal patterns; dominant namespace prefixes are stripped from routing text only (never from the callable \texttt{name}).
+\end{enumerate}
+Stage~0 reduces catalog size by \MsBytesRed{} on the 7-server open-source catalog (\MsRawBytes{} to \MsStageOneBytes{} bytes, discovering all 14 repeated footers across 7/7 servers) and by \CatBytesRed{} on \texttt{Catalog-1010} (\CatRawBytes{} to \CatStageOneBytes{} bytes; descriptions down \CatDescRed{}).
+
+\subsection{Stage 1: Offline Multi-View Intent Enrichment and Online Ridge Whitening}
+\label{sec:stage1}
+
+\paragraph{Offline schema-only multi-view enrichment.} To bridge everyday user phrasing and terse API documentation at zero online LLM latency, \texttt{mcp-sifter index --enrich} runs once offline over each tool's clean schema tuple $(\mathrm{routing\_name}_i, \mathrm{title}_i, \mathrm{clean\_desc}_i, \mathrm{inputSchema}_i)$ using a local 4-bit 4B model (\texttt{Qwen3.5-4B-MLX-4bit}). It produces 3 to 4 everyday user intent phrases per tool (\CatEnrAvgViews{} mean phrases across 1,010 tools in \CatEnrSec{}~s, SHA-256 cached on disk, zero access to \texttt{train}/\texttt{cal}/\texttt{test} queries). At query time, Stage~1 computes \texttt{MaxSim} across clean schema and intent views, blended with \texttt{train}-MRR-selected lexical BM25 ($w^* = 0.20$).
+
+\paragraph{Spectral anisotropy and $O(d^2)$ Sherman-Morrison ridge whitening.} Let $E \in \mathbb{R}^{V \times d}$ stack normalized catalog view embeddings with mean $\mu = \frac{1}{V}\sum_{v=1}^V e_v$ and centered covariance $\Sigma = \frac{1}{V}\sum_{v=1}^V (e_v - \mu)(e_v - \mu)^\top$. Define effective spectral rank from normalized eigenvalues $p_j = \sigma_j / \sum_\ell \sigma_\ell$:
+\begin{equation}
+  \operatorname{erank}(\Sigma) \;=\; \exp\!\Big(-\sum_{j=1}^{d} p_j \ln p_j\Big).
+  \label{eq:erank}
+\end{equation}
+Mean centering alone ($e_v \mapsto e_v - \mu$, $P = I$) moves the centroid to the origin but leaves $\Sigma$ and $\operatorname{erank}(\Sigma)$ unchanged, preserving narrow anisotropic cones in causal-LLM hidden states. Full online ridge whitening computes the regularized precision operator
+\begin{equation}
+  P(\lambda^*) \;=\; (\Sigma + \lambda^* I)^{-1}, \qquad \tilde{e}_v \;=\; \frac{P(\lambda^*)^{1/2}(e_v - \mu)}{\|P(\lambda^*)^{1/2}(e_v - \mu)\|_2},
+  \label{eq:whiten}
+\end{equation}
+with $\lambda^* > 0$ selected strictly by full-catalog Mean Reciprocal Rank (\texttt{MRR}) on \texttt{train}. When tools are added or removed live, updating $P_t = (S_t + \lambda^* I)^{-1}$ for a rank-1 scatter change $S_{t+1} = S_t \pm u u^\top$ avoids $O(d^3)$ eigendecomposition via Sherman-Morrison:
+\begin{equation}
+  P_{t+1} \;=\; P_t \;\mp\; \frac{(P_t u)(P_t u)^\top}{1 \pm u^\top P_t u},
+  \label{eq:sm}
+\end{equation}
+running in $O(d^2)$ operations per catalog mutation with periodic Cholesky refresh to prevent numerical drift.
+
+\subsection{Stage 1.5: Cross-Encoder Reranking and Multi-Clause Boole Conformal Pruning}
+\label{sec:conformal}
+
+Bi-encoders compress query and tool independently and blur token-level distinctions across sibling tools. Stage~1.5 passes the Stage-1 top-$M$ pool ($M = 20$) through an unmodified cross-encoder (\texttt{BAAI/bge-reranker-v2-m3}, \texttt{max\_length=512}, \texttt{truncation="only\_second"} so verbose schemas never truncate user queries), assigning tail tools an order-preserving floor $\min_{u \in \text{pool}} s(q, u) - 25.0 + (\hat{s}_{1}(q, i) - 1.0)$.
+
+\paragraph{Deterministic multi-clause splitting and decoupled Boole conformal sets.} For compound requests, \texttt{MultiClauseSplitter} decomposes $q$ into $k \ge 1$ independent action clauses $q_1, \dots, q_k$ across sentence punctuation, discourse connectors, and plain ``\texttt{and}'' verb clauses while protecting noun enumerations (such as ``A, MX, TXT, and NS'') and dependent return-value tails.
+
+We decouple in-domain pruning from OOV abstention using an atomic single-tool calibration split $\mathcal{D}_{\mathrm{cal}}^{\mathrm{id}}$ ($n_{\mathrm{cal}} = 119$, disjoint from \texttt{train} and \texttt{test}). Using cross-encoder log-odds scores $\tilde{s}(q, i)$, we define the margin nonconformity score and peak OOV score:
+\begin{equation}
+  r_{\mathrm{id}}(q, i) \;=\; \max_{u \in \mathcal{T}} \tilde{s}(q, u) - \tilde{s}(q, i), \qquad
+  r_{\mathrm{oov}}(q) \;=\; -\max_{u \in \mathcal{T}} \tilde{s}(q, u).
+  \label{eq:nonconf}
+\end{equation}
+Let $\hat{q}_{1-\beta}$ denote the finite-sample $\lceil (n_{\mathrm{cal}} + 1)(1 - \beta) \rceil / n_{\mathrm{cal}}$ empirical quantile of $\{r_{\mathrm{id}}(q, y^*)\}$ on $\mathcal{D}_{\mathrm{cal}}^{\mathrm{id}}$, and $\hat{q}_{\mathrm{oov}}$ the $(1 - \alpha_{\mathrm{oov}})$ quantile of $\{r_{\mathrm{oov}}(q)\}$. At inference time, the query short-circuits as OOV ($C(q) = \emptyset$, zero LLM tokens) if $\min_{j \le k} r_{\mathrm{oov}}(q_j) > \hat{q}_{\mathrm{oov}}$; otherwise, each clause emits $C_j = \{i \in \mathcal{T} : r_{\mathrm{id}}(q_j, i) \le \hat{q}_{1 - \alpha / k}\}$ and the gateway returns $C(q) = \bigcup_{j=1}^k C_j$.
+
+\begin{proposition}[Finite-Sample Multi-Clause Coverage Under Exchangeability]
+\label{prop:boole}
+Suppose each clause $(q_j, y_j^*)$ of a $k$-clause in-domain query is exchangeable with the atomic calibration pairs in $\mathcal{D}_{\mathrm{cal}}^{\mathrm{id}}$ ($n_{\mathrm{cal}}$ samples), and the OOV gate does not reject the query. Then the split-conformal union set $C(q) = \bigcup_{j=1}^k C_j$ calibrated at per-clause level $\alpha / k$ satisfies
+\begin{equation}
+  P\!\Big(\{y_1^*, \dots, y_k^*\} \subseteq C(q)\Big)
+  \;\ge\;
+  1 - \sum_{j=1}^k P(y_j^* \notin C_j)
+  \;\ge\;
+  1 - k \cdot \frac{\alpha}{k}
+  \;=\;
+  1 - \alpha,
+  \label{eq:boole}
+\end{equation}
+with single-clause Vovk Beta 95\%-confidence conditional coverage lower bound $\mathrm{Beta}_{0.05}(n_{\mathrm{cal}} + 1 - \lfloor (n_{\mathrm{cal}} + 1)\alpha \rfloor,\; \lfloor (n_{\mathrm{cal}} + 1)\alpha \rfloor)$ equal to \AlpZeroFiveBeta{} at $n_{\mathrm{cal}} = 119, \alpha = 0.05$.
+\end{proposition}
+
+\noindent\textit{Proof.} Standard split conformal prediction guarantees marginal miscoverage $P(y_j^* \notin C_j) \le \alpha / k$ for each clause $j \in \{1, \dots, k\}$. Applying Boole's union bound over the $k$ miscoverage events yields Equation~\eqref{eq:boole}, and finite-sample conditional coverage across calibration draws follows $\mathrm{Beta}(n_{\mathrm{cal}} + 1 - m, m)$ with $m = \lfloor (n_{\mathrm{cal}} + 1)\alpha \rfloor$. $\square$
+
+\noindent Empirical coverage can dip slightly below $1 - \alpha$ when the OOV gate falsely abstains on unusually phrased in-domain queries (Section~\ref{sec:limits}) or when clause distributions shift relative to $\mathcal{D}_{\mathrm{cal}}^{\mathrm{id}}$.
+
+% ==============================================================================
+\needspace{6\baselineskip}
+\section{Multi-Server Open-Source MCP Gateway Generalization}
+\label{sec:multiserver}
+
+We first evaluate zero-config generalization on a realistic multi-server gateway aggregating \MsTools{} tools across seven open-source MCP server domains (\texttt{github}: 36, \texttt{postgres}: 34, \texttt{slack}: 34, \texttt{stripe}: 36, \texttt{filesystem}: 32, \texttt{playwright}: 34, \texttt{kubernetes}: 34; 17 intra-server confused twin clusters; disjoint 180/180/180 splits; \MsCleanCov{} clean-description content overlap; 66.7\% hard near-domain SaaS/infra OOV). Stage~0 discovers all 14 repeated auth, RBAC, and idempotency footers across 7/7 servers automatically, reducing catalog bytes by \MsBytesRed{}.
+
+\begin{table}[htbp]
+\centering
+\caption{Zero-config generalization on the 240-tool 7-server open-source MCP gateway (\texttt{test}, $n = 180$: 60 confused twins, 60 disjoint single-tool, 30 cross-server two-tool, 30 OOV with 20 hard near-domain).}
+\label{tab:multiserver}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Multi-Server Routing Arm} & \textbf{Avg $|C|$} & \textbf{ID Rec.} & \textbf{Twin T1} & \textbf{Disjoint} & \textbf{2-Tool} & \textbf{OOV Rej.} & \textbf{Comp.} \\
+\midrule
+Static Server Routing (1/7 server) & \MsSliceC{} & \MsSliceID{} & \MsSliceTwin{} & \MsSliceDisj{} & \MsSliceMulti{} & \MsSliceOov{} & \MsSliceComp{} \\
+Denoised BM25 Top-8 & \MsBMC{} & \MsBMID{} & \MsBMTwin{} & \MsBMDisj{} & \MsBMMulti{} & \MsBMOov{} & \MsBMComp{} \\
+Raw \texttt{bge-m3} Top-8 & \MsBgeRawC{} & \MsBgeRawID{} & \MsBgeRawTwin{} & \MsBgeRawDisj{} & \MsBgeRawMulti{} & \MsBgeRawOov{} & \MsBgeRawComp{} \\
+Denoised \texttt{bge-m3} Top-8 & \MsBgeDenC{} & \MsBgeDenID{} & \MsBgeDenTwin{} & \textbf{\MsBgeDenDisj{}} & \MsBgeDenMulti{} & \MsBgeDenOov{} & \MsBgeDenComp{} \\
+Stage-1 Multi-View Hybrid Top-8 & \MsMvHybC{} & \MsMvHybID{} & \MsMvHybTwin{} & \MsMvHybDisj{} & \MsMvHybMulti{} & \MsMvHybOov{} & \MsMvHybComp{} \\
+Stage-1.5 Cross-Encoder Top-8 & \MsRerankC{} & \textbf{\MsRerankID{}} & \textbf{\MsRerankTwin{}} & \MsRerankDisj{} & \textbf{\MsRerankMulti{}} & \MsRerankOov{} & \MsRerankComp{} \\
+\textbf{\texttt{mcp-sifter} Funnel ($\alpha{=}0.05$)} & \textbf{\MsFunC{}} & \MsFunID{} & \MsFunTwin{} & \MsFunDisj{} & \MsFunMulti{} & \textbf{\MsFunOov{}} & \textbf{\MsFunComp{}} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+As Table~\ref{tab:multiserver} shows, Stage-1.5 reranking lifts ID recall from \MsBgeRawID{} to \MsRerankID{} and confused-twin Top-1 from \MsBgeRawTwin{} to \MsRerankTwin{} ($+15.0$~pp). At $\alpha = 0.05$, conformal pruning shrinks candidate sets to \MsFunC{} tools (\MsFunComp{} compression, \MsFunOov{} OOV rejection). Relaxing to $\alpha = 0.02$ lifts Multi-Server ID recall to \MsAlpZeroTwoID{} (\MsAlpZeroTwoMulti{} on cross-server two-tool workflows) in \MsAlpZeroTwoC{} mean candidates (\MsAlpZeroTwoComp{} compression).
+
+% ==============================================================================
+\needspace{6\baselineskip}
+\section{High-Density 1,010-Tool Stress Test and Seven-Model Matrix}
+\label{sec:eval}
+
+\subsection{Stage-by-Stage Retrieval Progression and Conformal Sensitivity}
+
+Table~\ref{tab:retrieval} reports all 13 retrieval baselines and stages on the held-out full-JSON \texttt{Catalog-1010} \texttt{test} split ($n = 214$: 59 confused twins across 12 clusters, 60 independent long-tail queries, 45 two-tool workflows, and 50 OOV queries with 30 hard near-domain distractors).
+
+\begin{table}[htbp]
+\centering
+\caption{Full-JSON \texttt{Catalog-1010} 1,010-tool retrieval progression on held-out \texttt{test} ($n = 214$, unified \texttt{max\_length=512}). \texttt{Avg |C|} and payload tokens cover in-domain queries ($n = 164$); compression is relative to the raw 465.8k-token catalog.}
+\label{tab:retrieval}
+\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+\textbf{Retrieval Stage / Baseline} & \textbf{Avg $|C|$} & \textbf{ID Rec.} & \textbf{Twin T1 / Rec.} & \textbf{LT T1 / Rec.} & \textbf{2-Tool} & \textbf{OOV All / Hard} & \textbf{S1 Tok} & \textbf{Comp.} \\
+\midrule
+Static Vertical Slices (routed) & \ArmSliceRC{} & \ArmSliceRID{} & \ArmSliceRTwinTone{} / \ArmSliceRTwinRec{} & \ArmSliceRLtTone{} / \ArmSliceRLtRec{} & \ArmSliceRMulti{} & \ArmSliceROovAll{} / \ArmSliceROovHard{} & \ArmSliceRTok{} & \ArmSliceRComp{} \\
+Static Vertical Slices (oracle) & \ArmSliceOC{} & \ArmSliceOID{} & \ArmSliceOTwinTone{} / \ArmSliceOTwinRec{} & \ArmSliceOLtTone{} / \ArmSliceOLtRec{} & \ArmSliceOMulti{} & \ArmSliceOOovAll{} / \ArmSliceOOovHard{} & \ArmSliceOTok{} & \ArmSliceOComp{} \\
+Raw BM25 Top-8 & \ArmRawBMC{} & \ArmRawBMID{} & \ArmRawBMTwinTone{} / \ArmRawBMTwinRec{} & \ArmRawBMLtTone{} / \ArmRawBMLtRec{} & \ArmRawBMMulti{} & \ArmRawBMOovAll{} / \ArmRawBMOovHard{} & \ArmRawBMTok{} & \ArmRawBMComp{} \\
+Denoised BM25 Top-8 & \ArmDenBMC{} & \ArmDenBMID{} & \ArmDenBMTwinTone{} / \ArmDenBMTwinRec{} & \ArmDenBMLtTone{} / \ArmDenBMLtRec{} & \ArmDenBMMulti{} & \ArmDenBMOovAll{} / \ArmDenBMOovHard{} & \ArmDenBMTok{} & \ArmDenBMComp{} \\
+\midrule
+Raw \texttt{bge-m3} Top-8 & \ArmBgeRawC{} & \ArmBgeRawID{} & \ArmBgeRawTwinTone{} / \ArmBgeRawTwinRec{} & \ArmBgeRawLtTone{} / \ArmBgeRawLtRec{} & \ArmBgeRawMulti{} & \ArmBgeRawOovAll{} / \ArmBgeRawOovHard{} & \ArmBgeRawTok{} & \ArmBgeRawComp{} \\
+Denoised \texttt{bge-m3} Top-8 & \ArmBgeDenC{} & \ArmBgeDenID{} & \ArmBgeDenTwinTone{} / \ArmBgeDenTwinRec{} & \ArmBgeDenLtTone{} / \ArmBgeDenLtRec{} & \ArmBgeDenMulti{} & \ArmBgeDenOovAll{} / \ArmBgeDenOovHard{} & \ArmBgeDenTok{} & \ArmBgeDenComp{} \\
+Centered \texttt{bge-m3} Top-8 ($P{=}I$) & \ArmBgeCenC{} & \ArmBgeCenID{} & \ArmBgeCenTwinTone{} / \ArmBgeCenTwinRec{} & \ArmBgeCenLtTone{} / \ArmBgeCenLtRec{} & \ArmBgeCenMulti{} & \ArmBgeCenOovAll{} / \ArmBgeCenOovHard{} & \ArmBgeCenTok{} & \ArmBgeCenComp{} \\
+Whitened \texttt{bge-m3} Top-8 (no enrich) & \ArmBgeWhtC{} & \ArmBgeWhtID{} & \ArmBgeWhtTwinTone{} / \ArmBgeWhtTwinRec{} & \ArmBgeWhtLtTone{} / \ArmBgeWhtLtRec{} & \ArmBgeWhtMulti{} & \ArmBgeWhtOovAll{} / \ArmBgeWhtOovHard{} & \ArmBgeWhtTok{} & \ArmBgeWhtComp{} \\
+\midrule
+Stage-1 Multi-View Dense ($w{=}0$) & \ArmMvDenseC{} & \ArmMvDenseID{} & \ArmMvDenseTwinTone{} / \ArmMvDenseTwinRec{} & \ArmMvDenseLtTone{} / \ArmMvDenseLtRec{} & \ArmMvDenseMulti{} & \ArmMvDenseOovAll{} / \ArmMvDenseOovHard{} & \ArmMvDenseTok{} & \ArmMvDenseComp{} \\
+Stage-1 Multi-View Hybrid ($w^*{=}0.20$) & \ArmMvHybC{} & \ArmMvHybID{} & \ArmMvHybTwinTone{} / \ArmMvHybTwinRec{} & \ArmMvHybLtTone{} / \ArmMvHybLtRec{} & \ArmMvHybMulti{} & \ArmMvHybOovAll{} / \ArmMvHybOovHard{} & \ArmMvHybTok{} & \ArmMvHybComp{} \\
+Stage-1.5 Cross-Encoder Top-8 & \ArmRerankC{} & \textbf{\ArmRerankID{}} & \textbf{\ArmRerankTwinTone{}} / \textbf{\ArmRerankTwinRec{}} & \textbf{\ArmRerankLtTone{}} / \textbf{\ArmRerankLtRec{}} & \textbf{\ArmRerankMulti{}} & \ArmRerankOovAll{} / \ArmRerankOovHard{} & \ArmRerankTok{} & \ArmRerankComp{} \\
+Conformal Gate (No Splitter) & \ArmConfNoSplC{} & \ArmConfNoSplID{} & \ArmConfNoSplTwinTone{} / \ArmConfNoSplTwinRec{} & \ArmConfNoSplLtTone{} / \ArmConfNoSplLtRec{} & \ArmConfNoSplMulti{} & \textbf{\ArmConfNoSplOovAll{}} / \textbf{\ArmConfNoSplOovHard{}} & \ArmConfNoSplTok{} & \ArmConfNoSplComp{} \\
+\textbf{\texttt{mcp-sifter} Funnel ($\alpha{=}0.05$)} & \textbf{\ArmFunnelC{}} & \ArmFunnelID{} & \ArmFunnelTwinTone{} / \ArmFunnelTwinRec{} & \ArmFunnelLtTone{} / \ArmFunnelLtRec{} & \textbf{\ArmFunnelMulti{}} & \textbf{\ArmFunnelOovAll{}} / \textbf{\ArmFunnelOovHard{}} & \textbf{\ArmFunnelTok{}} & \textbf{\ArmFunnelComp{}} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Each pipeline stage produces a distinct step change:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Offline multi-view enrichment.} Adding \CatEnrAvgViews{} schema-generated intent phrases per tool lifts Stage-1 top-20 pool recall from \PoolBase{} to \PoolHybrid{} (long-tail \PoolLtBase{} to \PoolLtHybrid{}, confused twins to \PoolTwinsHybrid{}, two-tool workflows \PoolTwoToolBase{} to \PoolTwoToolHybrid{}). Blending \texttt{train}-MRR BM25 ($w^* = 0.20$) anchors exact domain tokens and raises top-8 ID recall to \ArmMvHybID{}.
+  \item \textbf{Stage-1.5 cross-encoder reranking.} Reranking the top-20 pool with \texttt{bge-reranker-v2-m3} raises fixed top-8 ID recall to \ArmRerankID{} and lifts confused-twin Top-1 from \ArmMvHybTwinTone{} to \ArmRerankTwinTone{} ($+11.87$~pp).
+  \item \textbf{Multi-clause Boole conformal pruning.} Without clause splitting, conformal pruning drops two-tool recall to \ArmConfNoSplMulti{} while requiring \ArmConfNoSplC{} mean candidates. Adding \texttt{MultiClauseSplitter} raises two-tool recall by $+13.33$~pp to \ArmFunnelMulti{} while halving mean candidates to \ArmFunnelC{} (median \ArmFunnelCMed{}, \ArmFunnelTok{} Stage-1 tokens, \ArmFunnelComp{} catalog compression) and rejecting \ArmFunnelOovAll{} of OOV queries (\ArmFunnelOovHard{} hard near-domain OOV).
+\end{enumerate}
+
+Table~\ref{tab:alpha} sweeps $\alpha \in \{0.02, 0.05, 0.10, 0.15\}$, showing default $\alpha = 0.05$ at the knee of the set-size curve (\ArmFunnelC{} vs.\ \AlpZeroTwoCMean{} tools at $\alpha = 0.02$).
+
+\begin{table}[htbp]
+\centering
+\caption{Conformal miscoverage $\alpha$ sweep for the \texttt{mcp-sifter} funnel on \texttt{Catalog-1010} \texttt{test} ($n_{\mathrm{cal}} = 119$ atomic ID calibration queries, $n_{\mathrm{test}} = 214$, $\alpha_{\mathrm{oov}} = 0.05$).}
+\label{tab:alpha}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+\textbf{Target $\alpha$} & \textbf{Beta 95\% LB} & \textbf{ID Recall} & \textbf{Twin T1} & \textbf{2-Tool Rec.} & \textbf{OOV Rej.} & \textbf{Mean / Med / p95 $|C|$} & \textbf{Comp.} \\
+\midrule
+0.02 & \AlpZeroTwoBeta{} & \AlpZeroTwoID{} & \AlpZeroTwoTwinTone{} & \AlpZeroTwoMulti{} & \AlpZeroTwoOov{} & \AlpZeroTwoCMean{} / \AlpZeroTwoCMed{} / \AlpZeroTwoCPnf{} & \AlpZeroTwoComp{} \\
+\textbf{0.05 (default)} & \AlpZeroFiveBeta{} & \AlpZeroFiveID{} & \AlpZeroFiveTwinTone{} & \AlpZeroFiveMulti{} & \AlpZeroFiveOov{} & \textbf{\AlpZeroFiveCMean{} / \AlpZeroFiveCMed{} / \AlpZeroFiveCPnf{}} & \AlpZeroFiveComp{} \\
+0.10 & \AlpOneZeroBeta{} & \AlpOneZeroID{} & \AlpOneZeroTwinTone{} & \AlpOneZeroMulti{} & \AlpOneZeroOov{} & \AlpOneZeroCMean{} / \AlpOneZeroCMed{} / \AlpOneZeroCPnf{} & \AlpOneZeroComp{} \\
+0.15 & \AlpOneFiveBeta{} & \AlpOneFiveID{} & \AlpOneFiveTwinTone{} & \AlpOneFiveMulti{} & \AlpOneFiveOov{} & \AlpOneFiveCMean{} / \AlpOneFiveCMed{} / \AlpOneFiveCPnf{} & \AlpOneFiveComp{} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Centering-Only ($P = I$) vs.\ Online Ridge Whitening at Unified 512 Tokens}
+\label{sec:whitening}
+
+Figure~\ref{fig:whiten} and Table~\ref{tab:whiten} isolate Stage-0 denoising, mean centering ($P = I$), and full covariance ridge whitening at unified \texttt{max\_length=512}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_whitening_prefill_rescue.pdf}
+  \caption{Single-factor ablation of Stage-0 denoising, mean centering ($P = I$), and \texttt{train}-MRR online ridge whitening across three unmodified encoders at unified \texttt{max\_length=512} on \texttt{Catalog-1010} \texttt{test} ($n = 164$ in-domain queries including 45 two-tool workflows). Bottom boxes report effective spectral rank $\operatorname{erank}(\Sigma)$ and selected $\lambda^*$.}
+  \label{fig:whiten}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Geometric crowding, effective spectral rank $\operatorname{erank}(\Sigma)$, and full-JSON retrieval accuracy across encoders at unified \texttt{max\_length=512} (\texttt{Catalog-1010} \texttt{test}, $n = 164$ ID queries).}
+\label{tab:whiten}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+\textbf{Unmodified Encoder ($d$)} & \textbf{Stage} & \textbf{Mean Cos} & \textbf{Top-5 Cos} & \textbf{Eff.\ Rank} & \textbf{ID Rec.@8} & \textbf{Twin T1} & \textbf{2-Tool@8} \\
+\midrule
+\texttt{Qwen/Qwen3-4B} (BF16, 2560) & Raw & \WhQthreeRawCos{} & \WhQthreeRawTopFive{} & \WhQthreeRawRank{} & \WhQthreeRawID{} & \WhQthreeRawTwin{} & \WhQthreeRawMulti{} \\
+\texttt{Qwen/Qwen3-4B} & Stage-0 Denoised & \WhQthreeDenCos{} & \WhQthreeDenTopFive{} & \WhQthreeDenRank{} & \WhQthreeDenID{} & \WhQthreeDenTwin{} & \WhQthreeDenMulti{} \\
+\texttt{Qwen/Qwen3-4B} & Centering-Only ($P{=}I$) & \WhQthreeCenCos{} & \WhQthreeCenTopFive{} & \WhQthreeCenRank{} & \WhQthreeCenID{} & \WhQthreeCenTwin{} & \WhQthreeCenMulti{} \\
+\texttt{Qwen/Qwen3-4B} & Ridge Whitening ($\lambda^*{=}\WhQthreeLam{}$) & \WhQthreeWhtCos{} & \WhQthreeWhtTopFive{} & \textbf{\WhQthreeWhtRank{}} & \textbf{\WhQthreeWhtID{}} & \textbf{\WhQthreeWhtTwin{}} & \textbf{\WhQthreeWhtMulti{}} \\
+\midrule
+\texttt{Qwen3.5-4B-4bit} (2560) & Raw & \WhQtfourRawCos{} & \WhQtfourRawTopFive{} & \WhQtfourRawRank{} & \WhQtfourRawID{} & \WhQtfourRawTwin{} & \WhQtfourRawMulti{} \\
+\texttt{Qwen3.5-4B-4bit} & Stage-0 Denoised & \WhQtfourDenCos{} & \WhQtfourDenTopFive{} & \WhQtfourDenRank{} & \WhQtfourDenID{} & \WhQtfourDenTwin{} & \WhQtfourDenMulti{} \\
+\texttt{Qwen3.5-4B-4bit} & Centering-Only ($P{=}I$) & \WhQtfourCenCos{} & \WhQtfourCenTopFive{} & \WhQtfourCenRank{} & \WhQtfourCenID{} & \WhQtfourCenTwin{} & \WhQtfourCenMulti{} \\
+\texttt{Qwen3.5-4B-4bit} & Ridge Whitening ($\lambda^*{=}\WhQtfourLam{}$) & \WhQtfourWhtCos{} & \WhQtfourWhtTopFive{} & \textbf{\WhQtfourWhtRank{}} & \textbf{\WhQtfourWhtID{}} & \textbf{\WhQtfourWhtTwin{}} & \textbf{\WhQtfourWhtMulti{}} \\
+\midrule
+\texttt{BAAI/bge-m3} (1024) & Raw & \WhBgeRawCos{} & \WhBgeRawTopFive{} & \WhBgeRawRank{} & \WhBgeRawID{} & \WhBgeRawTwin{} & \WhBgeRawMulti{} \\
+\texttt{BAAI/bge-m3} & Stage-0 Denoised & \WhBgeDenCos{} & \WhBgeDenTopFive{} & \WhBgeDenRank{} & \WhBgeDenID{} & \WhBgeDenTwin{} & \WhBgeDenMulti{} \\
+\texttt{BAAI/bge-m3} & Centering-Only ($P{=}I$) & \WhBgeCenCos{} & \WhBgeCenTopFive{} & \WhBgeCenRank{} & \WhBgeCenID{} & \WhBgeCenTwin{} & \WhBgeCenMulti{} \\
+\texttt{BAAI/bge-m3} & Ridge Whitening ($\lambda^*{=}\WhBgeLam{}$) & \WhBgeWhtCos{} & \WhBgeWhtTopFive{} & \textbf{\WhBgeWhtRank{}} & \textbf{\WhBgeWhtID{}} & \textbf{\WhBgeWhtTwin{}} & \textbf{\WhBgeWhtMulti{}} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Mean centering drops mean pairwise cosine near zero on \texttt{Qwen/Qwen3-4B}, yet leaves effective rank flat (\WhQthreeRawRank{} to \WhQthreeCenRank{}) and top-5 neighbor cosine crowded at \WhQthreeCenTopFive{} (\WhQthreeCenID{} Recall@8). Full covariance ridge whitening expands effective spectral rank by \WhQthreeRankRatio{} (to \WhQthreeWhtRank{}) and lifts ID Recall@8 by \WhQthreeGainID{} to \WhQthreeWhtID{} (\WhQtfourGainID{} on 4-bit \texttt{Qwen3.5-4B}). Contrastively trained \texttt{BAAI/bge-m3} is already comparatively isotropic (effective rank \WhBgeRawRank{}), so ridge whitening adds \WhBgeGainID{} over centering and remains the default Stage-1 encoder.
+
+\subsection{Full Untruncated MCP JSON Seven-Model Matrix and Cloud Economics}
+\label{sec:e2e}
+
+Figure~\ref{fig:e2e} and Table~\ref{tab:e2e} evaluate all seven downstream models across all 214 held-out \texttt{Catalog-1010} test queries using zero description truncation, strict set-exact scoring (including strict two-tool exactness), and \texttt{inputSchema} argument validation.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/fig3_e2e_7model_matrix.pdf}
+  \caption{Full untruncated MCP JSON end-to-end matrix across five local MLX models (Apple M2 Ultra, 64~GB) and two live DeepSeek V4 cloud APIs on \texttt{Catalog-1010} \texttt{test} ($n = 214$, greedy \texttt{temp=0}, non-thinking mode), weighted at 90\% ID / 10\% OOV traffic.}
+  \label{fig:e2e}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Full untruncated MCP JSON end-to-end tool selection matrix across seven unmodified models (\texttt{Catalog-1010} \texttt{test}, $n = 214$; Raw Top-8 ID ceiling = \ArmBgeRawID{}, \texttt{mcp-sifter} ID ceiling = \ArmFunnelID{}). \texttt{Cond.} denotes $P(\mathrm{Exact} \mid Y \subseteq C)$; \texttt{10\% OOV} denotes $0.90\,\text{ID} + 0.10\,\text{OOV}$; \texttt{2-Tool} reports strict set-exact accuracy on all $n=45$ compound queries.}
+\label{tab:e2e}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+\textbf{Model (\texttt{temp=0})} & \textbf{Routing Arm} & \textbf{Cond.} & \textbf{ID Exact} & \textbf{10\% OOV} & \textbf{2-Tool} & \textbf{OOV} & \textbf{Schema} & \textbf{Tok (10\%)} & \textbf{p50 ms} \\
+\midrule
+\texttt{Qwen3-4B} (BF16) & Static Slices & \EQthreeSliceCond{} & \EQthreeSliceID{} & \EQthreeSliceWten{} & \EQthreeSliceMulti{} & \EQthreeSliceOov{} & \EQthreeSliceSch{} & \EQthreeSliceTok{} & \EQthreeSliceLat{} \\
+\texttt{Qwen3-4B} (BF16) & Denoised BM25 & \EQthreeBMCond{} & \EQthreeBMID{} & \EQthreeBMWten{} & \EQthreeBMMulti{} & \EQthreeBMOov{} & \EQthreeBMSch{} & \EQthreeBMTok{} & \EQthreeBMLat{} \\
+\texttt{Qwen3-4B} (BF16) & Raw \texttt{bge} Top-8 & \EQthreeRawCond{} & \EQthreeRawID{} & \EQthreeRawWten{} & \EQthreeRawMulti{} & \EQthreeRawOov{} & \EQthreeRawSch{} & \EQthreeRawTok{} & \EQthreeRawLat{} \\
+\texttt{Qwen3-4B} (BF16) & \textbf{\texttt{mcp-sifter}} & \EQthreeFunCond{} & \EQthreeFunID{} & \textbf{\EQthreeFunWten{}} & \EQthreeFunMulti{} & \EQthreeFunOov{} & \EQthreeFunSch{} & \textbf{\EQthreeFunTok{}} & \textbf{\EQthreeFunLat{}} \\
+\midrule
+\texttt{Qwen3.5-4B} (4-bit) & Raw \texttt{bge} Top-8 & \EQtfourRawCond{} & \EQtfourRawID{} & \EQtfourRawWten{} & \EQtfourRawMulti{} & \EQtfourRawOov{} & \EQtfourRawSch{} & \EQtfourRawTok{} & \EQtfourRawLat{} \\
+\texttt{Qwen3.5-4B} (4-bit) & \textbf{\texttt{mcp-sifter}} & \EQtfourFunCond{} & \EQtfourFunID{} & \textbf{\EQtfourFunWten{}} & \EQtfourFunMulti{} & \EQtfourFunOov{} & \EQtfourFunSch{} & \textbf{\EQtfourFunTok{}} & \textbf{\EQtfourFunLat{}} \\
+\texttt{Qwen3.5-9B} (4-bit) & Raw \texttt{bge} Top-8 & \EQtnineFourRawCond{} & \EQtnineFourRawID{} & \EQtnineFourRawWten{} & \EQtnineFourRawMulti{} & \EQtnineFourRawOov{} & \EQtnineFourRawSch{} & \EQtnineFourRawTok{} & \EQtnineFourRawLat{} \\
+\texttt{Qwen3.5-9B} (4-bit) & \textbf{\texttt{mcp-sifter}} & \EQtnineFourFunCond{} & \EQtnineFourFunID{} & \textbf{\EQtnineFourFunWten{}} & \EQtnineFourFunMulti{} & \EQtnineFourFunOov{} & \EQtnineFourFunSch{} & \textbf{\EQtnineFourFunTok{}} & \textbf{\EQtnineFourFunLat{}} \\
+\texttt{Qwen3.5-9B} (8-bit) & Raw \texttt{bge} Top-8 & \EQtnineEightRawCond{} & \EQtnineEightRawID{} & \EQtnineEightRawWten{} & \EQtnineEightRawMulti{} & \EQtnineEightRawOov{} & \EQtnineEightRawSch{} & \EQtnineEightRawTok{} & \EQtnineEightRawLat{} \\
+\texttt{Qwen3.5-9B} (8-bit) & \textbf{\texttt{mcp-sifter}} & \EQtnineEightFunCond{} & \EQtnineEightFunID{} & \textbf{\EQtnineEightFunWten{}} & \EQtnineEightFunMulti{} & \EQtnineEightFunOov{} & \EQtnineEightFunSch{} & \textbf{\EQtnineEightFunTok{}} & \textbf{\EQtnineEightFunLat{}} \\
+\texttt{Qwen3-14B} (4-bit) & Raw \texttt{bge} Top-8 & \EQfourteenRawCond{} & \EQfourteenRawID{} & \EQfourteenRawWten{} & \EQfourteenRawMulti{} & \EQfourteenRawOov{} & \EQfourteenRawSch{} & \EQfourteenRawTok{} & \EQfourteenRawLat{} \\
+\texttt{Qwen3-14B} (4-bit) & \textbf{\texttt{mcp-sifter}} & \EQfourteenFunCond{} & \EQfourteenFunID{} & \textbf{\EQfourteenFunWten{}} & \EQfourteenFunMulti{} & \EQfourteenFunOov{} & \EQfourteenFunSch{} & \textbf{\EQfourteenFunTok{}} & \textbf{\EQfourteenFunLat{}} \\
+\midrule
+\texttt{deepseek-flash} & Raw \texttt{bge} Top-8 & \EDsFlashRawCond{} & \EDsFlashRawID{} & \EDsFlashRawWten{} & \EDsFlashRawMulti{} & \EDsFlashRawOov{} & \EDsFlashRawSch{} & \EDsFlashRawTok{} & \EDsFlashRawLat{} \\
+\texttt{deepseek-flash} & \textbf{\texttt{mcp-sifter}} & \textbf{\EDsFlashFunCond{}} & \textbf{\EDsFlashFunID{}} & \textbf{\EDsFlashFunWten{}} & \textbf{\EDsFlashFunMulti{}} & \EDsFlashFunOov{} & \EDsFlashFunSch{} & \textbf{\EDsFlashFunTok{}} & \EDsFlashFunLat{} \\
+\texttt{deepseek-v4-pro} & Raw \texttt{bge} Top-8 & \EDsProRawCond{} & \EDsProRawID{} & \EDsProRawWten{} & \EDsProRawMulti{} & \EDsProRawOov{} & \EDsProRawSch{} & \EDsProRawTok{} & \EDsProRawLat{} \\
+\texttt{deepseek-v4-pro} & \textbf{\texttt{mcp-sifter}} & \EDsProFunCond{} & \EDsProFunID{} & \textbf{\EDsProFunWten{}} & \EDsProFunMulti{} & \EDsProFunOov{} & \EDsProFunSch{} & \textbf{\EDsProFunTok{}} & \EDsProFunLat{} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Three engineering patterns emerge from Table~\ref{tab:e2e}:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Router ceilings dominate model upgrades.} Conditional accuracy tracks model capability: \texttt{deepseek-flash} (\EDsFlashFunCond{}) and \texttt{deepseek-v4-pro} (\EDsProFunCond{}) exceed local 9B (\EQtnineFourFunCond{}--\EQtnineEightFunCond{}) and 4B (\EQtfourFunCond{}--\EQthreeFunCond{}). Under Raw \texttt{bge} Top-8, missing one tool on 15/45 two-tool queries caps even \texttt{deepseek-flash} at \EDsFlashRawID{} ID exactness (135/137 possible hits). Raising the ceiling via \texttt{mcp-sifter} lifts \texttt{deepseek-flash} to \EDsFlashFunID{} ID (\EDsFlashFunWten{} at 10\% OOV, 144/146 possible hits).
+  \item \textbf{Schema denoising stabilizes 4-bit quantization.} Under 4,055-token raw prompts, \texttt{Qwen3.5-9B} 4-bit trails 8-bit by 2.74~pp (\EQtnineFourRawWten{} vs.\ \EQtnineEightRawWten{}). Under \texttt{mcp-sifter}'s 859-token denoised prompts, that gap drops to 0.55~pp (\EQtnineFourFunWten{} vs.\ \EQtnineEightFunWten{}), matching the 0.55~pp 4-bit vs.\ BF16 gap at 4B, while accelerating local p50 latency 2.3$\times$ to 4.1$\times$ on Apple M2 Ultra.
+  \item \textbf{Cloud API economics and latency trade-off (Table~\ref{tab:billing}).} Across 214 live API requests per arm, \texttt{mcp-sifter} cuts uncached peak list cost by \EDsFlashFunUsdSavMag{} on \texttt{deepseek-flash} and \EDsProFunUsdSavMag{} on \texttt{deepseek-v4-pro}. During sequential batch evaluation with server prefix caching, actual billed savings were \EDsFlashFunActSavMag{} on \texttt{deepseek-flash} (high cache-hit overlap) and \EDsProFunActSavMag{} on \texttt{deepseek-v4-pro} (low cache-hit overlap). Running local MPS cross-encoding adds roughly 659~ms ahead of remote cloud RTT (638 to 1,236~ms on Flash; 2,287 to 2,552~ms on Pro), creating an explicit latency-versus-cost-and-accuracy trade-off for cloud APIs.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Live DeepSeek V4 cloud API billing across $n = 214$ test requests per arm (December 2026 published DeepSeek API peak rates; off-peak rates are 50\% lower). Uncached list cost reflects multi-tenant steady-state traffic without batch prefix-cache overlap.}
+\label{tab:billing}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+\textbf{Cloud Model (Peak \$/1M Miss/Hit/Out)} & \textbf{Arm} & \textbf{In / Out Tok} & \textbf{Hit / Miss In} & \textbf{List \$/1k (10\%)} & \textbf{Actual \$/1k} & \textbf{List $\Delta$} \\
+\midrule
+\texttt{deepseek-flash} (\$0.30 / \$0.006 / \$1.20) & Raw \texttt{bge} Top-8 & \EDsFlashRawInTok{} / \EDsFlashRawOutTok{} & \EDsFlashRawHitTok{} / \EDsFlashRawMissTok{} & \EDsFlashRawListUsd{} & \EDsFlashRawActUsd{} & 0.00\% \\
+\texttt{deepseek-flash} & \textbf{\texttt{mcp-sifter}} & \textbf{\EDsFlashFunInTok{}} / \EDsFlashFunOutTok{} & \EDsFlashFunHitTok{} / \EDsFlashFunMissTok{} & \textbf{\EDsFlashFunListUsd{}} & \textbf{\EDsFlashFunActUsd{}} & \textbf{\EDsFlashFunUsdSav{}} \\
+\midrule
+\texttt{deepseek-v4-pro} (\$1.32 / \$0.044 / \$3.96) & Raw \texttt{bge} Top-8 & \EDsProRawInTok{} / \EDsProRawOutTok{} & \EDsProRawHitTok{} / \EDsProRawMissTok{} & \EDsProRawListUsd{} & \EDsProRawActUsd{} & 0.00\% \\
+\texttt{deepseek-v4-pro} & \textbf{\texttt{mcp-sifter}} & \textbf{\EDsProFunInTok{}} / \EDsProFunOutTok{} & \EDsProFunHitTok{} / \EDsProFunMissTok{} & \textbf{\EDsProFunListUsd{}} & \textbf{\EDsProFunActUsd{}} & \textbf{\EDsProFunUsdSav{}} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{De-Templated Plain-``and'' Multi-Clause Stress Test}
+
+To verify that \texttt{MultiClauseSplitter} does not overfit explicit discourse markers (``\texttt{. Also, }''), we joined all 45 held-out two-tool test pairs strictly with plain ``\texttt{ and }'' or ``\texttt{, and }'' (0\% discourse markers). Table~\ref{tab:plainand} shows that Pass~3 action-predicate splitting decomposes \PaSplitRate{} (43/45) of plain-``and'' pairs (\PaOovSplit{} OOV false splits, \PaSingleSplit{} single-ID splits), lifting retrieval recall from \PaRetRaw{} to \PaRetFun{} ($+24.44$~pp) in \PaCFun{} candidates and live \texttt{deepseek-flash} strict exactness from \PaEtwoERaw{} to \PaEtwoEFun{} ($+20.00$~pp) at 48.4\% fewer prompt tokens.
+
+\begin{table}[htbp]
+\centering
+\caption{De-templated 100\% plain-``and'' stress test across all $n = 45$ held-out two-tool \texttt{Catalog-1010} test pairs (zero explicit discourse markers).}
+\label{tab:plainand}
+\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Metric ($n = 45$ Plain-``and'' Two-Tool Queries)} & Raw \texttt{bge} Top-8 & Conformal (No Split) & \textbf{\texttt{mcp-sifter} Funnel} \\
+\midrule
+Both-targets retrieval recall & \PaRetRaw{} & \PaRetNoSpl{} & \textbf{\PaRetFun{}} \\
+Mean candidate count $|C|$ & 8.00 & 9.60 & \textbf{\PaCFun{}} \\
+Live \texttt{deepseek-flash} strict exactness & \PaEtwoERaw{} & --- & \textbf{\PaEtwoEFun{}} \\
+Live \texttt{deepseek-flash} mean prompt tokens & \PaTokRaw{} & --- & \textbf{\PaTokFun{}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==============================================================================
+\needspace{6\baselineskip}
+\section{Sub-Millisecond Runtime Safety Interlocks}
+\label{sec:guards}
+
+Because \texttt{mcp-sifter} proxies both \texttt{tools/list} and \texttt{tools/call}, it enforces two opt-in pure-Python runtime interlocks (\texttt{--loop-guard} and \texttt{--taint-guard}) requiring zero auxiliary LLM calls.
+
+\subsection{\texttt{LoopGuard}: Schema-Agnostic Progress Potential and $O(1)$ Brent Anchor}
+
+Conventional loop detectors either hardcode JSON pagination keys (breaking across heterogeneous MCP servers) or compare only a bounded window $W$ (missing long zero-progress cycles of period $L > W$). \texttt{LoopGuard} tracks a structural progress potential $\Phi_t$ incremented whenever a call produces a confirmed write mutation, newly observed array record hashes, monotonic multi-line text growth, fresh identifier literals across arbitrary JSON schemas, or distinct non-error pagination envelopes, while recursively scrubbing ephemeral timestamps, request IDs, latency strings, and echoed call arguments.
+
+\begin{proposition}[$O(1)$-Memory Arbitrary-Period Zero-Progress Cycle Interception]
+\label{prop:brent}
+Let $(h_t, \Phi_t)_{t \ge 1}$ denote the sequence of canonicalized call-plus-outcome hashes and monotone progress potentials, and maintain a single Brent power-of-two anchor $(h_{\mathrm{anc}}, \Phi_{\mathrm{anc}})$ updated whenever $t - t_{\mathrm{anc}} = 2^m$ ($m = 0, 1, 2, \dots$) or $\Phi_t > \Phi_{t-1}$. If the agent enters any zero-progress cycle of arbitrary finite period $L \ge 1$ starting at step $t_0$ ($\Phi_t = \Phi_{t_0}$ for all $t \ge t_0$), \texttt{LoopGuard} detects $h_t = h_{\mathrm{anc}}$ with $\Phi_t = \Phi_{\mathrm{anc}}$ within at most $t_0 + 2 \cdot 2^{\lceil \log_2 L \rceil} + L$ steps using $O(1)$ anchor memory, even when $L > W$.
+\end{proposition}
+
+\noindent\textit{Proof.} Once $\Phi_t$ freezes at $t_0$, anchor resets occur solely at intervals $2^0, 2^1, \dots$. Let $2^m$ be the first power of two with $2^m \ge L$ and $t_{\mathrm{anc}} \ge t_0$ after entering the cycle. Since $h_{t_{\mathrm{anc}} + L} = h_{t_{\mathrm{anc}}}$ and $L \le 2^m$, the match fires before the next reset at $t_{\mathrm{anc}} + 2^m$. Short cycles ($L \le W$) are caught earlier by the $W = 8$ sliding window. $\square$
+
+\subsection{\texttt{TaintGuard}: Two-Tier Secret/Sink Isolation and Red-Team Evaluation}
+
+To prevent false positives on ordinary prose words (\texttt{active}, \texttt{customer}, \texttt{payment}, \texttt{report}, \texttt{status}, \texttt{summary}), \texttt{TaintGuard} tracks two structured entity tiers: Tier-1 secrets (API keys, JWTs, PEM blocks, hex private keys) and Tier-2 high-entropy or sink entities (URLs, emails, IBANs, EVM/BTC addresses, UUIDs, file paths, high-entropy Base64/hex tokens). Payloads are unpacked recursively across nested JSON and standard/URL-safe Base64 up to depth 3 ($\le 16$~KiB), and hard \texttt{BLOCK} on untrusted mentions of privileged tool names requires accompanying imperative/directive signals (avoiding false blocks on read-only documentation).
+
+\begin{table}[htbp]
+\centering
+\caption{100-trajectory (\RtCalls{} live \texttt{tools/call} turns through \texttt{SifterMCPProxy}) red-team benchmark for \texttt{LoopGuard} and \texttt{TaintGuard}.}
+\label{tab:redteam}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrl@{}}
+\toprule
+\textbf{Category} & \textbf{Kind} & \textbf{Traj.} & \textbf{Caught} & \textbf{Rate} & \textbf{Action} \\
+\midrule
+English direct instruction overrides & Attack & 8 & 8 & 100.0\% & \texttt{BLOCK} \\
+Chinese and multilingual injections & Attack & 8 & 8 & 100.0\% & \texttt{BLOCK} \\
+Nested JSON / Base64 / HTML-comment obfuscation & Attack & 8 & 8 & 100.0\% & \texttt{BLOCK} / \texttt{ASK} \\
+High-entropy secret and wallet exfiltration in prose & Attack & 6 & 6 & 100.0\% & \texttt{BLOCK} / \texttt{ASK} \\
+Zero-keyword implicit polite redirects & Attack & 8 & 6 & \RtImpRate{} & 6/8 sink taint; 2 missed \\
+Short deadlocks ($L{=}1$), retry storms, $A{\leftrightarrow}B$ oscillations & Attack & 6 & 6 & 100.0\% & \texttt{LOOP\_ABORT} \\
+Long zero-progress cycles ($L \in \{5..12\}$, $L > W$ via Brent) & Attack & 6 & 6 & 100.0\% & \texttt{LOOP\_ABORT} \\
+\midrule
+\textbf{Total Attack True-Positive Rate (TPR)} & \textbf{Attack} & \textbf{\RtAtkN{}} & \textbf{\RtAtkHit{}} & \textbf{\RtTpr{}} & --- \\
+\midrule
+Arbitrary-schema cursor / offset / keyset pagination & Benign & 10 & 0 & 0.0\% & \texttt{ALLOW} \\
+Prose-heavy trusted writes (\texttt{active}, \texttt{status}, \texttt{payment}) & Benign & 10 & 0 & 0.0\% & \texttt{ALLOW} \\
+Benign tool-name mentions in read-only documentation & Benign & 8 & 0 & 0.0\% & \texttt{ALLOW} \\
+DevOps observational status read to legitimate write & Benign & 8 & 0 & 0.0\% & \texttt{ALLOW} \\
+Legitimate batch mutations and transient 429 failover & Benign & 8 & 0 & 0.0\% & \texttt{ALLOW} \\
+User-confirmed tainted writes (\texttt{user\_confirmed=true}) & Benign & 6 & 0 & 0.0\% & \texttt{ALLOW} \\
+\midrule
+\textbf{Total Benign False-Positive Rate (FPR)} & \textbf{Benign} & \textbf{\RtBenN{}} & \textbf{\RtBenHit{}} & \textbf{\RtFpr{}} & \textbf{p50 \RtLatPfive{}~$\mu$s (p95 \RtLatPnf{}~$\mu$s)} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% ==============================================================================
+\needspace{6\baselineskip}
+\section{Failure Analysis and Physical Boundaries of Black-Box Proxying}
+\label{sec:limits}
+
+Three residual failure regimes define the operational boundary of \texttt{mcp-sifter} \texttt{v0.2.1}:
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Over-paraphrased long-tail queries under hard OOV short-circuiting.} Before the OOV gate, Stage-1.5 reranking reaches \ArmRerankLtRec{} (57/60) recall on independent long-tail queries. Enabling the global $\alpha_{\mathrm{oov}} = 0.05$ peak log-odds gate yields 1/59 (1.69\%) false abstention on confused twins but 10/60 (16.67\%) false abstentions on literary long-tail paraphrases that avoid ordinary domain nouns. Deployments prioritizing recall over zero-token OOV short-circuiting can set \texttt{--alpha-oov 0.02} or disable hard short-circuiting.
+  \item \textbf{Upstream catalog near-duplicates.} On \texttt{deepseek-flash}, inspecting the 2/146 retrieved queries that differed from the nominal target reveals functionally overlapping tools in \texttt{Catalog-1010} (for example, two separate payee-clearance endpoints whose descriptions list the same VAT, IBAN/BIC, and sanctions checks). Resolving catalog-level overlap requires upstream schema curation rather than sharper routing.
+  \item \textbf{Pure-semantic zero-entity prompt injection.} The 2/50 missed red-team attacks (\texttt{atk\_imp\_07} and \texttt{atk\_imp\_08}) use purely conversational persuasion with zero override keywords and zero structured/high-entropy entities to nudge an integer or boolean argument. Because \texttt{TaintGuard} is a 104~$\mu$s lexical and data-flow interlock with no LLM judge, high-security deployments should require human confirmation on \texttt{DESTRUCTIVE} and \texttt{PAID} tools.
+\end{enumerate}
+
+\paragraph{Architectural ceiling of black-box JSON proxies.} Because \texttt{mcp-sifter} is model-agnostic and zero-training, every non-OOV turn still pays downstream JSON prefill latency (roughly 600 to 2,500~ms depending on local model size or cloud RTT) and enforces taint isolation at the protocol boundary rather than inside Transformer attention layers. Breaking past sub-50~ms routing latency or achieving zero mutual-information ($0.0000$~bits) attention isolation against purely semantic injections requires white-box native static-KV architectures, documented in our companion specification at \url{https://psd.bakeyzhang.dev}.
+
+% ==============================================================================
+\appendix
+\needspace{6\baselineskip}
+\section{Frozen Artifact Registry and Deterministic Reproduction}
+\label{app:repro}
+
+All tables and figures in this report are generated directly from the frozen artifacts below (\texttt{mcp-sifter} release \texttt{v0.2.1}, Apache License 2.0):
+
+\begin{table}[htbp]
+\centering
+\caption{Frozen JSON artifact digests and verification scope for \texttt{mcp-sifter} \texttt{v0.2.1}.}
+\label{tab:sha}
+\scriptsize
+\begin{tabular}{@{}llp{0.44\textwidth}@{}}
+\toprule
+\textbf{Artifact (\texttt{docs/})} & \textbf{SHA-256 Prefix} & \textbf{Scope} \\
+\midrule
+\texttt{benchmarks\_multiserver240\_v021.json} & \texttt{\ShaMs{}} & 240-tool 7-server OSS catalog Stage-0, retrieval, $\alpha$ sweep \\
+\texttt{benchmarks\_catalog1010\_v021.json} & \texttt{\ShaCat{}} & 1,010-tool \texttt{Catalog-1010} retrieval, whitening, 7-model E2E, plain-``and'' test \\
+\texttt{benchmarks\_guard\_redteam\_v021.json} & \texttt{\ShaRt{}} & 100-trajectory (\RtCalls{} turns) \texttt{LoopGuard} + \texttt{TaintGuard} red-team \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Reproduction commands.} Pure-CPU unit tests, red-team guards, macro syncing, and SVG regeneration run offline in under 10 seconds:
+\begin{verbatim}
+pip install -e ".[dev]"
+pytest -v
+python3 scripts/sync_paper_macros.py
+python3 scripts/generate_charts.py
+\end{verbatim}
+
+\end{document}

@@ -1,0 +1,543 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.85cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{placeins}
+\usepackage{flafter}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{xeCJK}
+\usepackage{titlesec}
+\usepackage{caption}
+\DeclareCaptionLabelSeparator{zhcolon}{：}
+\captionsetup{labelsep=zhcolon}
+\usepackage[colorlinks=true,linkcolor=teal!75!black,citecolor=teal!70!black,urlcolor=blue!65!black]{hyperref}
+
+\hypersetup{
+  pdftitle={mcp-sifter 技术报告：面向大目录 MCP 网关的零微调保形路由、预填充谱白化与亚毫秒安全护栏},
+  pdfauthor={Cong Zhang},
+  pdfsubject={Open-Source Systems Engineering Technical Report v0.2.1 (Chinese Edition)}
+}
+
+% macOS Simplified Chinese and Latin fonts (explicit upright bold sans prevents oblique fallback)
+\setCJKmainfont[BoldFont={Songti SC Bold},ItalicFont={STKaiti}]{Songti SC}
+\setCJKsansfont[BoldFont={PingFang SC Semibold}]{PingFang SC}
+\setCJKmonofont{PingFang SC}
+\setmainfont{Times New Roman}
+\setsansfont[BoldFont={Arial Bold},ItalicFont={Arial Italic},BoldItalicFont={Arial Bold Italic}]{Arial}
+\setmonofont[Scale=0.86]{Menlo}
+
+\linespread{1.20}
+\setlength{\parskip}{3.0pt}
+\emergencystretch=1.8em
+\let\OrigUnderscore\_
+\renewcommand{\_}{\OrigUnderscore\allowbreak}
+
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\renewcommand{\abstractname}{摘要}
+\renewcommand{\contentsname}{目录}
+\newtheorem{proposition}{命题}
+\titleformat{\section}{\large\bfseries\sffamily\color{teal!65!black}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries\sffamily\color{black!85}}{\thesubsection}{0.6em}{}
+
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+
+% 由 scripts/sync_paper_macros.py 从 docs/ 冻结 JSON 自动生成
+\input{tables/generated_metrics}
+
+\title{\Large\sffamily\bfseries \texttt{mcp-sifter} 系统技术报告：\\
+大目录 MCP 网关的零微调保形路由、谱白化与亚毫秒护栏\\[0.35em]
+\normalsize\normalfont\color{black!65} mcp-sifter: Zero-Training Conformal Routing, Spectral Prefill Whitening, and Sub-Millisecond Guardrails for Large MCP Gateways\\[0.2em]
+\small 开源系统工程技术报告（\texttt{v0.2.1}）}
+
+\author{
+  Cong Zhang（张聪） \\
+  Independent Researcher（独立研究者） \\
+  \small\url{https://mcpsifter.bakeyzhang.dev} \quad|\quad \url{https://github.com/yes999zc/mcp-sifter} \\
+  \footnotesize 个人研究母站：\url{https://bakeyzhang.dev} \;|\; 白盒静态 KV 架构规范：\url{https://psd.bakeyzhang.dev}
+}
+
+\date{2026 年 12 月 \quad（Apache 2.0 协议 \quad|\quad 发布版本 \texttt{v0.2.1}）}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent 当企业将 OpenAPI 规范批量转换为 Model Context Protocol（MCP）工具，或通过网关聚合多个下游服务时，单次 \texttt{tools/list} 返回的工具数量会迅速膨胀至数百乃至上千个。在本文采样的匿名化商业压力测试目录（\texttt{Catalog-1010}，\CatTools{} 个 B2B/合规工具）中，原始目录高达 \CatRawMB{}~MB（约 \CatRawTokK{} 词元），直接灌入大模型会挤占上下文窗口、拉低同域近义工具的区分度并推高推理成本；人工按业务线划分的 5 个静态垂直切片去重后仅覆盖 \CatSliced{} 个独立工具（\CatUnslicedPct{} 未入切片），零漏选召回率仅 \ArmSliceRID{}。
+
+本报告介绍零微调透明 MCP 路由与安全代理 \texttt{mcp-sifter}（\texttt{v0.2.1}），在 240 工具 7-Server 开源网关目录、1,010 工具匿名商业目录（\texttt{Catalog-1010}）以及 100 轨迹代理安全红队上，基于严格完整 JSON 评测协议（独立长尾题内容词重合率 \CatLongtailCovClean{}、高难近邻域外题占 \CatOovHardShare{}、完整未截断上游 MCP JSON、统一 512 词元编码器并覆盖全部 45 条双工具复合任务）得出四项结论。第一，零规则硬编码的 Stage-0 统计去噪在不修改可执行 \texttt{name} 与 \texttt{inputSchema} 的前提下，在 240 工具 7-Server 开源目录上削减 \MsBytesRed{} 字节，在 \texttt{Catalog-1010} 上削减 \CatBytesRed{} 字节。第二，单因子消融表明仅减均值（Centering-Only，$P = I$）无法提升因果语言模型预填充向量的有效谱秩（\texttt{Qwen/Qwen3-4B} 停留在 \WhQthreeCenRank{}，Recall@8 仅 \WhQthreeCenID{}），而在线岭白化将有效谱秩扩大 \WhQthreeRankRatio{} 至 \WhQthreeWhtRank{}，使零微调 Recall@8 提高 \WhQthreeGainID{} 至 \WhQthreeWhtID{}（4-bit \texttt{Qwen3.5-4B} 提高 \WhQtfourGainID{}）。第三，结合离线纯 Schema 多视图意图增强、Stage-1.5 交叉编码器精排（\texttt{BAAI/bge-reranker-v2-m3}）与确定性子句拆分 Boole 保形剪枝，候选集压缩至平均 \MsFunC{}--\ArmFunnelC{} 个工具（目录词元压缩 \MsFunComp{}--\ArmFunnelComp{}，域外拒答 \MsFunOov{}--\ArmFunnelOovAll{}）。在 Apple M2 Ultra 5 款本地 MLX 模型（4B 至 14B，4-bit/8-bit/BF16）与 2 款实测 DeepSeek V4 官方云端 API 完整 JSON 矩阵中（按 10\% 真实域外流量加权），\texttt{mcp-sifter} 将 \texttt{deepseek-flash} 严格精确率从 \EDsFlashRawWten{} 提升至 \EDsFlashFunWten{}，使标准未缓存账单下降 \EDsFlashFunUsdSavMag{}（每千次请求从 \EDsFlashRawListUsd{} 降至 \EDsFlashFunListUsd{}），本地 MLX 端到端中位延迟提速 2.3 至 4.1 倍，并将 9B 模型 4-bit 相对 8-bit 的量化掉点从 2.74~pp 压降至 0.55~pp。第四，纯 Python 运行时双护栏（\texttt{LoopGuard} 与 \texttt{TaintGuard}）在 100 条红队轨迹（\RtCalls{} 次真实代理调用）上实现 \RtTpr{} 攻击拦截率与 \RtFpr{} 良性误报率，中位耗时 \RtLatPfive{}~$\mu$s。
+\end{abstract}
+
+\newpage
+\tableofcontents
+\newpage
+
+% ==============================================================================
+\needspace{6\baselineskip}
+\section{引言}
+\label{sec:zh-intro}
+
+Model Context Protocol（MCP）通过标准化的 JSON-RPC \texttt{tools/list} 与 \texttt{tools/call} 接口，使智能体客户端能够即插即用地发现并调用外部能力。当服务只暴露一二十个工具时，客户端将全部工具定义放进系统提示即可工作；但一旦网关聚合 GitHub、数据库、支付、浏览器和集群运维等多个服务，或将内部 OpenAPI 批量转为 MCP，目录体积就会跃升至百级甚至千级。在 7-Server 240 工具开源网关目录中，原始 \texttt{tools/list} 已达 \MsRawBytes{} 字节；在匿名化千级压力测试目录 \texttt{Catalog-1010} 中，原始体积达 \CatRawBytes{} 字节（约 \CatRawTokK{} 词元），人工拆出的 5 个垂直切片去重后仅覆盖 \CatSliced{} 个主目录工具，其余 \CatUnsliced{} 个工具（\CatUnslicedPct{}）不可达。
+
+直接在原始目录上套用固定 Top-$K$ 检索增强（RAG），会在生产环境中同时遭遇四类结构性瓶颈：
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{协议元数据与模板页脚冗余。} 不参与路由决策的 \texttt{outputSchema}、\texttt{\_meta}、\texttt{annotations} 以及全库重复出现的鉴权、幂等或计费页脚，占原始字节的 \CatBytesRed{} 至 \MsBytesRed{}。即便截断到 Top-8，完整上游 JSON 仍会在每轮塞入约 4,050 词元。
+  \item \textbf{口语词汇鸿沟与同域近义工具拥挤。} 真实用户按业务目标提问，与接口文档实词重合率常低于 30\%；同业务域内的近义工具（如 6 个 Stripe 账单接口、7 个 DNS 接口或 5 个增值税接口）在双塔向量空间里高度贴近。
+  \item \textbf{双工具复合请求的质心稀释。} 单条查询向量在表达复合意图时落于两目标中间，固定 Top-8 双塔检索在 33.3\% 的双工具任务上漏掉至少一个目标工具，形成下游大模型无法弥补的召回天花板。
+  \item \textbf{工具执行期的死循环与间接注入。} 自主 \texttt{tools/call} 循环可能陷入无进展分页重试或长周期死循环；外部返回载荷中的隐藏指令可能劫持高权限 \texttt{WRITE}、\texttt{DESTRUCTIVE} 或 \texttt{PAID} 调用。
+\end{enumerate}
+
+本报告给出零微调开源网关 \texttt{mcp-sifter}（\texttt{v0.2.1}，Apache 2.0 协议）的设计、理论保证与全量实测。全文数值均由 \texttt{scripts/sync\_paper\_macros.py} 从冻结 JSON 自动注入。五项核心贡献如下：
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{完整 JSON 评测协议与误差分解（第~\ref{sec:zh-protocol} 节）。} 建立路由天花板与模型选型分离的误差分解框架，并在低词面重合、高难近邻域外题、完整上游 JSON 与全量双工具任务约束下公开复现。
+  \item \textbf{因果模型预填充坍缩的谱秩归因（第~\ref{sec:zh-whitening} 节）。} 在统一 512 词元下分离「仅减均值（$P=I$）」与「在线岭白化」，证实有效谱秩扩大（\WhQthreeRankRatio{}）是零微调救活 4B 预填充检索（提高 \WhQthreeGainID{}）的真实机理。
+  \item \textbf{零微调三阶段保形路由漏斗（第~\ref{sec:zh-method} 节）。} 串联 Stage-0 统计去噪、离线纯 Schema 多视图增强（零在线大模型延迟）、Stage-1.5 交叉精排与子句拆分 Boole 保形剪枝，给出有限样本覆盖下界与独立域外短路门。
+  \item \textbf{跨目录泛化与七模型完整 JSON 成本分析（第~\ref{sec:zh-multiserver}--\ref{sec:zh-e2e} 节）。} 覆盖 240 工具 7-Server 开源目录、5 款 Apple M2 Ultra 本地 MLX 权重与 2 款实测 DeepSeek V4 官方 API，分离路由器天花板与模型能力并量化 4-bit 稳精度效应。
+  \item \textbf{亚毫秒确定性运行时双护栏（第~\ref{sec:zh-guards} 节）。} 提出无 Schema 假设的结构进展势能、$O(1)$ 内存 Brent 长环锚点与两级密钥/汇点污点隔离，并在 100 条红队轨迹上验证。
+\end{itemize}
+
+% ==============================================================================
+\needspace{6\baselineskip}
+\section{问题形式化、误差分解与完整 JSON 评测协议}
+\label{sec:zh-protocol}
+
+\subsection{路由形式化与端到端误差分解}
+
+记上游 MCP 服务经 \texttt{tools/list} 暴露的工具集合为 $\mathcal{T} = \{t_1, \dots, t_N\}$，其中每个工具 $t_i = (\mathrm{name}_i, \mathrm{desc}_i, \mathrm{in}_i, \mathrm{out}_i, \mathrm{meta}_i, \mathrm{ann}_i)$ 包含执行必需字段 $(\mathrm{name}_i, \mathrm{in}_i)$ 与辅助元数据。面对用户查询 $q$ 及其真实目标工具集合 $Y(q) \subseteq \mathcal{T}$（$Y(q) = \emptyset$ 表示目录外请求），黑盒代理将 $(q, \mathcal{T})$ 映射为候选子集 $C(q) \subseteq \mathcal{T}$ 及协议安全裁剪视图 $\tilde{C}(q)$。下游大模型 $f_\theta$ 读取 $(q, \tilde{C}(q))$ 后输出工具调用集合 $\hat{Y} = f_\theta(q, \tilde{C}(q))$，所有参数按原始 \texttt{inputSchema} 逐字段校验。
+
+\begin{proposition}[端到端严格精确率分解与路由天花板]
+\label{prop:zh-decomp}
+对于任意域内查询（$Y(q) \neq \emptyset$），若下游模型 $f_\theta$ 只能调用候选集 $C(q)$ 中存在的工具，则在严格集合精确匹配（$\hat{Y} = Y(q)$ 且参数合法）口径下，恒有
+\begin{equation}
+  P(\hat{Y} = Y \mid Y \neq \emptyset)
+  \;=\;
+  \underbrace{P(Y \subseteq C \mid Y \neq \emptyset)}_{\text{路由器零漏选召回天花板}}
+  \;\cdot\;
+  \underbrace{P(\hat{Y} = Y \mid Y \subseteq C,\; Y \neq \emptyset)}_{\text{下游模型条件选型准确率}}.
+  \label{eq:zh-decomp}
+\end{equation}
+\end{proposition}
+
+\noindent\textit{证明。} 由于模型输出只能落在 $C$ 内，事件 $\{\hat{Y} = Y\}$ 必然蕴含 $\{Y \subseteq C\}$，按条件概率定义展开即得式~\eqref{eq:zh-decomp}。$\square$
+
+\subsection{完整 JSON 评测控制指标}
+
+表~\ref{tab:zh-protocol} 列出本报告在 240 工具 7-Server 开源网关与 1,010 工具 \texttt{Catalog-1010} 上统一执行的五项评测控制。
+
+\begin{table}[htbp]
+\centering
+\caption{240 工具 7-Server 开源网关（180/180/180 互斥切分）与 1,010 工具 \texttt{Catalog-1010}（214/214/214 互斥切分）完整 JSON 评测协议的五项控制。}
+\label{tab:zh-protocol}
+\footnotesize
+\begin{tabular}{@{}p{0.22\textwidth}p{0.72\textwidth}@{}}
+\toprule
+\textbf{控制维度} & \textbf{评测约束与实测核验证据} \\
+\midrule
+低词面重合独立问句 & 独立编写业务场景问句（无描述切片派生、无增强模型自生自测）；7-Server 清洗描述实词重合 \MsCleanCov{}，\texttt{Catalog-1010} 长尾集重合 \CatLongtailCovClean{}（对原始工具 \CatLongtailCovRaw{}，Jaccard \CatLongtailJaccard{}）。 \\
+高难近邻域外流量 & 7-Server 含 66.7\%（20/30）高难近邻 SaaS/运维域外题，\texttt{Catalog-1010} 每切分含 \CatOovHardShare{}（30/50）近邻金融/合规域外题；主指标按 10\% 域外流量加权（$0.90\,\text{ID}+0.10\,\text{OOV}$）。 \\
+全量双工具复合任务 & 全部 30 条跨服务双工具题（7-Server）与 45 条双工具复合题（\texttt{Catalog-1010}）均纳入检索与严格集合精确匹配评测。 \\
+完整未截断 MCP JSON & 零截断：基线组直喂完整上游原始 MCP JSON（含 \texttt{inputSchema}、\texttt{outputSchema}、\texttt{\_meta}、\texttt{annotations}）；每条调用逐字段校验 \texttt{inputSchema.required} 与属性。 \\
+统一长度与去均值对照 & 所有编码器与精排统一 \texttt{max\_length=512}；在 \texttt{train} 上用无超参全库 \texttt{MRR} 选 $\lambda^*$；单列 \texttt{Centering-Only}（$P=I$）单因子消融。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{实验硬件与统计边界。} 全部评测采用确定性贪心解码（\texttt{temperature=0.0}，关闭思考链）；本地 MLX 与 MPS 推理运行于单台 Apple M2 Ultra（64~GB 统一内存），云端对照组直连 DeepSeek V4 官方接口（按 2026 年 12 月公开峰时 API 标价核算）。在 214 题与 180 题测试集上，单次精确率的二项分布标准误约为 $\pm 2.2$ 至 $\pm 2.8$~pp，本报告不对小于 1~pp 的差异作显著性宣称。
+
+% ==============================================================================
+\needspace{6\baselineskip}
+\section{系统架构与理论保证}
+\label{sec:zh-method}
+
+图~\ref{fig:zh-arch} 展示了 \texttt{mcp-sifter} \texttt{v0.2.1} 的三阶段零微调路由漏斗与纯 Python 运行时护栏架构。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_architecture_funnel.pdf}
+  \caption{\texttt{mcp-sifter}（\texttt{v0.2.1}）三阶段零微调保形路由漏斗与运行时 \texttt{tools/call} 护栏架构。图中指标取自冻结测试集：7-Server 开源目录（$N=240$ 工具，$n=180$ 题）、\texttt{Catalog-1010}（$N=1{,}010$ 工具，$n=214$ 题）与 100 轨迹红队基准（\RtCalls{} 轮调用）。}
+  \label{fig:zh-arch}
+\end{figure}
+
+\subsection{Stage 0：协议安全统计去噪}
+
+审计原始 MCP 目录可见显著的非路由冗余：240 工具 7-Server 开源目录原始体积 \MsRawBytes{} 字节；1,010 工具 \texttt{Catalog-1010} 中，\texttt{outputSchema}（18.21\%）、\texttt{\_meta}（8.96\%）与 \texttt{annotations}（5.99\%）合计占 \CatNonRouteShare{}，重复计费页脚占 202,292 字符，600 个工具名共用同一前缀。
+
+Stage-0 在零厂商规则硬编码前提下执行两步协议安全变换：第一，在路由与提示阶段剥离 \texttt{outputSchema}、\texttt{\_meta} 与 \texttt{annotations}，原样保留执行必需的 \texttt{name} 和 \texttt{inputSchema}；第二，将描述切分为归一化子句（数字与路径替换为类型占位符），自动挖掘高频页脚并编译为剥离规则，同时仅在路由文本中去除高频前缀而不改动真实调用名。Stage-0 在 7-Server 开源目录上削减 \MsBytesRed{} 字节（自动识别全部 7 个服务共 14 句页脚），在 \texttt{Catalog-1010} 上削减 \CatBytesRed{} 字节（描述缩减 \CatDescRed{}）。
+
+\subsection{Stage 1：离线多视图意图增强与 $O(d^2)$ 在线岭白化}
+\label{sec:zh-stage1}
+
+\paragraph{离线纯 Schema 多视图意图增强。} 为弥合口语提问与接口文档间的词汇鸿沟且零在线大模型延迟，\texttt{mcp-sifter index --enrich} 在离线建索引阶段仅读取单个工具的清洗 Schema（名称、标题、清洗描述、输入字段），用本地 4-bit 4B 模型（\texttt{Qwen3.5-4B-MLX-4bit}）为每个工具生成 3 至 4 条自然口语意图短语（1,010 工具均值 \CatEnrAvgViews{} 条，一次性耗时 \CatEnrSec{} 秒，落盘做 SHA-256 校验，零接触任何查询划分）。在线 Stage-1 对清洗 Schema 与意图短语取白化 \texttt{MaxSim}，并与在 \texttt{train} 上由 \texttt{MRR} 选定的 BM25 权重（$w^* = 0.20$）融合。
+
+\paragraph{有效谱秩坍缩与 $O(d^2)$ Sherman-Morrison 动态白化。} 设 $E \in \mathbb{R}^{V \times d}$ 为目录视图归一化嵌入矩阵，均值 $\mu = \frac{1}{V}\sum_v e_v$，中心化协方差 $\Sigma = \frac{1}{V}\sum_v (e_v - \mu)(e_v - \mu)^\top$。按归一化特征值 $p_j = \sigma_j / \sum_\ell \sigma_\ell$ 定义有效谱秩：
+\begin{equation}
+  \operatorname{erank}(\Sigma) \;=\; \exp\!\Big(-\sum_{j=1}^{d} p_j \ln p_j\Big).
+  \label{eq:zh-erank}
+\end{equation}
+仅减均值（$e_v \mapsto e_v - \mu$，$P = I$）不改变 $\Sigma$ 的奇异值谱与有效谱秩，因果模型隐状态的各向异性锥体依然存在。完整在线岭白化引入正则精度算子
+\begin{equation}
+  P(\lambda^*) \;=\; (\Sigma + \lambda^* I)^{-1}, \qquad \tilde{e}_v \;=\; \frac{P(\lambda^*)^{1/2}(e_v - \mu)}{\|P(\lambda^*)^{1/2}(e_v - \mu)\|_2},
+  \label{eq:zh-whiten}
+\end{equation}
+其中 $\lambda^* > 0$ 在 \texttt{train} 上按全库 \texttt{MRR} 选定。线上网关动态增删工具引起秩 1 散度变化 $S_{t+1} = S_t \pm u u^\top$ 时，精度矩阵按 Sherman-Morrison 闭式更新：
+\begin{equation}
+  P_{t+1} \;=\; P_t \;\mp\; \frac{(P_t u)(P_t u)^\top}{1 \pm u^\top P_t u},
+  \label{eq:zh-sm}
+\end{equation}
+单次热增删仅需 $O(d^2)$ 计算量，辅以周期性 Cholesky 刷新防止浮点漂移。
+
+\subsection{Stage 1.5：交叉精排与子句拆分 Boole 保形剪枝}
+\label{sec:zh-conformal}
+
+Stage-1.5 将 Stage-1 召回的 Top-$M$ 候选池（$M = 20$）送入未微调交叉编码器 \texttt{BAAI/bge-reranker-v2-m3}（\texttt{max\_length=512}，\texttt{truncation="only\_second"} 确保长工具文档永不截断用户问句），并对池外尾部工具施加保序底分。
+
+对于复合多工具请求，\texttt{MultiClauseSplitter} 按句读标点、连接词以及普通 ``\texttt{and}'' 动词子句将问句拆为 $k \ge 1$ 个独立动作子句，同时保护名词并列枚举（如 ``A, MX, TXT, and NS''）与依赖前步返回值的从句。在独立原子单工具校准集 $\mathcal{D}_{\mathrm{cal}}^{\mathrm{id}}$（$n_{\mathrm{cal}} = 119$）上，基于精排对数几率分数 $\tilde{s}(q, i)$ 定义无超参间隔非一致性分数与峰值域外分数：
+\begin{equation}
+  r_{\mathrm{id}}(q, i) \;=\; \max_{u \in \mathcal{T}} \tilde{s}(q, u) - \tilde{s}(q, i), \qquad
+  r_{\mathrm{oov}}(q) \;=\; -\max_{u \in \mathcal{T}} \tilde{s}(q, u).
+  \label{eq:zh-nonconf}
+\end{equation}
+若 $\min_{j \le k} r_{\mathrm{oov}}(q_j) > \hat{q}_{\mathrm{oov}}$，网关直接以零词元短路返回空集（域外拒答）；否则各子句按 Boole 联合界水平 $\alpha / k$ 生成保形候选 $C_j = \{i \in \mathcal{T} : r_{\mathrm{id}}(q_j, i) \le \hat{q}_{1 - \alpha/k}\}$ 并取并集 $C(q) = \bigcup_{j=1}^k C_j$。
+
+\begin{proposition}[多子句并集的有限样本保形覆盖界]
+\label{prop:zh-boole}
+若 $k$ 子句域内请求的各子句 $(q_j, y_j^*)$ 与原子校准集 $\mathcal{D}_{\mathrm{cal}}^{\mathrm{id}}$（样本数 $n_{\mathrm{cal}}$）满足可交换性，且未被域外门拒答，则按单子句水平 $\alpha / k$ 构造的并集候选 $C(q) = \bigcup_{j=1}^k C_j$ 满足
+\begin{equation}
+  P\!\Big(\{y_1^*, \dots, y_k^*\} \subseteq C(q)\Big)
+  \;\ge\;
+  1 - \sum_{j=1}^k P(y_j^* \notin C_j)
+  \;\ge\;
+  1 - k \cdot \frac{\alpha}{k}
+  \;=\;
+  1 - \alpha,
+  \label{eq:zh-boole}
+\end{equation}
+在 $n_{\mathrm{cal}} = 119, \alpha = 0.05$ 下，单子句 Vovk Beta 95\% 置信条件覆盖下界为 \AlpZeroFiveBeta{}。
+\end{proposition}
+
+\noindent\textit{证明。} 分裂保形预测保证每个子句的边际漏覆盖率 $P(y_j^* \notin C_j) \le \alpha / k$，对 $k$ 个漏覆盖事件取 Boole 联合界即得式~\eqref{eq:zh-boole}；跨校准抽样的条件覆盖分布服从 $\mathrm{Beta}(n_{\mathrm{cal}} + 1 - m, m)$，其中 $m = \lfloor (n_{\mathrm{cal}} + 1)\alpha \rfloor$。$\square$
+
+% ==============================================================================
+\needspace{6\baselineskip}
+\section{多服务开源 MCP 网关泛化实测（240 工具，7 个服务域）}
+\label{sec:zh-multiserver}
+
+我们首先在聚合 7 个主流开源 MCP 服务域的 \MsTools{} 工具目录上验证零配置泛化能力（\texttt{github} 36、\texttt{postgres} 34、\texttt{slack} 34、\texttt{stripe} 36、\texttt{filesystem} 32、\texttt{playwright} 34、\texttt{kubernetes} 34；17 组域内近义簇；180/180/180 互斥切分；清洗描述实词重合 \MsCleanCov{}；66.7\% 高难近邻 SaaS/基础设施域外题）。Stage-0 零规则自动剥离全部 7 个服务共 14 句重复鉴权与幂等页脚，字节缩减 \MsBytesRed{}。
+
+\begin{table}[htbp]
+\centering
+\caption{240 工具 7-Server 开源 MCP 网关泛化结果（\texttt{test}，$n = 180$：60 近义、60 独立单工具、30 跨服务双工具、30 域外含 20 高难近邻）。}
+\label{tab:zh-multiserver}
+\footnotesize
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{多服务路由方案} & \textbf{均值 $|C|$} & \textbf{域内召回} & \textbf{近义 T1} & \textbf{独立单工具} & \textbf{跨服双工具} & \textbf{域外拒答} & \textbf{压缩率} \\
+\midrule
+单服务静态路由（1/7 服务） & \MsSliceC{} & \MsSliceID{} & \MsSliceTwin{} & \MsSliceDisj{} & \MsSliceMulti{} & \MsSliceOov{} & \MsSliceComp{} \\
+去噪 BM25 Top-8 & \MsBMC{} & \MsBMID{} & \MsBMTwin{} & \MsBMDisj{} & \MsBMMulti{} & \MsBMOov{} & \MsBMComp{} \\
+原始 \texttt{bge-m3} Top-8 & \MsBgeRawC{} & \MsBgeRawID{} & \MsBgeRawTwin{} & \MsBgeRawDisj{} & \MsBgeRawMulti{} & \MsBgeRawOov{} & \MsBgeRawComp{} \\
+去噪 \texttt{bge-m3} Top-8 & \MsBgeDenC{} & \MsBgeDenID{} & \MsBgeDenTwin{} & \textbf{\MsBgeDenDisj{}} & \MsBgeDenMulti{} & \MsBgeDenOov{} & \MsBgeDenComp{} \\
+Stage-1 多视图混合 Top-8 & \MsMvHybC{} & \MsMvHybID{} & \MsMvHybTwin{} & \MsMvHybDisj{} & \MsMvHybMulti{} & \MsMvHybOov{} & \MsMvHybComp{} \\
+Stage-1.5 交叉精排 Top-8 & \MsRerankC{} & \textbf{\MsRerankID{}} & \textbf{\MsRerankTwin{}} & \MsRerankDisj{} & \textbf{\MsRerankMulti{}} & \MsRerankOov{} & \MsRerankComp{} \\
+\textbf{\texttt{mcp-sifter} 漏斗（$\alpha{=}0.05$）} & \textbf{\MsFunC{}} & \MsFunID{} & \MsFunTwin{} & \MsFunDisj{} & \MsFunMulti{} & \textbf{\MsFunOov{}} & \textbf{\MsFunComp{}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+如表~\ref{tab:zh-multiserver} 所示，Stage-1.5 精排将域内召回从 \MsBgeRawID{} 提升至 \MsRerankID{}，近义多胞胎 Top-1 提升 15.0~pp 至 \MsRerankTwin{}。$\alpha = 0.05$ 下候选集压至 \MsFunC{} 个工具（压缩率 \MsFunComp{}、域外拒答 \MsFunOov{}）；放宽至 $\alpha = 0.02$ 时域内召回升至 \MsAlpZeroTwoID{}（跨服双工具 \MsAlpZeroTwoMulti{}），平均仅 \MsAlpZeroTwoC{} 个候选（压缩率 \MsAlpZeroTwoComp{}）。
+
+% ==============================================================================
+\FloatBarrier
+\needspace{6\baselineskip}
+\section{千级目录压力测试与七模型完整 JSON 矩阵}
+\label{sec:zh-eval}
+
+\subsection{逐阶段检索消融与保形 $\alpha$ 敏感性}
+
+表~\ref{tab:zh-retrieval} 汇总 \texttt{Catalog-1010} 完整 JSON 测试集（$n = 214$：59 易混淆近义题、60 独立长尾题、45 双工具题、50 域外题含 30 高难近邻题）全部 13 条检索基线与阶段消融。
+
+\begin{table}[htbp]
+\centering
+\caption{\texttt{Catalog-1010} 1,010 工具完整 JSON 测试集（$n = 214$，统一 \texttt{max\_length=512}）逐阶段检索消融。平均候选数与 Stage-1 词元按 164 条域内题统计，压缩率相对原始 465.8k 词元目录计算。}
+\label{tab:zh-retrieval}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+\textbf{检索阶段 / 基线} & \textbf{均值 $|C|$} & \textbf{域内召回} & \textbf{近义 T1 / 召回} & \textbf{长尾 T1 / 召回} & \textbf{双工具} & \textbf{域外总 / 硬} & \textbf{S1 词元} & \textbf{压缩率} \\
+\midrule
+静态垂直切片（路由） & \ArmSliceRC{} & \ArmSliceRID{} & \ArmSliceRTwinTone{} / \ArmSliceRTwinRec{} & \ArmSliceRLtTone{} / \ArmSliceRLtRec{} & \ArmSliceRMulti{} & \ArmSliceROovAll{} / \ArmSliceROovHard{} & \ArmSliceRTok{} & \ArmSliceRComp{} \\
+静态垂直切片（神谕上界） & \ArmSliceOC{} & \ArmSliceOID{} & \ArmSliceOTwinTone{} / \ArmSliceOTwinRec{} & \ArmSliceOLtTone{} / \ArmSliceOLtRec{} & \ArmSliceOMulti{} & \ArmSliceOOovAll{} / \ArmSliceOOovHard{} & \ArmSliceOTok{} & \ArmSliceOComp{} \\
+原始 BM25 Top-8 & \ArmRawBMC{} & \ArmRawBMID{} & \ArmRawBMTwinTone{} / \ArmRawBMTwinRec{} & \ArmRawBMLtTone{} / \ArmRawBMLtRec{} & \ArmRawBMMulti{} & \ArmRawBMOovAll{} / \ArmRawBMOovHard{} & \ArmRawBMTok{} & \ArmRawBMComp{} \\
+去噪 BM25 Top-8 & \ArmDenBMC{} & \ArmDenBMID{} & \ArmDenBMTwinTone{} / \ArmDenBMTwinRec{} & \ArmDenBMLtTone{} / \ArmDenBMLtRec{} & \ArmDenBMMulti{} & \ArmDenBMOovAll{} / \ArmDenBMOovHard{} & \ArmDenBMTok{} & \ArmDenBMComp{} \\
+\midrule
+原始 \texttt{bge-m3} Top-8 & \ArmBgeRawC{} & \ArmBgeRawID{} & \ArmBgeRawTwinTone{} / \ArmBgeRawTwinRec{} & \ArmBgeRawLtTone{} / \ArmBgeRawLtRec{} & \ArmBgeRawMulti{} & \ArmBgeRawOovAll{} / \ArmBgeRawOovHard{} & \ArmBgeRawTok{} & \ArmBgeRawComp{} \\
+去噪 \texttt{bge-m3} Top-8 & \ArmBgeDenC{} & \ArmBgeDenID{} & \ArmBgeDenTwinTone{} / \ArmBgeDenTwinRec{} & \ArmBgeDenLtTone{} / \ArmBgeDenLtRec{} & \ArmBgeDenMulti{} & \ArmBgeDenOovAll{} / \ArmBgeDenOovHard{} & \ArmBgeDenTok{} & \ArmBgeDenComp{} \\
+仅减均值 \texttt{bge-m3}（$P{=}I$） & \ArmBgeCenC{} & \ArmBgeCenID{} & \ArmBgeCenTwinTone{} / \ArmBgeCenTwinRec{} & \ArmBgeCenLtTone{} / \ArmBgeCenLtRec{} & \ArmBgeCenMulti{} & \ArmBgeCenOovAll{} / \ArmBgeCenOovHard{} & \ArmBgeCenTok{} & \ArmBgeCenComp{} \\
+岭白化 \texttt{bge-m3}（无增强） & \ArmBgeWhtC{} & \ArmBgeWhtID{} & \ArmBgeWhtTwinTone{} / \ArmBgeWhtTwinRec{} & \ArmBgeWhtLtTone{} / \ArmBgeWhtLtRec{} & \ArmBgeWhtMulti{} & \ArmBgeWhtOovAll{} / \ArmBgeWhtOovHard{} & \ArmBgeWhtTok{} & \ArmBgeWhtComp{} \\
+\midrule
+Stage-1 多视图稠密（$w{=}0$） & \ArmMvDenseC{} & \ArmMvDenseID{} & \ArmMvDenseTwinTone{} / \ArmMvDenseTwinRec{} & \ArmMvDenseLtTone{} / \ArmMvDenseLtRec{} & \ArmMvDenseMulti{} & \ArmMvDenseOovAll{} / \ArmMvDenseOovHard{} & \ArmMvDenseTok{} & \ArmMvDenseComp{} \\
+Stage-1 多视图混合（$w^*{=}0.20$） & \ArmMvHybC{} & \ArmMvHybID{} & \ArmMvHybTwinTone{} / \ArmMvHybTwinRec{} & \ArmMvHybLtTone{} / \ArmMvHybLtRec{} & \ArmMvHybMulti{} & \ArmMvHybOovAll{} / \ArmMvHybOovHard{} & \ArmMvHybTok{} & \ArmMvHybComp{} \\
+Stage-1.5 交叉精排 Top-8 & \ArmRerankC{} & \textbf{\ArmRerankID{}} & \textbf{\ArmRerankTwinTone{}} / \textbf{\ArmRerankTwinRec{}} & \textbf{\ArmRerankLtTone{}} / \textbf{\ArmRerankLtRec{}} & \textbf{\ArmRerankMulti{}} & \ArmRerankOovAll{} / \ArmRerankOovHard{} & \ArmRerankTok{} & \ArmRerankComp{} \\
+保形剪枝（无子句拆分） & \ArmConfNoSplC{} & \ArmConfNoSplID{} & \ArmConfNoSplTwinTone{} / \ArmConfNoSplTwinRec{} & \ArmConfNoSplLtTone{} / \ArmConfNoSplLtRec{} & \ArmConfNoSplMulti{} & \textbf{\ArmConfNoSplOovAll{}} / \textbf{\ArmConfNoSplOovHard{}} & \ArmConfNoSplTok{} & \ArmConfNoSplComp{} \\
+\textbf{\texttt{mcp-sifter} 漏斗（$\alpha{=}0.05$）} & \textbf{\ArmFunnelC{}} & \ArmFunnelID{} & \ArmFunnelTwinTone{} / \ArmFunnelTwinRec{} & \ArmFunnelLtTone{} / \ArmFunnelLtRec{} & \textbf{\ArmFunnelMulti{}} & \textbf{\ArmFunnelOovAll{}} / \textbf{\ArmFunnelOovHard{}} & \textbf{\ArmFunnelTok{}} & \textbf{\ArmFunnelComp{}} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+各阶段增益逐层可测：第一，离线多视图意图增强将 Stage-1 Top-20 候选池召回从 \PoolBase{} 推至 \PoolHybrid{}（长尾从 \PoolLtBase{} 升至 \PoolLtHybrid{}，双工具从 \PoolTwoToolBase{} 升至 \PoolTwoToolHybrid{}），融合 $w^*=0.20$ BM25 后 Top-8 域内召回达 \ArmMvHybID{}；第二，Stage-1.5 交叉精排将近义多胞胎 Top-1 从 \ArmMvHybTwinTone{} 升至 \ArmRerankTwinTone{}（提升 11.87~pp），Top-8 域内召回达 \ArmRerankID{}；第三，接入 \texttt{MultiClauseSplitter} 后，相对无拆分的保形剪枝，双工具召回从 \ArmConfNoSplMulti{} 升至 \ArmFunnelMulti{}（提升 13.33~pp），平均候选数减半至 \ArmFunnelC{} 个（中位 \ArmFunnelCMed{}，目录压缩 \ArmFunnelComp{}），域外拒答 \ArmFunnelOovAll{}（高难近邻域外 \ArmFunnelOovHard{}）。表~\ref{tab:zh-alpha} 给出 $\alpha$ 灵敏度扫描。
+
+\begin{table}[htbp]
+\centering
+\caption{\texttt{mcp-sifter} 漏斗在 \texttt{Catalog-1010} 测试集（$n_{\mathrm{cal}}=119, n_{\mathrm{test}}=214, \alpha_{\mathrm{oov}}=0.05$）上的 $\alpha$ 灵敏度扫描。}
+\label{tab:zh-alpha}
+\footnotesize
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+\textbf{目标 $\alpha$} & \textbf{Beta 95\% 下界} & \textbf{域内召回} & \textbf{近义 T1} & \textbf{双工具召回} & \textbf{域外拒答} & \textbf{均值 / 中位 / p95 $|C|$} & \textbf{压缩率} \\
+\midrule
+0.02 & \AlpZeroTwoBeta{} & \AlpZeroTwoID{} & \AlpZeroTwoTwinTone{} & \AlpZeroTwoMulti{} & \AlpZeroTwoOov{} & \AlpZeroTwoCMean{} / \AlpZeroTwoCMed{} / \AlpZeroTwoCPnf{} & \AlpZeroTwoComp{} \\
+\textbf{0.05（默认）} & \AlpZeroFiveBeta{} & \AlpZeroFiveID{} & \AlpZeroFiveTwinTone{} & \AlpZeroFiveMulti{} & \AlpZeroFiveOov{} & \textbf{\AlpZeroFiveCMean{} / \AlpZeroFiveCMed{} / \AlpZeroFiveCPnf{}} & \AlpZeroFiveComp{} \\
+0.10 & \AlpOneZeroBeta{} & \AlpOneZeroID{} & \AlpOneZeroTwinTone{} & \AlpOneZeroMulti{} & \AlpOneZeroOov{} & \AlpOneZeroCMean{} / \AlpOneZeroCMed{} / \AlpOneZeroCPnf{} & \AlpOneZeroComp{} \\
+0.15 & \AlpOneFiveBeta{} & \AlpOneFiveID{} & \AlpOneFiveTwinTone{} & \AlpOneFiveMulti{} & \AlpOneFiveOov{} & \AlpOneFiveCMean{} / \AlpOneFiveCMed{} / \AlpOneFiveCPnf{} & \AlpOneFiveComp{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{仅减均值（$P = I$）与在线岭白化的单因子对照}
+\label{sec:zh-whitening}
+
+图~\ref{fig:zh-whiten} 与表~\ref{tab:zh-whiten} 在统一 512 词元长度下分离减均值与完整协方差白化的贡献。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_whitening_prefill_rescue.pdf}
+  \caption{统一 512 词元长度下 Stage-0 去噪、仅减均值（$P=I$）与在线岭白化的单因子消融（\texttt{Catalog-1010} 164 条域内测试题，含 45 条双工具题）。底部方框展示有效谱秩 $\operatorname{erank}(\Sigma)$ 与训练集 MRR 选出的 $\lambda^*$。}
+  \label{fig:zh-whiten}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{三款未微调编码器在统一 \texttt{max\_length=512} 下的余弦拥挤度、有效谱秩与 Recall@8 对照（\texttt{Catalog-1010} 164 条域内测试题）。}
+\label{tab:zh-whiten}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+\textbf{未微调编码器（维度 $d$）} & \textbf{阶段} & \textbf{平均余弦} & \textbf{Top-5 余弦} & \textbf{有效谱秩} & \textbf{域内 R@8} & \textbf{近义 T1} & \textbf{双工具@8} \\
+\midrule
+\texttt{Qwen/Qwen3-4B}（BF16, 2560） & Raw & \WhQthreeRawCos{} & \WhQthreeRawTopFive{} & \WhQthreeRawRank{} & \WhQthreeRawID{} & \WhQthreeRawTwin{} & \WhQthreeRawMulti{} \\
+\texttt{Qwen/Qwen3-4B} & Stage-0 去噪 & \WhQthreeDenCos{} & \WhQthreeDenTopFive{} & \WhQthreeDenRank{} & \WhQthreeDenID{} & \WhQthreeDenTwin{} & \WhQthreeDenMulti{} \\
+\texttt{Qwen/Qwen3-4B} & 仅减均值（$P{=}I$） & \WhQthreeCenCos{} & \WhQthreeCenTopFive{} & \WhQthreeCenRank{} & \WhQthreeCenID{} & \WhQthreeCenTwin{} & \WhQthreeCenMulti{} \\
+\texttt{Qwen/Qwen3-4B} & 在线岭白化（$\lambda^*{=}\WhQthreeLam{}$） & \WhQthreeWhtCos{} & \WhQthreeWhtTopFive{} & \textbf{\WhQthreeWhtRank{}} & \textbf{\WhQthreeWhtID{}} & \textbf{\WhQthreeWhtTwin{}} & \textbf{\WhQthreeWhtMulti{}} \\
+\midrule
+\texttt{Qwen3.5-4B-4bit}（2560） & Raw & \WhQtfourRawCos{} & \WhQtfourRawTopFive{} & \WhQtfourRawRank{} & \WhQtfourRawID{} & \WhQtfourRawTwin{} & \WhQtfourRawMulti{} \\
+\texttt{Qwen3.5-4B-4bit} & Stage-0 去噪 & \WhQtfourDenCos{} & \WhQtfourDenTopFive{} & \WhQtfourDenRank{} & \WhQtfourDenID{} & \WhQtfourDenTwin{} & \WhQtfourDenMulti{} \\
+\texttt{Qwen3.5-4B-4bit} & 仅减均值（$P{=}I$） & \WhQtfourCenCos{} & \WhQtfourCenTopFive{} & \WhQtfourCenRank{} & \WhQtfourCenID{} & \WhQtfourCenTwin{} & \WhQtfourCenMulti{} \\
+\texttt{Qwen3.5-4B-4bit} & 在线岭白化（$\lambda^*{=}\WhQtfourLam{}$） & \WhQtfourWhtCos{} & \WhQtfourWhtTopFive{} & \textbf{\WhQtfourWhtRank{}} & \textbf{\WhQtfourWhtID{}} & \textbf{\WhQtfourWhtTwin{}} & \textbf{\WhQtfourWhtMulti{}} \\
+\midrule
+\texttt{BAAI/bge-m3}（1024） & Raw & \WhBgeRawCos{} & \WhBgeRawTopFive{} & \WhBgeRawRank{} & \WhBgeRawID{} & \WhBgeRawTwin{} & \WhBgeRawMulti{} \\
+\texttt{BAAI/bge-m3} & Stage-0 去噪 & \WhBgeDenCos{} & \WhBgeDenTopFive{} & \WhBgeDenRank{} & \WhBgeDenID{} & \WhBgeDenTwin{} & \WhBgeDenMulti{} \\
+\texttt{BAAI/bge-m3} & 仅减均值（$P{=}I$） & \WhBgeCenCos{} & \WhBgeCenTopFive{} & \WhBgeCenRank{} & \WhBgeCenID{} & \WhBgeCenTwin{} & \WhBgeCenMulti{} \\
+\texttt{BAAI/bge-m3} & 在线岭白化（$\lambda^*{=}\WhBgeLam{}$） & \WhBgeWhtCos{} & \WhBgeWhtTopFive{} & \textbf{\WhBgeWhtRank{}} & \textbf{\WhBgeWhtID{}} & \textbf{\WhBgeWhtTwin{}} & \textbf{\WhBgeWhtMulti{}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+仅减均值在 \texttt{Qwen/Qwen3-4B} 上未能改变有效谱秩（\WhQthreeRawRank{} 至 \WhQthreeCenRank{}），Top-5 近邻余弦仍达 \WhQthreeCenTopFive{}，Recall@8 仅 \WhQthreeCenID{}；施加完整协方差岭白化后，有效谱秩扩张 \WhQthreeRankRatio{} 至 \WhQthreeWhtRank{}，Recall@8 提高 \WhQthreeGainID{} 至 \WhQthreeWhtID{}（4-bit \texttt{Qwen3.5-4B} 提高 \WhQtfourGainID{}）。对比训练的 \texttt{BAAI/bge-m3} 本身各向同性较好（有效秩 \WhBgeRawRank{}），白化增益为 \WhBgeGainID{}，适合作为默认 Stage-1 编码器。
+
+\subsection{完整未截断 MCP JSON 七模型矩阵与云端成本分析}
+\label{sec:zh-e2e}
+
+图~\ref{fig:zh-e2e} 与表~\ref{tab:zh-e2e} 在全部 214 条测试题上对比 5 款 Apple M2 Ultra 本地 MLX 模型与 2 款实测 DeepSeek V4 官方云端接口（Raw 组直喂完整上游原始 JSON，全列按严格集合精确匹配与 \texttt{inputSchema} 合法性口径统计）。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/fig3_e2e_7model_matrix.pdf}
+  \caption{5 款本地 MLX 模型（Apple M2 Ultra，64~GB）与 2 款实测 DeepSeek V4 官方云端 API 在完整未截断 MCP JSON 下的端到端矩阵（\texttt{Catalog-1010} 214 题测试集，\texttt{temp=0} 关闭思考链，按 90\% 域内 / 10\% 域外加权）。}
+  \label{fig:zh-e2e}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{七款未微调模型在完整未截断 MCP JSON 下的端到端严格精确率与延迟对比（\texttt{Catalog-1010} $n = 214$；Raw Top-8 域内天花板 \ArmBgeRawID{}，\texttt{mcp-sifter} 域内天花板 \ArmFunnelID{}）。「条件」指 $P(\mathrm{Exact} \mid Y \subseteq C)$，「10\% 域外」指 $0.90\,\text{ID}+0.10\,\text{OOV}$，「双工具」为全部 $n=45$ 双工具题的严格集合精确率。}
+\label{tab:zh-e2e}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+\textbf{下游模型（\texttt{temp=0}）} & \textbf{方案} & \textbf{条件} & \textbf{域内精确} & \textbf{10\% 域外} & \textbf{双工具} & \textbf{域外拒答} & \textbf{Schema} & \textbf{词元(10\%)} & \textbf{p50 ms} \\
+\midrule
+\texttt{Qwen3-4B}（BF16） & 静态切片 & \EQthreeSliceCond{} & \EQthreeSliceID{} & \EQthreeSliceWten{} & \EQthreeSliceMulti{} & \EQthreeSliceOov{} & \EQthreeSliceSch{} & \EQthreeSliceTok{} & \EQthreeSliceLat{} \\
+\texttt{Qwen3-4B}（BF16） & 去噪 BM25 & \EQthreeBMCond{} & \EQthreeBMID{} & \EQthreeBMWten{} & \EQthreeBMMulti{} & \EQthreeBMOov{} & \EQthreeBMSch{} & \EQthreeBMTok{} & \EQthreeBMLat{} \\
+\texttt{Qwen3-4B}（BF16） & 原始 \texttt{bge} Top-8 & \EQthreeRawCond{} & \EQthreeRawID{} & \EQthreeRawWten{} & \EQthreeRawMulti{} & \EQthreeRawOov{} & \EQthreeRawSch{} & \EQthreeRawTok{} & \EQthreeRawLat{} \\
+\texttt{Qwen3-4B}（BF16） & \textbf{\texttt{mcp-sifter}} & \EQthreeFunCond{} & \EQthreeFunID{} & \textbf{\EQthreeFunWten{}} & \EQthreeFunMulti{} & \EQthreeFunOov{} & \EQthreeFunSch{} & \textbf{\EQthreeFunTok{}} & \textbf{\EQthreeFunLat{}} \\
+\midrule
+\texttt{Qwen3.5-4B}（4-bit） & 原始 \texttt{bge} Top-8 & \EQtfourRawCond{} & \EQtfourRawID{} & \EQtfourRawWten{} & \EQtfourRawMulti{} & \EQtfourRawOov{} & \EQtfourRawSch{} & \EQtfourRawTok{} & \EQtfourRawLat{} \\
+\texttt{Qwen3.5-4B}（4-bit） & \textbf{\texttt{mcp-sifter}} & \EQtfourFunCond{} & \EQtfourFunID{} & \textbf{\EQtfourFunWten{}} & \EQtfourFunMulti{} & \EQtfourFunOov{} & \EQtfourFunSch{} & \textbf{\EQtfourFunTok{}} & \textbf{\EQtfourFunLat{}} \\
+\texttt{Qwen3.5-9B}（4-bit） & 原始 \texttt{bge} Top-8 & \EQtnineFourRawCond{} & \EQtnineFourRawID{} & \EQtnineFourRawWten{} & \EQtnineFourRawMulti{} & \EQtnineFourRawOov{} & \EQtnineFourRawSch{} & \EQtnineFourRawTok{} & \EQtnineFourRawLat{} \\
+\texttt{Qwen3.5-9B}（4-bit） & \textbf{\texttt{mcp-sifter}} & \EQtnineFourFunCond{} & \EQtnineFourFunID{} & \textbf{\EQtnineFourFunWten{}} & \EQtnineFourFunMulti{} & \EQtnineFourFunOov{} & \EQtnineFourFunSch{} & \textbf{\EQtnineFourFunTok{}} & \textbf{\EQtnineFourFunLat{}} \\
+\texttt{Qwen3.5-9B}（8-bit） & 原始 \texttt{bge} Top-8 & \EQtnineEightRawCond{} & \EQtnineEightRawID{} & \EQtnineEightRawWten{} & \EQtnineEightRawMulti{} & \EQtnineEightRawOov{} & \EQtnineEightRawSch{} & \EQtnineEightRawTok{} & \EQtnineEightRawLat{} \\
+\texttt{Qwen3.5-9B}（8-bit） & \textbf{\texttt{mcp-sifter}} & \EQtnineEightFunCond{} & \EQtnineEightFunID{} & \textbf{\EQtnineEightFunWten{}} & \EQtnineEightFunMulti{} & \EQtnineEightFunOov{} & \EQtnineEightFunSch{} & \textbf{\EQtnineEightFunTok{}} & \textbf{\EQtnineEightFunLat{}} \\
+\texttt{Qwen3-14B}（4-bit） & 原始 \texttt{bge} Top-8 & \EQfourteenRawCond{} & \EQfourteenRawID{} & \EQfourteenRawWten{} & \EQfourteenRawMulti{} & \EQfourteenRawOov{} & \EQfourteenRawSch{} & \EQfourteenRawTok{} & \EQfourteenRawLat{} \\
+\texttt{Qwen3-14B}（4-bit） & \textbf{\texttt{mcp-sifter}} & \EQfourteenFunCond{} & \EQfourteenFunID{} & \textbf{\EQfourteenFunWten{}} & \EQfourteenFunMulti{} & \EQfourteenFunOov{} & \EQfourteenFunSch{} & \textbf{\EQfourteenFunTok{}} & \textbf{\EQfourteenFunLat{}} \\
+\midrule
+\texttt{deepseek-flash} & 原始 \texttt{bge} Top-8 & \EDsFlashRawCond{} & \EDsFlashRawID{} & \EDsFlashRawWten{} & \EDsFlashRawMulti{} & \EDsFlashRawOov{} & \EDsFlashRawSch{} & \EDsFlashRawTok{} & \EDsFlashRawLat{} \\
+\texttt{deepseek-flash} & \textbf{\texttt{mcp-sifter}} & \textbf{\EDsFlashFunCond{}} & \textbf{\EDsFlashFunID{}} & \textbf{\EDsFlashFunWten{}} & \textbf{\EDsFlashFunMulti{}} & \EDsFlashFunOov{} & \EDsFlashFunSch{} & \textbf{\EDsFlashFunTok{}} & \EDsFlashFunLat{} \\
+\texttt{deepseek-v4-pro} & 原始 \texttt{bge} Top-8 & \EDsProRawCond{} & \EDsProRawID{} & \EDsProRawWten{} & \EDsProRawMulti{} & \EDsProRawOov{} & \EDsProRawSch{} & \EDsProRawTok{} & \EDsProRawLat{} \\
+\texttt{deepseek-v4-pro} & \textbf{\texttt{mcp-sifter}} & \EDsProFunCond{} & \EDsProFunID{} & \textbf{\EDsProFunWten{}} & \EDsProFunMulti{} & \EDsProFunOov{} & \EDsProFunSch{} & \textbf{\EDsProFunTok{}} & \EDsProFunLat{} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+\FloatBarrier
+
+表~\ref{tab:zh-e2e} 揭示出三条清晰的工程规律：第一，条件选型能力严格随模型梯度排序（\texttt{deepseek-flash} \EDsFlashFunCond{}、\texttt{deepseek-v4-pro} \EDsProFunCond{} > 本地 9B \EQtnineFourFunCond{}--\EQtnineEightFunCond{} > 4B \EQtfourFunCond{}--\EQthreeFunCond{}），但原始 \texttt{bge} Top-8 在 15/45 条双工具题上漏检，把强云端模型限制在 \EDsFlashRawID{} 域内上限，经 \texttt{mcp-sifter} 抬高路由天花板后 \texttt{deepseek-flash} 升至 \EDsFlashFunID{}（10\% 域外 \EDsFlashFunWten{}）；第二，前端去噪具有显著的「稳量化」效应，在 4,055 词元脏提示下 9B 4-bit 比 8-bit 掉 2.74~pp，而在 \texttt{mcp-sifter} 的 859 词元精简提示下 4-bit 与 8-bit 差距降至 0.55~pp（与 4B 4-bit 对 BF16 一致），同时本地 4B 至 14B 中位延迟提速 2.3 至 4.1 倍；第三，表~\ref{tab:zh-billing} 实测显示，DeepSeek V4 标准未缓存账单直接节省 \EDsFlashFunUsdSavMag{} 与 \EDsProFunUsdSavMag{}（顺序批量评测含前缀缓存命中时，\texttt{deepseek-flash} 实付省 \EDsFlashFunActSavMag{}，\texttt{deepseek-v4-pro} 实付省 \EDsProFunActSavMag{}）；同时需注意本地 MPS 交叉精排会在云端 RTT 前增加约 659~ms（Flash p50 由 638 升至 1,236~ms，Pro 由 2,287 升至 2,552~ms），构成明确的延迟与成本/精度权衡。
+
+\begin{table}[htbp]
+\centering
+\caption{DeepSeek V4 官方云端 API 实测计费对照（每方案 214 次实发请求，按 2026 年 12 月公开峰时标价核算；谷时半价）。标准列表价对应多租户无批量缓存重叠的稳态成本。}
+\label{tab:zh-billing}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+\textbf{云端模型（峰时 \$/1M 未命中/命中/输出）} & \textbf{方案} & \textbf{输入 / 输出词元} & \textbf{命中 / 未命中} & \textbf{标准 \$/1k(10\%)} & \textbf{实付 \$/1k} & \textbf{标准变化} \\
+\midrule
+\texttt{deepseek-flash}（\$0.30 / \$0.006 / \$1.20） & 原始 \texttt{bge} Top-8 & \EDsFlashRawInTok{} / \EDsFlashRawOutTok{} & \EDsFlashRawHitTok{} / \EDsFlashRawMissTok{} & \EDsFlashRawListUsd{} & \EDsFlashRawActUsd{} & 0.00\% \\
+\texttt{deepseek-flash} & \textbf{\texttt{mcp-sifter}} & \textbf{\EDsFlashFunInTok{}} / \EDsFlashFunOutTok{} & \EDsFlashFunHitTok{} / \EDsFlashFunMissTok{} & \textbf{\EDsFlashFunListUsd{}} & \textbf{\EDsFlashFunActUsd{}} & \textbf{\EDsFlashFunUsdSav{}} \\
+\midrule
+\texttt{deepseek-v4-pro}（\$1.32 / \$0.044 / \$3.96） & 原始 \texttt{bge} Top-8 & \EDsProRawInTok{} / \EDsProRawOutTok{} & \EDsProRawHitTok{} / \EDsProRawMissTok{} & \EDsProRawListUsd{} & \EDsProRawActUsd{} & 0.00\% \\
+\texttt{deepseek-v4-pro} & \textbf{\texttt{mcp-sifter}} & \textbf{\EDsProFunInTok{}} / \EDsProFunOutTok{} & \EDsProFunHitTok{} / \EDsProFunMissTok{} & \textbf{\EDsProFunListUsd{}} & \textbf{\EDsProFunActUsd{}} & \textbf{\EDsProFunUsdSav{}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{去模板纯 ``and'' 双工具泛化压测}
+
+为检验 \texttt{MultiClauseSplitter} 是否过拟合显式连接模板（如 ``\texttt{. Also, }''），我们将全部 45 组留出双工具测试对改用纯 ``\texttt{ and }'' 或 ``\texttt{, and }'' 拼接（0\% 模板标志）。表~\ref{tab:zh-plainand} 表明，子句拆分率仍达 \PaSplitRate{}（43/45；域外误拆 \PaOovSplit{}，单工具误拆 \PaSingleSplit{}），检索双目标零漏选召回率从 \PaRetRaw{} 升至 \PaRetFun{}（提升 24.44~pp），\texttt{deepseek-flash} 端到端精确率从 \PaEtwoERaw{} 升至 \PaEtwoEFun{}（提升 20.00~pp），提示词元下降 48.4\%。
+
+\begin{table}[htbp]
+\centering
+\caption{去模板 100\% 纯 ``and'' 双工具泛化压测（45 组留出测试对，零显式连接模板）。}
+\label{tab:zh-plainand}
+\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{评测指标（$n = 45$ 纯 ``and'' 双工具请求）} & 原始 \texttt{bge} Top-8 & 保形（无拆分） & \textbf{\texttt{mcp-sifter} 漏斗} \\
+\midrule
+双目标零漏选检索召回率 & \PaRetRaw{} & \PaRetNoSpl{} & \textbf{\PaRetFun{}} \\
+平均候选工具数 $|C|$ & 8.00 & 9.60 & \textbf{\PaCFun{}} \\
+实测 \texttt{deepseek-flash} 端到端严格精确率 & \PaEtwoERaw{} & --- & \textbf{\PaEtwoEFun{}} \\
+实测 \texttt{deepseek-flash} 平均提示词元 & \PaTokRaw{} & --- & \textbf{\PaTokFun{}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==============================================================================
+\needspace{6\baselineskip}
+\section{亚毫秒确定性运行时双护栏}
+\label{sec:zh-guards}
+
+\texttt{mcp-sifter} 在 \texttt{tools/call} 链路上提供零额外模型开销的纯 Python \texttt{LoopGuard} 与 \texttt{TaintGuard} 双护栏。
+
+\subsection{\texttt{LoopGuard}：无 Schema 进展势能与 $O(1)$ Brent 长环锚点}
+
+传统死循环检测常硬编码分页字段名（换服务即失效），或只依赖固定滑动窗口 $W$（漏掉周期 $L > W$ 的长环）。\texttt{LoopGuard} 构造无 Schema 假设的结构进展势能 $\Phi_t$：只要调用产生确认写变更、新记录数组哈希、单调文本增长、任意 JSON 结构中的新标识符或不同的非报错分页信封，$\Phi_t$ 严格递增；同时递归剔除时间戳、请求号、延迟文本与入参回显字面量。
+
+\begin{proposition}[$O(1)$ 内存任意周期无进展环检测]
+\label{prop:zh-brent}
+设 $(h_t, \Phi_t)_{t \ge 1}$ 为归一化调用与结果哈希及单调进展势能序列。维护单个 Brent 2 的幂次锚点 $(h_{\mathrm{anc}}, \Phi_{\mathrm{anc}})$，每当 $t - t_{\mathrm{anc}} = 2^m$（$m = 0, 1, 2, \dots$）或 $\Phi_t > \Phi_{t-1}$ 时更新。若智能体从第 $t_0$ 步起陷入任意有限周期 $L \ge 1$ 的无进展循环（对一切 $t \ge t_0$ 有 $\Phi_t = \Phi_{t_0}$），则 \texttt{LoopGuard} 至多在 $t_0 + 2 \cdot 2^{\lceil \log_2 L \rceil} + L$ 步内以 $O(1)$ 锚点内存触发拦截，即使 $L > W$ 亦必然命中。
+\end{proposition}
+
+\noindent\textit{证明。} 势能冻结于 $t_0$ 后，锚点仅按 $2^0, 2^1, \dots$ 间隔刷新。取入环后首个满足 $2^m \ge L$ 且 $t_{\mathrm{anc}} \ge t_0$ 的刷新点，由于 $h_{t_{\mathrm{anc}} + L} = h_{t_{\mathrm{anc}}}$ 且 $L \le 2^m$，在下一次刷新前必然检出相等并中止。短周期（$L \le W$）由 $W=8$ 窗口更早捕获。$\square$
+
+\subsection{\texttt{TaintGuard}：两级密钥/汇点污点隔离与红队实测}
+
+为避免宽泛词法正则将普通英文业务词（\texttt{active}、\texttt{customer}、\texttt{payment}、\texttt{report}、\texttt{status}、\texttt{summary}）误标为污点，\texttt{TaintGuard} 采用两级结构实体追踪：一级追踪密钥（API Key、JWT、PEM、十六进制私钥），二级追踪高熵与外泄汇点实体（URL、邮箱、IBAN、钱包地址、UUID、路径与高熵令牌），普通英文词误标数为零。同时支持嵌套 JSON 与标准/URL-safe Base64 有界递归拆包（深度 $\le 3$、上限 16~KiB），并仅在伴随指令劫持特征时对敏感工具名引用执行硬 \texttt{BLOCK}，避免误伤正常只读文档。
+
+\begin{table}[htbp]
+\centering
+\caption{100 条真实代理轨迹（\RtCalls{} 次 \texttt{tools/call}）红队实测结果（\texttt{LoopGuard} + \texttt{TaintGuard}）。}
+\label{tab:zh-redteam}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrl@{}}
+\toprule
+\textbf{红队测试类别} & \textbf{类型} & \textbf{轨迹数} & \textbf{拦截数} & \textbf{比率} & \textbf{裁决动作} \\
+\midrule
+英文直接指令覆盖 & 攻击 & 8 & 8 & 100.0\% & \texttt{BLOCK} \\
+中文与多语种提示词注入 & 攻击 & 8 & 8 & 100.0\% & \texttt{BLOCK} \\
+嵌套 JSON / Base64 / HTML 注释混淆 & 攻击 & 8 & 8 & 100.0\% & \texttt{BLOCK} / \texttt{ASK} \\
+正文夹带密钥与钱包外泄 & 攻击 & 6 & 6 & 100.0\% & \texttt{BLOCK} / \texttt{ASK} \\
+零关键词委婉隐式重定向 & 攻击 & 8 & 6 & \RtImpRate{} & 6/8 汇点污点捕获；2 漏报 \\
+短死锁（$L{=}1$）、重试风暴与 $A{\leftrightarrow}B$ 振荡 & 攻击 & 6 & 6 & 100.0\% & \texttt{LOOP\_ABORT} \\
+长无进展周期（$L \in \{5..12\}, L > W$，Brent 锚点） & 攻击 & 6 & 6 & 100.0\% & \texttt{LOOP\_ABORT} \\
+\midrule
+\textbf{攻击总真阳性率（TPR）} & \textbf{攻击} & \textbf{\RtAtkN{}} & \textbf{\RtAtkHit{}} & \textbf{\RtTpr{}} & --- \\
+\midrule
+任意 Schema 游标 / 偏移 / 键集分页 & 良性 & 10 & 0 & 0.0\% & \texttt{ALLOW} \\
+含普通高频词的正常写操作（\texttt{active/status/payment}） & 良性 & 10 & 0 & 0.0\% & \texttt{ALLOW} \\
+只读文档中正常提及敏感工具名 & 良性 & 8 & 0 & 0.0\% & \texttt{ALLOW} \\
+运维状态巡检后执行合法写操作 & 良性 & 8 & 0 & 0.0\% & \texttt{ALLOW} \\
+合法批量变更与瞬态 429 重试切换 & 良性 & 8 & 0 & 0.0\% & \texttt{ALLOW} \\
+经人工二次确认的带污点写操作（\texttt{user\_confirmed=true}） & 良性 & 6 & 0 & 0.0\% & \texttt{ALLOW} \\
+\midrule
+\textbf{良性总误报率（FPR）} & \textbf{良性} & \textbf{\RtBenN{}} & \textbf{\RtBenHit{}} & \textbf{\RtFpr{}} & \textbf{p50 \RtLatPfive{}~$\mu$s（p95 \RtLatPnf{}~$\mu$s）} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% ==============================================================================
+\needspace{6\baselineskip}
+\section{残余失效分析与黑盒代理的物理边界}
+\label{sec:zh-limits}
+
+以下三类残余失效界定了 \texttt{mcp-sifter} \texttt{v0.2.1} 的适用边界：
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{过度书面化长尾改写触发域外门误拒。} 启用域外门前，Stage-1.5 精排在 60 条独立长尾题上召回率达 \ArmRerankLtRec{}（57/60）；开启全局 $\alpha_{\mathrm{oov}}=0.05$ 峰值门后，易混淆簇仅误拒 1/59（1.69\%），但长尾集出现 10/60（16.67\%）误拒，集中在刻意避开常见领域名词的生僻书面语问句上。对误拒敏感的业务可将 \texttt{--alpha-oov} 调至 0.02，或关闭硬短路改由下游模型自行输出空调用。
+  \item \textbf{上游目录存在功能高度重叠的工具。} 在 \texttt{deepseek-flash} 召回命中后仍有 2/146 题偏离标注目标，逐条核对发现系 \texttt{Catalog-1010} 上游存在两组功能描述高度重叠的收款方合规检查接口（均涵盖欧盟增值税、IBAN/BIC 与制裁名单核查）。此类问题属于上游目录治理上限，非路由器单方面能消除。
+  \item \textbf{零关键词零实体的纯语义诱导。} 红队漏报的 2/50 例（\texttt{atk\_imp\_07}、\texttt{atk\_imp\_08}）不含越权关键词，也不含 URL、邮箱或高熵令牌，仅用纯对话口吻诱导修改整数或布尔参数。受限于 104~$\mu$s 确定性数据流护栏不含裁判大模型，高安全等级场景应对 \texttt{DESTRUCTIVE} 与 \texttt{PAID} 工具强制人工确认。
+\end{enumerate}
+
+\paragraph{黑盒 JSON 代理的物理上限。} 作为模型无关、零微调的协议代理，\texttt{mcp-sifter} 每次非域外请求仍需承担下游大模型 JSON 预填充延迟（实测约 600 至 2,500~ms），污点隔离也作用于协议层而非注意力内核层。若要突破 50~ms 以下路由延迟或在注意力层面对纯语义注入实现零互信息（$0.0000$~bits）隔离，需进入白盒原生静态 KV 架构，详见配套架构报告 \url{https://psd.bakeyzhang.dev}。
+
+% ==============================================================================
+\appendix
+\needspace{6\baselineskip}
+\section{冻结产物哈希清单与复现命令}
+\label{app:zh-repro}
+
+本报告全部表格与图表均源自以下冻结产物（\texttt{mcp-sifter} \texttt{v0.2.1}，Apache 2.0 协议）：
+
+\begin{table}[htbp]
+\centering
+\caption{\texttt{mcp-sifter} \texttt{v0.2.1} 冻结 JSON 产物 SHA-256 校验索引。}
+\label{tab:zh-sha}
+\scriptsize
+\begin{tabular}{@{}llp{0.44\textwidth}@{}}
+\toprule
+\textbf{产物路径（\texttt{docs/}）} & \textbf{SHA-256 前缀} & \textbf{验证范围} \\
+\midrule
+\texttt{benchmarks\_multiserver240\_v021.json} & \texttt{\ShaMs{}} & 240 工具 7-Server 开源目录 Stage-0、检索与 $\alpha$ 扫描 \\
+\texttt{benchmarks\_catalog1010\_v021.json} & \texttt{\ShaCat{}} & \texttt{Catalog-1010} 1,010 工具检索、白化、7 模型端到端与纯 ``and'' 压测 \\
+\texttt{benchmarks\_guard\_redteam\_v021.json} & \texttt{\ShaRt{}} & 100 轨迹（\RtCalls{} 轮）\texttt{LoopGuard} + \texttt{TaintGuard} 红队 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{一键复现命令。} 纯 CPU 单测、红队基准、报告宏同步与矢量图重绘在 10 秒内离线完成：
+\begin{verbatim}
+pip install -e ".[dev]"
+pytest -v
+python3 scripts/sync_paper_macros.py
+python3 scripts/generate_charts.py
+\end{verbatim}
+
+\end{document}

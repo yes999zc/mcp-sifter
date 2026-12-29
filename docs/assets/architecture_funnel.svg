@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 496" width="1240" height="496" role="img" aria-label="mcp-sifter v0.2.1 3-Stage Funnel and Runtime Guards Architecture">
+  <defs>
+    <style>
+      .bg { fill: #f4f7fa; stroke: #cbd5e1; stroke-width: 1.5; }
+      .title { font: 700 19.5px 'Source Sans 3', system-ui, -apple-system, sans-serif; fill: #0f172a; }
+      .sub { font: 400 12.5px 'Source Sans 3', system-ui, -apple-system, sans-serif; fill: #475569; }
+      .stage-hdr { font: 700 13.5px 'Source Sans 3', system-ui, -apple-system, sans-serif; fill: #0f172a; }
+      .stage-tag { font: 700 10.5px 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; letter-spacing: 0.4px; }
+      .body { font: 400 12px 'Source Sans 3', system-ui, -apple-system, sans-serif; fill: #334155; }
+      .metric { font: 700 12px 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; fill: #0f172a; }
+      .pill { font: 600 11px 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
+      .arrow { stroke: #64748b; stroke-width: 2; fill: none; marker-end: url(#arrowhead); }
+    </style>
+    <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect x="8" y="8" width="1224" height="480" rx="14" class="bg"/>
+  <text x="28" y="42" class="title">mcp-sifter v0.2.1 — Zero-Training Conformal MCP Tool Router &amp; Runtime Safety Proxy</text>
+  <text x="28" y="64" class="sub">Universal drop-in middleware for 100–1,000+ tool MCP catalogs · Validated across 240-tool 7-Server OSS, 1,010-tool Catalog-1010, and 100-trajectory red-team</text>
+
+  <!-- Box 0: Raw Upstream -->
+  <rect x="28" y="92" width="190" height="204" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <rect x="28" y="92" width="190" height="30" rx="10" fill="#e2e8f0"/>
+  <text x="42" y="111" class="stage-tag" fill="#334155">UPSTREAM MCP</text>
+  <text x="42" y="144" class="stage-hdr">Raw tools/list JSON</text>
+  <text x="42" y="168" class="metric">100–1,000+ tools</text>
+  <text x="42" y="188" class="metric">100k–500k tokens</text>
+  <text x="42" y="214" class="body">• Verbose outputSchema</text>
+  <text x="42" y="234" class="body">• Auth/billing footers</text>
+  <text x="42" y="254" class="body">• Shared name prefixes</text>
+  <text x="42" y="274" class="body">• _meta &amp; annotations</text>
+
+  <line x1="218" y1="194" x2="246" y2="194" class="arrow"/>
+
+  <!-- Box 1: Stage 0 + Offline Multi-View -->
+  <rect x="250" y="92" width="276" height="204" rx="10" fill="#ffffff" stroke="#1e40af" stroke-width="1.6"/>
+  <rect x="250" y="92" width="276" height="30" rx="10" fill="#eff6ff"/>
+  <text x="264" y="111" class="stage-tag" fill="#1e40af">STAGE 0 · OFFLINE INDEX</text>
+  <text x="264" y="144" class="stage-hdr">Denoiser + Intent Views</text>
+  <text x="264" y="168" class="body">• Strip non-routing schema bloat</text>
+  <text x="264" y="188" class="body">• Auto-mine repeated footers</text>
+  <text x="264" y="208" class="body">• Offline Multi-View Enrich:</text>
+  <text x="276" y="227" class="body">3.6 user phrases/tool (0 leak)</text>
+  <rect x="264" y="246" width="248" height="34" rx="6" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="388" y="267" text-anchor="middle" class="pill" fill="#1e40af">Payload -44.7% to -70.9% | 0 ms LLM</text>
+
+  <line x1="526" y1="194" x2="554" y2="194" class="arrow"/>
+
+  <!-- Box 2: Stage 1 Multi-View Whitened MaxSim -->
+  <rect x="558" y="92" width="296" height="204" rx="10" fill="#ffffff" stroke="#1e40af" stroke-width="1.6"/>
+  <rect x="558" y="92" width="296" height="30" rx="10" fill="#dbeafe"/>
+  <text x="572" y="111" class="stage-tag" fill="#1e40af">STAGE 1 · COARSE RETRIEVAL</text>
+  <text x="572" y="144" class="stage-hdr">Whitened Multi-View MaxSim</text>
+  <text x="572" y="168" class="body">• BAAI/bge-m3 (512-tok unified)</text>
+  <text x="572" y="188" class="body">• Online Ridge Whitening (MRR λ*)</text>
+  <text x="572" y="208" class="body">• O(d²) Sherman-Morrison updates</text>
+  <text x="572" y="228" class="body">• MaxSim over schema + intent views</text>
+  <rect x="572" y="246" width="268" height="34" rx="6" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="706" y="267" text-anchor="middle" class="pill" fill="#1e40af">Full catalog → Top-20 (96.7% LT pool)</text>
+
+  <line x1="854" y1="194" x2="882" y2="194" class="arrow"/>
+
+  <!-- Box 3: Stage 1.5 Cross-Encoder + Multi-Clause Conformal -->
+  <rect x="886" y="92" width="326" height="204" rx="10" fill="#ffffff" stroke="#0a6b63" stroke-width="2"/>
+  <rect x="886" y="92" width="326" height="30" rx="10" fill="#ccfbf1"/>
+  <text x="900" y="111" class="stage-tag" fill="#0a6b63">STAGE 1.5 · RERANK &amp; CONFORMAL</text>
+  <text x="900" y="144" class="stage-hdr">Cross-Encoder + Clause Union</text>
+  <text x="900" y="168" class="body">• BAAI/bge-reranker-v2-m3 Top-20</text>
+  <text x="900" y="188" class="body">• MultiClauseSplitter + Boole α/k</text>
+  <text x="900" y="208" class="body">• ID-Calibrated OOV Short-Circuit</text>
+  <text x="900" y="228" class="body">• Preserves exact name &amp; inputSchema</text>
+  <rect x="900" y="246" width="298" height="34" rx="6" fill="#f0fdfa" stroke="#99f6e4"/>
+  <text x="1049" y="267" text-anchor="middle" class="pill" fill="#0a6b63">2.21–3.10 tools (-99.73% to -99.84%)</text>
+
+  <!-- Bottom Left Card: Routing Metrics (7-Server OSS first!) -->
+  <rect x="28" y="316" width="578" height="152" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="46" y="343" class="stage-hdr">Cross-Catalog Full-JSON Validation (Zero Fine-Tuning)</text>
+  <text x="46" y="370" class="metric" fill="#0a6b63">7-Server 240-Tool  : ID Recall 78.7% | Twin T1 81.7% | 2-Tool 56.7%</text>
+  <text x="46" y="394" class="metric" fill="#1e40af">Catalog-1010 (1,010): ID Recall 89.0% | Twin T1 93.2% | OOV Rej 96.0%</text>
+  <text x="46" y="422" class="sub">7-Server OSS: Stage-0 strips -70.9% bytes; avg 2.21 tools (-99.73% tok).</text>
+  <text x="46" y="444" class="sub">Catalog-1010 stress test: &lt; 30% lexical overlap (19.5%), 60% hard near-domain OOV.</text>
+
+  <!-- Bottom Right Card: Runtime Guards -->
+  <rect x="626" y="316" width="586" height="152" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="644" y="343" class="stage-hdr">tools/call Execution Guardrails (Pure Python, Zero Model Overhead)</text>
+  <text x="644" y="370" class="body">• <tspan font-weight="700">LoopGuard</tspan>: W=8 window + O(1) Brent anchor + schema-agnostic progress potential</text>
+  <text x="644" y="394" class="body">• <tspan font-weight="700">TaintGuard</tspan>: Secret &amp; sink entity taint + EN/ZH/Base64 injection interlock</text>
+  <rect x="644" y="414" width="550" height="36" rx="6" fill="#fffbeb" stroke="#fde68a"/>
+  <text x="919" y="436" text-anchor="middle" class="pill" fill="#92400e">100-Traj Red-Team: TPR 96.0% (48/50) | FPR 0.0% (0/50) | p50 103.8 µs</text>
+</svg>

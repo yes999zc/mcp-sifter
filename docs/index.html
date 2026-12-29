@@ -1,0 +1,2935 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      try {
+        var cs = localStorage.getItem('bz-color-scheme');
+        if (cs === 'light' || cs === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = cs;
+        }
+        var lang = localStorage.getItem('bz-lang');
+        if (lang === 'zh' || lang === 'en') {
+          document.documentElement.dataset.lang = lang;
+          document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <title>mcp-sifter v0.2.1 — Zero-Training MCP Tool Router &amp; Runtime Safety Proxy</title>
+  <meta name="description" content="Zero-training transparent MCP proxy and Python SDK for large multi-server and OpenAPI-generated tool catalogs: protocol-safe Stage-0 schema denoising, online ridge-whitened retrieval, multi-clause Boole conformal pruning, and sub-millisecond LoopGuard/TaintGuard interlocks.">
+  <meta property="og:title" content="mcp-sifter v0.2.1 — Zero-Training MCP Tool Router & Runtime Safety Proxy">
+  <meta property="og:description" content="Deterministic routing, schema denoising, conformal pruning, and 103.8 us runtime loop/injection guards for large MCP tool catalogs with zero model fine-tuning.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mcpsifter.bakeyzhang.dev/">
+  <meta property="og:image" content="https://mcpsifter.bakeyzhang.dev/assets/architecture_funnel.svg">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230A6B63'/%3E%3Cpath d='M7 9h18l-6.5 8v6.5L13.5 26v-9L7 9z' fill='%23FFFFFF'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Schibsted+Grotesk:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#F4F7FA, #0C121E);
+      --surface: light-dark(#FFFFFF, #131C2E);
+      --surface-subtle: light-dark(#EAF0F6, #192438);
+      --surface-code: light-dark(#EDF2F7, #0F1726);
+      --ink: light-dark(#111827, #EEF2F7);
+      --ink-secondary: light-dark(#334155, #C4D0E0);
+      --ink-muted: light-dark(#506075, #8EA0B8);
+      --border: light-dark(#D5DFEA, #243248);
+      --border-strong: light-dark(#B6C5D6, #354764);
+
+      --verdigris: light-dark(#0A6B63, #2DD4BF);
+      --verdigris-hover: light-dark(#085650, #5EEAD4);
+      --verdigris-ink: light-dark(#FFFFFF, #042523);
+      --verdigris-wash: light-dark(#ECFDF9, rgba(45, 212, 191, 0.12));
+      --verdigris-border: light-dark(#A7F3D0, rgba(45, 212, 191, 0.30));
+
+      --cobalt: light-dark(#1E40AF, #60A5FA);
+      --cobalt-hover: light-dark(#1E3A8A, #93C5FD);
+      --cobalt-wash: light-dark(#EFF4FF, rgba(96, 165, 250, 0.12));
+      --cobalt-border: light-dark(#BFDBFE, rgba(96, 165, 250, 0.30));
+
+      --ochre: light-dark(#9A4A0B, #F59E0B);
+      --ochre-wash: light-dark(#FFF8EB, rgba(245, 158, 11, 0.12));
+      --ochre-border: light-dark(#FDE68A, rgba(245, 158, 11, 0.30));
+
+      --crimson: light-dark(#B42318, #F87171);
+      --crimson-wash: light-dark(#FEF2F2, rgba(248, 113, 113, 0.12));
+      --crimson-border: light-dark(#FECACA, rgba(248, 113, 113, 0.30));
+
+      --header-bg: light-dark(rgba(244, 247, 250, 0.92), rgba(12, 18, 30, 0.92));
+      --shadow-sm: light-dark(0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(0, 0, 0, 0.38));
+      --shadow-md: light-dark(0 10px 28px rgba(15, 23, 42, 0.07), 0 14px 36px rgba(0, 0, 0, 0.45));
+
+      --font-display: 'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans SC', sans-serif;
+      --font-sans: 'Source Sans 3', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      --max-w: 1140px;
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+      scrollbar-color: var(--border-strong) transparent;
+      scrollbar-width: thin;
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-padding-top: 4.5rem;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      html { scroll-behavior: smooth; }
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      line-height: 1.65;
+      caret-color: var(--verdigris);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    html[data-lang="zh"] body { line-height: 1.78; }
+    html[data-lang="en"] [data-zh],
+    html[data-lang="zh"] [data-en] { display: none !important; }
+
+    ::selection {
+      background: var(--verdigris-wash);
+      color: var(--verdigris);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--verdigris);
+      outline-offset: 2px;
+      border-radius: 3px;
+    }
+
+    a {
+      color: var(--cobalt);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.22em;
+      transition: color 0.16s var(--ease-out);
+    }
+    a:hover { color: var(--verdigris); }
+
+    code, pre, .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    code {
+      font-size: 0.87em;
+      background: var(--surface-code);
+      padding: 0.08em 0.34em;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    pre code {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      font-size: 0.84rem;
+      white-space: pre;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: absolute;
+      inset-inline-start: 1rem;
+      inset-block-start: -3.5rem;
+      z-index: 200;
+      padding: 0.5rem 0.9rem;
+      background: var(--verdigris);
+      color: var(--verdigris-ink);
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .skip-link:focus { inset-block-start: 0.75rem; }
+
+    .container {
+      width: min(100%, var(--max-w));
+      margin-inline: auto;
+    }
+
+    /* Sticky Topbar */
+    .site-header {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 50;
+      padding-inline: 1rem;
+      background: var(--header-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-block-end: 1px solid var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.9rem;
+      min-block-size: 3.75rem;
+    }
+
+    .brand-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      min-inline-size: 0;
+    }
+
+    .brand-parent {
+      color: var(--ink-muted);
+      font-size: 0.84rem;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .brand-parent:hover { color: var(--cobalt); }
+    .brand-sep { color: var(--border-strong); user-select: none; }
+
+    .brand {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.45rem;
+      color: var(--ink);
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .brand:hover { color: var(--verdigris); }
+
+    .version-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.14rem 0.48rem;
+      border-radius: 4px;
+      border: 1px solid var(--verdigris-border);
+      background: var(--verdigris-wash);
+      color: var(--verdigris);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.15rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .header-nav a {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.38rem 0.6rem;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+    }
+    .header-nav a:hover {
+      color: var(--ink);
+      background: var(--surface-subtle);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-shrink: 0;
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      min-inline-size: 2.3rem;
+      min-block-size: 2.15rem;
+      padding: 0.28rem 0.62rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.16s var(--ease-out), background 0.16s var(--ease-out);
+    }
+    .ctrl-btn:hover {
+      border-color: var(--verdigris);
+      background: var(--surface-subtle);
+    }
+    .ctrl-btn svg { inline-size: 1rem; block-size: 1rem; flex-shrink: 0; }
+
+    /* Two-state color-scheme toggle */
+    .theme-btn .opt-light { display: none; }
+    .theme-btn .opt-dark { display: inline-flex; align-items: center; }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-btn .opt-dark { display: none; }
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-btn .opt-light { display: inline-flex; align-items: center; }
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-btn .opt-dark { display: none; }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-btn .opt-light { display: inline-flex; align-items: center; }
+
+    /* Copy Button Pattern */
+    .copy-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      min-inline-size: 2.15rem;
+      min-block-size: 2.15rem;
+      padding: 0.25rem 0.65rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s var(--ease-out), color 0.15s var(--ease-out), background 0.15s var(--ease-out);
+    }
+    .copy-btn:hover {
+      border-color: var(--verdigris);
+      color: var(--verdigris);
+    }
+    .copy-btn svg { inline-size: 0.95rem; block-size: 0.95rem; }
+    .copy-btn .icon-check { display: none; }
+    .copy-btn[data-copied] {
+      border-color: var(--verdigris);
+      color: var(--verdigris);
+      background: var(--verdigris-wash);
+    }
+    .copy-btn[data-copied] .icon-copy { display: none; }
+    .copy-btn[data-copied] .icon-check { display: inline; }
+    .copy-btn[data-failed] {
+      border-color: var(--crimson);
+      color: var(--crimson);
+      background: var(--crimson-wash);
+    }
+
+    .copy-tip {
+      position: absolute;
+      inset-block-end: calc(100% + 0.35rem);
+      inset-inline-end: 0;
+      padding: 0.18rem 0.5rem;
+      border-radius: 4px;
+      background: var(--ink);
+      color: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s var(--ease-out);
+    }
+    .copy-btn[data-copied] + .copy-tip,
+    .copy-btn[data-failed] + .copy-tip { opacity: 1; }
+
+    /* First Viewport: Product Identity + Interactive Request Lifecycle */
+    .workbench-hero {
+      padding: 3rem 1rem 3.25rem;
+      border-block-end: 1px solid var(--border);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+      gap: clamp(1.75rem, 3.8vw, 3.25rem);
+      align-items: start;
+    }
+
+    .hero-copy h1 {
+      margin: 0 0 1rem;
+      font-family: var(--font-display);
+      font-size: clamp(2.05rem, 3.8vw, 3.05rem);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      text-wrap: balance;
+      color: var(--ink);
+    }
+
+    .hero-lead {
+      margin: 0 0 1.4rem;
+      max-inline-size: 60ch;
+      font-size: 1.06rem;
+      line-height: 1.62;
+      color: var(--ink-secondary);
+    }
+
+    .install-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-block-end: 1.25rem;
+      padding: 0.55rem 0.65rem 0.55rem 0.95rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface-code);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .install-cmd {
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      color: var(--ink);
+      white-space: nowrap;
+      scrollbar-width: none;
+    }
+    .install-cmd::-webkit-scrollbar { display: none; }
+    .install-prompt {
+      color: var(--verdigris);
+      user-select: none;
+      margin-inline-end: 0.4rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      margin-block-end: 1.4rem;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-block-size: 2.55rem;
+      padding: 0.5rem 1.05rem;
+      border: 1px solid var(--verdigris);
+      border-radius: var(--radius-sm);
+      background: var(--verdigris);
+      color: var(--verdigris-ink);
+      font-weight: 600;
+      font-size: 0.92rem;
+      text-decoration: none;
+      transition: background 0.16s var(--ease-out), border-color 0.16s var(--ease-out);
+    }
+    .btn-primary:hover {
+      background: var(--verdigris-hover);
+      border-color: var(--verdigris-hover);
+      color: var(--verdigris-ink);
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-block-size: 2.55rem;
+      padding: 0.5rem 0.95rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 500;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: border-color 0.16s var(--ease-out), background 0.16s var(--ease-out);
+    }
+    .btn-outline:hover {
+      border-color: var(--verdigris);
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    .hero-proof-note {
+      margin: 0;
+      padding-block-start: 1rem;
+      border-block-start: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      max-inline-size: 62ch;
+    }
+    .hero-proof-note strong { color: var(--ink-secondary); font-weight: 600; }
+
+    /* Interactive Request Lifecycle Inspector */
+    .trace-panel {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .trace-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.85rem 1.05rem;
+      border-block-end: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+
+    .trace-title {
+      font-family: var(--font-display);
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .trace-meta {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    .scenario-bar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.4rem;
+      padding: 0.75rem 1.05rem;
+      border-block-end: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .scenario-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      min-block-size: 2.3rem;
+      padding: 0.35rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.83rem;
+      font-weight: 600;
+      text-align: start;
+      cursor: pointer;
+      transition: border-color 0.15s var(--ease-out), background 0.15s var(--ease-out), color 0.15s var(--ease-out);
+    }
+    .scenario-btn:hover {
+      border-color: var(--verdigris);
+      color: var(--ink);
+    }
+    .scenario-btn[aria-pressed="true"] {
+      border-color: var(--verdigris);
+      background: var(--verdigris-wash);
+      color: var(--verdigris);
+    }
+    .scenario-code {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      opacity: 0.85;
+    }
+
+    .trace-header-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .motion-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.28rem;
+      min-block-size: 1.7rem;
+      padding: 0.14rem 0.52rem;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
+    }
+    .motion-toggle-btn:hover {
+      border-color: var(--verdigris);
+      color: var(--verdigris);
+    }
+
+    /* Native SVG Animated Data-Flow Beam (Swiss Instrument Schematic) */
+    .beam-stage {
+      padding: 0.65rem 0.85rem;
+      border-block-end: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+
+    .beam-svg {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+      overflow: visible;
+    }
+
+    .beam-node-box {
+      fill: var(--surface);
+      stroke: var(--border-strong);
+      stroke-width: 1.15;
+    }
+
+    .beam-node-label {
+      fill: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 9.2px;
+      font-weight: 600;
+      text-anchor: middle;
+    }
+
+    .beam-core-box {
+      fill: var(--verdigris-wash);
+      stroke: var(--verdigris);
+      stroke-width: 1.5;
+      transition: fill 0.2s var(--ease-out), stroke 0.2s var(--ease-out);
+    }
+
+    .beam-core-title {
+      fill: var(--verdigris);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-anchor: middle;
+    }
+
+    .beam-core-sub {
+      fill: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 8.6px;
+      font-weight: 500;
+      text-anchor: middle;
+    }
+
+    .beam-dst-title {
+      fill: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-anchor: middle;
+    }
+
+    .beam-dst-sub {
+      fill: var(--verdigris);
+      font-family: var(--font-mono);
+      font-size: 8.6px;
+      font-weight: 600;
+      text-anchor: middle;
+    }
+
+    .beam-track {
+      fill: none;
+      stroke: var(--border-strong);
+      stroke-width: 1.35;
+    }
+
+    .beam-pulse {
+      fill: none;
+      stroke-width: 2.3;
+      stroke-linecap: round;
+      stroke-dasharray: 22 78;
+      stroke-dashoffset: 38;
+      opacity: 0.92;
+    }
+
+    .beam-pulse-in { stroke: var(--cobalt); }
+    .beam-pulse-out { stroke: var(--verdigris); }
+
+    @keyframes beam-flow {
+      from { stroke-dashoffset: 100; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .trace-panel:not([data-motion="paused"]) .beam-pulse-in {
+        animation: beam-flow 2.5s linear infinite;
+      }
+      .trace-panel:not([data-motion="paused"]) .beam-pulse-in.beam-d2 {
+        animation-duration: 2.85s;
+        animation-delay: -0.95s;
+      }
+      .trace-panel:not([data-motion="paused"]) .beam-pulse-in.beam-d3 {
+        animation-duration: 3.1s;
+        animation-delay: -1.85s;
+      }
+      .trace-panel:not([data-motion="paused"]) .beam-pulse-out {
+        animation: beam-flow 2.1s linear infinite;
+      }
+    }
+
+    .beam-gate-badge {
+      opacity: 0;
+      transition: opacity 0.2s var(--ease-out);
+    }
+
+    .beam-gate-bg {
+      fill: var(--ochre-wash);
+      stroke: var(--ochre);
+      stroke-width: 1.25;
+    }
+
+    .beam-gate-txt {
+      fill: var(--ochre);
+      font-family: var(--font-mono);
+      font-size: 8.2px;
+      font-weight: 700;
+      text-anchor: middle;
+    }
+
+    /* Scenario visual state overrides */
+    .trace-panel[data-state="oov"] .beam-core-box {
+      fill: var(--ochre-wash);
+      stroke: var(--ochre);
+    }
+    .trace-panel[data-state="oov"] .beam-core-title,
+    .trace-panel[data-state="oov"] .beam-dst-sub { fill: var(--ochre); }
+    .trace-panel[data-state="oov"] .beam-pulse-out { opacity: 0; }
+    .trace-panel[data-state="oov"] .beam-track-out { stroke-dasharray: 3 4; opacity: 0.6; }
+    .trace-panel[data-state="oov"] .beam-gate-badge { opacity: 1; }
+
+    .trace-panel[data-state="attack"] .beam-core-box {
+      fill: var(--crimson-wash);
+      stroke: var(--crimson);
+    }
+    .trace-panel[data-state="attack"] .beam-core-title { fill: var(--crimson); }
+    .trace-panel[data-state="attack"] .beam-pulse-in { stroke: var(--crimson); }
+    .trace-panel[data-state="attack"] .beam-pulse-out { opacity: 0; }
+    .trace-panel[data-state="attack"] .beam-track-out { stroke-dasharray: 3 4; opacity: 0.6; }
+    .trace-panel[data-state="attack"] .beam-gate-badge { opacity: 1; }
+    .trace-panel[data-state="attack"] .beam-gate-bg {
+      fill: var(--crimson-wash);
+      stroke: var(--crimson);
+    }
+    .trace-panel[data-state="attack"] .beam-gate-txt { fill: var(--crimson); }
+    .trace-panel[data-state="attack"] .beam-dst-sub { fill: var(--verdigris); }
+
+    .trace-body { padding: 1rem 1.05rem 1.1rem; }
+
+    .trace-query-box {
+      padding: 0.65rem 0.8rem;
+      margin-block-end: 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-code);
+      font-size: 0.88rem;
+      color: var(--ink);
+    }
+    .trace-query-label {
+      display: block;
+      margin-block-end: 0.2rem;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--ink-muted);
+    }
+
+    .trace-stages {
+      display: grid;
+      gap: 0.55rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .trace-stage {
+      display: grid;
+      grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+      align-items: baseline;
+      gap: 0.6rem;
+      padding: 0.5rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      font-size: 0.85rem;
+    }
+
+    .stage-id {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .stage-desc {
+      color: var(--ink-secondary);
+      line-height: 1.42;
+    }
+
+    .stage-val {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .trace-stage.stage-pass {
+      border-color: var(--verdigris-border);
+      background: var(--verdigris-wash);
+    }
+    .trace-stage.stage-pass .stage-id,
+    .trace-stage.stage-pass .stage-val { color: var(--verdigris); }
+
+    .trace-stage.stage-warn {
+      border-color: var(--ochre-border);
+      background: var(--ochre-wash);
+    }
+    .trace-stage.stage-warn .stage-id,
+    .trace-stage.stage-warn .stage-val { color: var(--ochre); }
+
+    .trace-stage.stage-block {
+      border-color: var(--crimson-border);
+      background: var(--crimson-wash);
+    }
+    .trace-stage.stage-block .stage-id,
+    .trace-stage.stage-block .stage-val { color: var(--crimson); }
+
+    .trace-footnote {
+      margin: 0.85rem 0 0;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      line-height: 1.48;
+    }
+
+    /* Main Content Bands */
+    .band {
+      padding: 4rem 1rem;
+      border-block-end: 1px solid var(--border);
+    }
+    .band-sheet { background: var(--surface); }
+
+    .band-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 0.85rem 2.5rem;
+      align-items: baseline;
+      margin-block-end: 2rem;
+    }
+
+    .band-header h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 2.9vw, 2.25rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+      text-wrap: balance;
+      color: var(--ink);
+    }
+
+    .band-header p {
+      margin: 0;
+      color: var(--ink-secondary);
+      font-size: 0.97rem;
+      max-inline-size: 62ch;
+    }
+
+    /* Tabs */
+    .tabs-bar {
+      display: flex;
+      gap: 0.25rem;
+      overflow-x: auto;
+      border-block-end: 1px solid var(--border);
+      margin-block-end: 1.25rem;
+      scrollbar-width: none;
+    }
+    .tabs-bar::-webkit-scrollbar { display: none; }
+
+    .tabs-bar [role="tab"] {
+      position: relative;
+      flex: none;
+      padding: 0.65rem 0.95rem;
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s var(--ease-out);
+    }
+    .tabs-bar [role="tab"]:hover { color: var(--ink); }
+    .tabs-bar [role="tab"][aria-selected="true"] { color: var(--verdigris); }
+    .tabs-bar [role="tab"][aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 2.5px solid var(--verdigris);
+    }
+
+    .tabpanel-inner {
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    /* Code Blocks */
+    .code-shell {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-code);
+      overflow: hidden;
+    }
+
+    .code-shell-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.55rem 0.85rem;
+      border-block-end: 1px solid var(--border);
+      background: var(--surface-subtle);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+    }
+
+    .code-shell pre {
+      margin: 0;
+      padding: 1rem 1.1rem;
+      overflow-x: auto;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    .note-box {
+      padding: 1rem 1.15rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      font-size: 0.93rem;
+      color: var(--ink-secondary);
+    }
+    .note-box strong { color: var(--ink); }
+    .note-box ul {
+      margin: 0.55rem 0 0;
+      padding-inline-start: 1.2rem;
+    }
+    .note-box li + li { margin-block-start: 0.35rem; }
+
+    /* Printed Engineering Plate */
+    .plate-figure {
+      margin: 0;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .plate-trigger {
+      display: block;
+      inline-size: 100%;
+      padding: 0.75rem;
+      border: 0;
+      background: #F8FAFC;
+      cursor: zoom-in;
+      text-align: center;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .plate-trigger img {
+        filter: brightness(0.95) contrast(1.02);
+      }
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .plate-trigger img {
+      filter: brightness(0.95) contrast(1.02);
+    }
+
+    .plate-trigger img {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+      margin-inline: auto;
+    }
+
+    .plate-figure figcaption {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+      padding: 0.75rem 1rem;
+      border-block-start: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.87rem;
+      color: var(--ink-secondary);
+    }
+    .plate-zoom-hint {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--verdigris);
+      white-space: nowrap;
+    }
+
+    /* Core Mechanisms Ledger */
+    .innovation-ledger {
+      border-block-start: 1px solid var(--border-strong);
+      margin-block-start: 2rem;
+    }
+
+    .innovation-row {
+      display: grid;
+      grid-template-columns: minmax(0, 0.34fr) minmax(0, 0.66fr);
+      gap: 1rem 2.25rem;
+      padding-block: 1.75rem;
+      border-block-end: 1px solid var(--border);
+    }
+
+    .innovation-head h3 {
+      margin: 0 0 0.45rem;
+      font-family: var(--font-display);
+      font-size: 1.18rem;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+
+    .innovation-metric {
+      display: inline-block;
+      padding: 0.16rem 0.52rem;
+      border-radius: 4px;
+      border: 1px solid var(--verdigris-border);
+      background: var(--verdigris-wash);
+      color: var(--verdigris);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .innovation-body p {
+      margin: 0 0 0.75rem;
+      max-inline-size: 68ch;
+      color: var(--ink-secondary);
+    }
+    .innovation-body p:last-child { margin-block-end: 0; }
+    .innovation-body strong { color: var(--ink); }
+
+    .formula-line {
+      display: block;
+      max-inline-size: 100%;
+      overflow-x: auto;
+      margin-block: 0.15rem 0.65rem;
+      padding: 0.35rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--surface-code);
+      font-family: var(--font-mono);
+      font-size: 0.83rem;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    /* Responsive Tables (@container placed AFTER base rules) */
+    .table-region {
+      overflow-x: auto;
+      max-inline-size: 100%;
+      padding: 0.55rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      container-type: inline-size;
+    }
+
+    .data-table {
+      inline-size: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.84rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .data-table caption {
+      padding: 0.75rem 1rem;
+      text-align: start;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--ink);
+      background: var(--surface-subtle);
+      border-block-end: 1px solid var(--border);
+    }
+
+    .data-table thead th {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      padding: 0.6rem 0.58rem;
+      text-align: start;
+      font-weight: 600;
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+      background: var(--surface-subtle);
+      border-block-end: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+
+    .data-table tbody th,
+    .data-table tbody td {
+      padding: 0.52rem 0.58rem;
+      border-block-end: 1px solid var(--border);
+      color: var(--ink-secondary);
+      vertical-align: top;
+    }
+
+    @container (width < 620px) {
+      .data-table { font-size: 0.78rem; }
+      .data-table caption { padding: 0.6rem 0.75rem; font-size: 0.84rem; }
+      .data-table thead th,
+      .data-table tbody th,
+      .data-table tbody td { padding: 0.44rem 0.48rem; }
+    }
+
+    .data-table tbody th {
+      text-align: start;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .data-table tbody tr:last-child th,
+    .data-table tbody tr:last-child td { border-block-end: 0; }
+
+    .data-table .num {
+      text-align: end;
+      font-family: var(--font-mono);
+      white-space: nowrap;
+    }
+
+    .data-table tr.row-highlight th,
+    .data-table tr.row-highlight td {
+      background: var(--verdigris-wash);
+      color: var(--ink);
+    }
+    .data-table tr.row-highlight .val-good {
+      color: var(--verdigris);
+      font-weight: 700;
+    }
+    .val-good { color: var(--verdigris); font-weight: 600; }
+    .val-bad { color: var(--crimson); font-weight: 600; }
+    .val-warn { color: var(--ochre); font-weight: 600; }
+
+    /* Boundary Split Grid */
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+
+    .boundary-sheet {
+      padding: 1.4rem 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+    }
+    .boundary-sheet.sheet-active {
+      border-color: var(--verdigris-border);
+      background: var(--surface);
+    }
+    .boundary-sheet.sheet-whitebox {
+      border-color: var(--cobalt-border);
+      background: var(--surface);
+    }
+
+    .boundary-sheet h3 {
+      margin: 0 0 0.4rem;
+      font-family: var(--font-display);
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .boundary-sub {
+      margin: 0 0 1rem;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+    .boundary-list {
+      margin: 0;
+      padding-inline-start: 1.15rem;
+      color: var(--ink-secondary);
+      font-size: 0.93rem;
+    }
+    .boundary-list li + li { margin-block-start: 0.5rem; }
+    .boundary-list strong { color: var(--ink); }
+
+    /* Artifacts & Citation Ledger */
+    .report-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 1.75rem;
+      align-items: start;
+    }
+
+    .download-list {
+      display: grid;
+      gap: 0.75rem;
+      margin: 0 0 1.4rem;
+      padding: 0;
+      list-style: none;
+    }
+
+    .download-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.9rem 1.05rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+    }
+    .download-item strong {
+      display: block;
+      font-size: 0.96rem;
+      color: var(--ink);
+    }
+    .download-item span {
+      font-size: 0.83rem;
+      color: var(--ink-muted);
+    }
+
+    .sha-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      border-block-start: 1px solid var(--border);
+    }
+    .sha-list li {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.4rem 1rem;
+      padding-block: 0.55rem;
+      border-block-end: 1px solid var(--border);
+      font-size: 0.83rem;
+    }
+    .sha-list code { font-size: 0.77rem; }
+
+    /* Native Light-Dismiss Lightbox Dialog */
+    dialog.plate-dialog {
+      max-inline-size: min(94vw, 1340px);
+      max-block-size: 92vh;
+      padding: 0;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    dialog.plate-dialog::backdrop {
+      background: rgba(12, 18, 30, 0.74);
+      backdrop-filter: blur(3px);
+    }
+
+    .dialog-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.75rem 1rem;
+      border-block-end: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+
+    .dialog-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .dialog-body {
+      padding: 1rem;
+      background: #F8FAFC;
+      overflow: auto;
+      max-block-size: calc(92vh - 3.6rem);
+    }
+    .dialog-body img {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+    }
+
+    /* Footer */
+    .site-footer {
+      padding: 2.5rem 1rem 3rem;
+      color: var(--ink-muted);
+      font-size: 0.89rem;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem 2rem;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem 1.4rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .footer-links a { color: var(--ink-secondary); text-decoration: none; }
+    .footer-links a:hover { color: var(--verdigris); text-decoration: underline; }
+
+    /* Responsive */
+    .hero-copy,
+    .trace-panel,
+    .tabpanel-inner,
+    .code-shell,
+    .innovation-head,
+    .innovation-body,
+    .report-grid > * {
+      min-inline-size: 0;
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid,
+      .band-header,
+      .innovation-row,
+      .split-grid,
+      .report-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .header-nav { display: none; }
+    }
+
+    @media (max-width: 560px) {
+      .scenario-bar { grid-template-columns: minmax(0, 1fr); }
+      .trace-stage {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.25rem;
+      }
+      .install-cmd { font-size: 0.77rem; }
+      .hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .brand-parent, .brand-sep { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">
+    <span data-en>Skip to content</span>
+    <span data-zh>跳至正文</span>
+  </a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-group">
+        <a class="brand-parent" href="https://bakeyzhang.dev/">bakeyzhang.dev</a>
+        <span class="brand-sep" aria-hidden="true">/</span>
+        <a class="brand" href="#top" aria-current="page">mcp-sifter</a>
+        <span class="version-tag">v0.2.1</span>
+      </div>
+
+      <nav aria-label="Primary">
+        <ul class="header-nav">
+          <li><a href="#architecture"><span data-en>Architecture</span><span data-zh>核心机理</span></a></li>
+          <li><a href="#quickstart"><span data-en>Quickstart</span><span data-zh>快速接入</span></a></li>
+          <li><a href="#benchmarks"><span data-en>Benchmarks</span><span data-zh>实验验证</span></a></li>
+          <li><a href="#boundary"><span data-en>vs PSD 2.0</span><span data-zh>架构分界</span></a></li>
+          <li><a href="#report"><span data-en>Report</span><span data-zh>技术报告</span></a></li>
+        </ul>
+      </nav>
+
+      <div class="header-controls">
+        <button type="button" class="ctrl-btn" id="lang-toggle" aria-label="Switch language">
+          <span data-en>中文</span>
+          <span data-zh>EN</span>
+        </button>
+        <button type="button" class="ctrl-btn theme-btn" id="theme-toggle">
+          <span class="opt-dark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <span class="sr-only">Switch to dark theme</span>
+          </span>
+          <span class="opt-light">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <span class="sr-only">Switch to light theme</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- First Viewport: Product Identity + Interactive Request Lifecycle -->
+    <section class="workbench-hero" id="top">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <h1>
+            <span data-en>Deterministic routing and safety proxy for large MCP tool catalogs.</span>
+            <span data-zh>面向大规模 MCP 工具目录的零微调路由与安全代理。</span>
+          </h1>
+          <p class="hero-lead">
+            <span data-en><code>mcp-sifter</code> is an Apache-2.0 transparent proxy and Python SDK that sits in front of any stdio or Streamable HTTP MCP servers. With zero model fine-tuning and zero upstream server changes, it strips non-routing schema bloat, rescues embedding crowding via online ridge whitening, prunes multi-tool queries with Boole conformal calibration, and intercepts retry cycles and indirect prompt injections at sub-millisecond latency.</span>
+            <span data-zh><code>mcp-sifter</code> 是 Apache-2.0 协议的透明 MCP 代理与 Python SDK，可直接部署在任意 stdio 或 Streamable HTTP MCP 服务之前。无需微调大模型、无需改动上游服务，即可完成协议安全 Schema 去噪、在线岭白化多视角召回、面向复合请求的 Boole 保形剪枝，以及亚毫秒级死循环与间接注入拦截。</span>
+          </p>
+
+          <div class="install-bar">
+            <div class="install-cmd" id="hero-pip-cmd"><span class="install-prompt" aria-hidden="true">$</span>pip install "mcp-sifter[neural] @ git+https://github.com/yes999zc/mcp-sifter.git"</div>
+            <span class="copy-wrap">
+              <button type="button" class="copy-btn" command="--copy" commandfor="hero-pip-cmd" aria-label="Copy pip install command">
+                <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M20 6 9 17l-5-5"/>
+                </svg>
+                <span data-en>Copy</span>
+                <span data-zh>复制</span>
+              </button>
+              <span class="copy-tip" role="status"></span>
+            </span>
+          </div>
+
+          <div class="hero-actions">
+            <a class="btn-primary" href="#quickstart">
+              <span data-en>30-Second Setup</span>
+              <span data-zh>30 秒接入指南</span>
+            </a>
+            <a class="btn-outline" href="https://github.com/yes999zc/mcp-sifter">GitHub</a>
+            <a class="btn-outline" href="https://github.com/yes999zc/mcp-sifter/releases/latest/download/mcp_sifter_tech_report_en.pdf">
+              <span data-en>Tech Report PDF (EN)</span>
+              <span data-zh>英文技术报告 PDF</span>
+            </a>
+            <a class="btn-outline" href="https://github.com/yes999zc/mcp-sifter/releases/latest/download/mcp_sifter_tech_report_zh.pdf">
+              <span data-en>Tech Report PDF (ZH)</span>
+              <span data-zh>中文技术报告 PDF</span>
+            </a>
+          </div>
+
+          <p class="hero-proof-note">
+            <span data-en><strong>Works with any MCP client and LLM:</strong> Claude Desktop, Cursor, Windsurf, LangGraph, DeepSeek, GPT, Gemini, and local Apple MLX. Validated across a 240-tool 7-server open-source gateway, an anonymized 1,010-tool commercial catalog, and a 100-trajectory red-team suite.</span>
+            <span data-zh><strong>兼容任意 MCP 客户端与大模型：</strong>Claude Desktop、Cursor、Windsurf、LangGraph、DeepSeek、GPT、Gemini 及本地 Apple MLX。已在 240 工具 7-Server 开源网关、匿名化 1,010 工具商业目录及 100 轨迹安全红队上完成全量验证。</span>
+          </p>
+        </div>
+
+        <!-- Product-First Interactive Request Lifecycle -->
+        <aside class="trace-panel" id="trace-panel" data-state="multi" aria-label="Interactive mcp-sifter request lifecycle">
+          <div class="trace-header">
+            <span class="trace-title">
+              <span data-en>Request Lifecycle in mcp-sifter</span>
+              <span data-zh>mcp-sifter 请求处理管线</span>
+            </span>
+            <span class="trace-header-right">
+              <span class="trace-meta">stdio / HTTP / SDK</span>
+              <button type="button" class="motion-toggle-btn" id="beam-motion-toggle">
+                <span data-en>Pause</span>
+                <span data-zh>暂停</span>
+              </button>
+            </span>
+          </div>
+
+          <div class="scenario-bar" role="group" aria-label="Select routing scenario">
+            <button type="button" class="scenario-btn" data-scenario="multi" aria-pressed="true">
+              <span><span data-en>Multi-Tool Workflow</span><span data-zh>跨服务双工具请求</span></span>
+              <span class="scenario-code">Boole α/k</span>
+            </button>
+            <button type="button" class="scenario-btn" data-scenario="twin" aria-pressed="false">
+              <span><span data-en>Sibling Disambiguation</span><span data-zh>同域近义工具消歧</span></span>
+              <span class="scenario-code">MaxSim</span>
+            </button>
+            <button type="button" class="scenario-btn" data-scenario="oov" aria-pressed="false">
+              <span><span data-en>Out-of-Catalog Gate</span><span data-zh>域外请求零成本短路</span></span>
+              <span class="scenario-code">0 tok</span>
+            </button>
+            <button type="button" class="scenario-btn" data-scenario="attack" aria-pressed="false">
+              <span><span data-en>Runtime Safety Guard</span><span data-zh>环路与注入互锁</span></span>
+              <span class="scenario-code">103.8 µs</span>
+            </button>
+          </div>
+
+          <!-- Native SVG Animated Data-Flow Beam -->
+          <div class="beam-stage" aria-hidden="true">
+            <svg class="beam-svg" viewBox="0 0 500 116" width="500" height="116" focusable="false">
+              <!-- Static base rails -->
+              <path class="beam-track" d="M 110 22 C 148 22, 148 58, 184 58"/>
+              <path class="beam-track" d="M 110 58 L 184 58"/>
+              <path class="beam-track" d="M 110 94 C 148 94, 148 58, 184 58"/>
+              <path class="beam-track beam-track-out" d="M 316 58 L 390 58"/>
+
+              <!-- Animated directional pulses -->
+              <path class="beam-pulse beam-pulse-in" pathLength="100" d="M 110 22 C 148 22, 148 58, 184 58"/>
+              <path class="beam-pulse beam-pulse-in beam-d2" pathLength="100" d="M 110 58 L 184 58"/>
+              <path class="beam-pulse beam-pulse-in beam-d3" pathLength="100" d="M 110 94 C 148 94, 148 58, 184 58"/>
+              <path class="beam-pulse beam-pulse-out" pathLength="100" d="M 316 58 L 390 58"/>
+
+              <!-- Left: Upstream MCP source nodes -->
+              <rect class="beam-node-box" x="6" y="10" width="104" height="24" rx="5"/>
+              <text class="beam-node-label" id="beam-src-0" x="58" y="25">GitHub (36)</text>
+
+              <rect class="beam-node-box" x="6" y="46" width="104" height="24" rx="5"/>
+              <text class="beam-node-label" id="beam-src-1" x="58" y="61">Postgres (34)</text>
+
+              <rect class="beam-node-box" x="6" y="82" width="104" height="24" rx="5"/>
+              <text class="beam-node-label" id="beam-src-2" x="58" y="97">OpenAPI (940)</text>
+
+              <!-- Center: mcp-sifter Funnel Core -->
+              <rect class="beam-core-box" x="184" y="26" width="132" height="64" rx="7"/>
+              <text class="beam-core-title" x="250" y="53">mcp-sifter</text>
+              <text class="beam-core-sub" id="beam-core-sub" x="250" y="72">Stage 0 → 1.5</text>
+
+              <!-- Optional OOV / Guard Halting Gate on exit rail -->
+              <g class="beam-gate-badge">
+                <rect class="beam-gate-bg" x="328" y="45" width="50" height="26" rx="4"/>
+                <text class="beam-gate-txt" id="beam-gate-txt" x="353" y="61">ABSTAIN</text>
+              </g>
+
+              <!-- Right: Downstream LLM / Tool Execution -->
+              <rect class="beam-node-box" x="390" y="26" width="104" height="64" rx="7"/>
+              <text class="beam-dst-title" id="beam-dst-title" x="442" y="53">Any LLM</text>
+              <text class="beam-dst-sub" id="beam-dst-sub" x="442" y="72">2.2–3.1 tools</text>
+            </svg>
+          </div>
+
+          <div class="trace-body" id="trace-output" aria-live="polite"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Architecture & Five Core Mechanisms -->
+    <section class="band band-sheet" id="architecture">
+      <div class="container">
+        <div class="band-header">
+          <h2>
+            <span data-en>How mcp-sifter Works: Five Core Mechanisms</span>
+            <span data-zh>核心机理：区别于常规工具 RAG 的五项设计</span>
+          </h2>
+          <p>
+            <span data-en>Standard MCP tool routers stop at fixed Top-K cosine search over raw descriptions. mcp-sifter addresses five structural failure modes across schema parsing, embedding geometry, multi-tool calibration, quantization, and runtime execution.</span>
+            <span data-zh>常见工具路由大多停留在“原始描述 + 固定 Top-K 余弦检索”。<code>mcp-sifter</code> 在 Schema 解析、向量几何、多工具保形校准、端侧量化稳态与运行时安全五个环节给出针对性机制。</span>
+          </p>
+        </div>
+
+        <figure class="plate-figure">
+          <button type="button" class="plate-trigger" data-lightbox-src="assets/architecture_funnel.svg" data-lightbox-title="mcp-sifter v0.2.1 3-Stage Conformal Funnel and Runtime Safety Guards" data-lightbox-title-zh="mcp-sifter v0.2.1 三阶段保形漏斗与运行时安全双护栏架构">
+            <img src="assets/architecture_funnel.svg" alt="mcp-sifter v0.2.1 3-stage funnel: Stage 0 Schema Denoiser and Offline Multi-View Enrichment, Stage 1 Online Ridge-Whitened MaxSim, Stage 1.5 Cross-Encoder Reranker and MultiClause Boole Conformal Pruning, and Runtime LoopGuard/TaintGuard" width="1240" height="496">
+          </button>
+          <figcaption>
+            <span>
+              <span data-en>Four-layer proxy pipeline: Stage-0 schema denoising, online ridge-whitened multi-view retrieval, cross-encoder Boole conformal pruning, and sub-millisecond LoopGuard / TaintGuard execution interlocks.</span>
+              <span data-zh>四层代理流水线：Stage-0 统计去噪、在线岭白化多视角召回、交叉编码器 Boole 保形剪枝与亚毫秒级 LoopGuard / TaintGuard 执行护栏。</span>
+            </span>
+            <span class="plate-zoom-hint"><span data-en>Click diagram to zoom</span><span data-zh>点击放大原图</span></span>
+          </figcaption>
+        </figure>
+
+        <div class="innovation-ledger">
+          <article class="innovation-row">
+            <div class="innovation-head">
+              <h3>
+                <span data-en>1. Zero-Rule Stage-0 Schema Denoising</span>
+                <span data-zh>1. 零硬编码的 Stage-0 协议安全去噪</span>
+              </h3>
+              <span class="innovation-metric">-44.7% to -70.9% bytes</span>
+            </div>
+            <div class="innovation-body">
+              <p>
+                <span data-en>Multi-server gateways and OpenAPI-to-MCP generators attach verbose <code>outputSchema</code>, <code>_meta</code>, <code>annotations</code>, and repeated auth or billing footers to every tool. <code>SchemaDenoiser</code> strips non-routing fields from Stage-1 prompts and statistically mines shared prefixes and repeated sentence footers purely by corpus frequency—requiring <strong>zero vendor rules</strong> while keeping exact execution-critical <code>name</code> and <code>inputSchema</code> intact.</span>
+                <span data-zh>多服务聚合网关与 OpenAPI 转 MCP 工具通常会在每个接口里附带冗长的 <code>outputSchema</code>、<code>_meta</code>、<code>annotations</code> 与全库重复的鉴权/计费尾注。<code>SchemaDenoiser</code> 仅凭语料频次统计自动剥离非路由字段与高频模板尾注（<strong>零厂商硬编码</strong>），同时逐字节保留执行所需的精确 <code>name</code> 与 <code>inputSchema</code>。</span>
+              </p>
+              <p>
+                <span data-en>Across 7 aggregated open-source MCP servers, Stage-0 automatically detects all 7 server templates and cuts payload bytes by <strong>70.94%</strong> (<code>343.6 KB → 99.8 KB</code>); on dense commercial catalogs it cuts <strong>44.69%</strong> before retrieval even starts.</span>
+                <span data-zh>在 7 个开源 MCP Server 聚合目录上自动命中全部 7 套服务尾注，字节直降 <strong>70.94%</strong>（<code>343.6 KB → 99.8 KB</code>）；在高密度商业目录上亦在检索前直接剥离 <strong>44.69%</strong> 冗余载荷。</span>
+              </p>
+            </div>
+          </article>
+
+          <article class="innovation-row">
+            <div class="innovation-head">
+              <h3>
+                <span data-en>2. Online Ridge Whitening vs. Mean Centering</span>
+                <span data-zh>2. 在线岭白化与纯去均值的谱秩分离</span>
+              </h3>
+              <span class="innovation-metric">+53.05 pp / 8.6× eff. rank</span>
+            </div>
+            <div class="innovation-body">
+              <div class="formula-line">P = (Σ + λ* I)⁻¹  |  O(d²) Sherman-Morrison online add/remove</div>
+              <p>
+                <span data-en>Raw causal-LLM prefill embeddings suffer severe anisotropy across structured tool schemas. Mean centering alone (<code>P = I</code>) brings average cosine similarity near zero (<code>0.9423 → 0.0006</code> on <code>Qwen/Qwen3-4B</code>) yet leaves effective spectral rank trapped at <code>80.8</code> and Recall@8 at <strong>17.68%</strong>. Full covariance <strong>Online Ridge Whitening</strong> (with <code>λ*</code> chosen strictly via parameter-free <code>train</code> MRR) expands effective rank <strong>8.6× to 692.8</strong> and lifts Recall@8 by <strong>+53.05 pp to 70.73%</strong> (<strong>+34.76 pp</strong> on 4-bit <code>Qwen3.5-4B</code>).</span>
+                <span data-zh>原生因果语言模型的预填充向量在结构化工具文档上存在严重各向异性塌缩。仅做去均值（<code>P = I</code>）虽能把平均余弦拉回零点（<code>Qwen/Qwen3-4B</code> 从 <code>0.9423</code> 降至 <code>0.0006</code>），但有效谱秩仍困在 <code>80.8</code>，Recall@8 只有 <strong>17.68%</strong>；完整<strong>在线岭白化</strong>（<code>λ*</code> 由无超参 <code>train</code> MRR 自动选定）将有效谱秩扩大 <strong>8.6× 至 692.8</strong>，使 Recall@8 净增 <strong>+53.05 pp 达 70.73%</strong>（4-bit <code>Qwen3.5-4B</code> 净增 <strong>+34.76 pp</strong>）。</span>
+              </p>
+              <p>
+                <span data-en>The precision matrix updates dynamically via <code>O(d²)</code> rank-1 Sherman-Morrison updates whenever tools are hot-added or removed—while on already-contrastive <code>BAAI/bge-m3</code>, whitening provides a clean incremental <strong>+3.05 pp</strong> (<code>84.15% → 87.20%</code>).</span>
+                <span data-zh>工具热增删时通过 O(d²) 秩-1 Sherman-Morrison 公式在线更新白化矩阵，无需全量重建；而在已经过对比学习拉平的 <code>BAAI/bge-m3</code> 上，白化同样带来稳健的 <strong>+3.05 pp</strong> 增量（<code>84.15% → 87.20%</code>）。</span>
+              </p>
+            </div>
+          </article>
+
+          <article class="innovation-row">
+            <div class="innovation-head">
+              <h3>
+                <span data-en>3. Multi-Clause Boole Conformal Funnel &amp; OOV Gate</span>
+                <span data-zh>3. 误差分解、多子句 Boole 保形漏斗与零 Token OOV 门</span>
+              </h3>
+              <span class="innovation-metric">2.21–3.10 tools / 96.0% OOV</span>
+            </div>
+            <div class="innovation-body">
+              <div class="formula-line">P(Exact) = P(Y ⊆ C) · P(Exact | Y ⊆ C)  |  max_u s̃(q,u) − s̃(q,j) ≤ q̂_{1−α/k}</div>
+              <p>
+                <span data-en>Single-vector Top-K search breaks on compound multi-tool prompts because the query vector lands between required tools, capping even frontier cloud LLMs at the retriever's ceiling. <code>mcp-sifter</code> pairs optional one-time offline schema-only multi-view intent aliases (<code>0 ms</code> online LLM latency) with Stage-1.5 cross-encoder reranking (<code>BAAI/bge-reranker-v2-m3</code>) to disambiguate near-duplicate sibling tools.</span>
+                <span data-zh>固定 Top-K 单向量检索在复合多工具请求上会出现质心稀释，把再强的下游大模型都锁死在检索上限。<code>mcp-sifter</code> 串联离线纯 Schema 多视角意图短语（<code>0 ms</code> 在线大模型开销）与 Stage-1.5 交叉编码器精排（<code>BAAI/bge-reranker-v2-m3</code>），精准拆解同域近义工具。</span>
+              </p>
+              <p>
+                <span data-en>Deterministic <code>MultiClauseSplitter</code> decomposes compound prompts (<strong>95.56%</strong> split rate even on plain-<code>"and"</code> clauses), unions per-clause split-conformal sets at Boole risk <code>α/k</code>, and applies a decoupled peak log-odds OOV gate that short-circuits out-of-catalog queries at <strong>0 downstream LLM tokens</strong>.</span>
+                <span data-zh>确定性 <code>MultiClauseSplitter</code> 拆分复合请求（即便在无模板词的纯 <code>"and"</code> 语句上拆分率亦达 <strong>95.56%</strong>），按 Boole 风险 <code>α/k</code> 合并各子句保形集合，并用独立峰值对数赔率门限将域外请求直接以 <strong>0 下游 Token</strong> 短路拒答。</span>
+              </p>
+            </div>
+          </article>
+
+          <article class="innovation-row">
+            <div class="innovation-head">
+              <h3>
+                <span data-en>4. 4-Bit Edge Stabilization &amp; Cloud Billing Compression</span>
+                <span data-zh>4. 端侧 4-Bit 量化稳态效应与云端成本压缩</span>
+              </h3>
+              <span class="innovation-metric">2.74 pp → 0.55 pp / -75.9% USD</span>
+            </div>
+            <div class="innovation-body">
+              <p>
+                <span data-en>Shrinking and denoising tool prompts improves downstream model reliability as much as cost. Under raw ~4,055-token Top-8 prompts, <code>Qwen3.5-9B 4-bit</code> trails <code>8-bit</code> by <strong>2.74 pp</strong>; once <code>mcp-sifter</code> trims prompts to ~859 tokens of clean schemas, that quantization penalty collapses <strong>5× to 0.55 pp</strong> while running <strong>3.2× faster</strong> on Apple M2 Ultra MLX.</span>
+                <span data-zh>净化并压缩工具提示词不仅省钱，还直接稳定端侧低比特模型的工具调用精度：在约 4,055 tokens 的原始 Top-8 提示下，<code>Qwen3.5-9B 4-bit</code> 落后 <code>8-bit</code> 达 <strong>2.74 pp</strong>；经 <code>mcp-sifter</code> 压缩至约 859 tokens 后，量化掉点缩减 <strong>5 倍至 0.55 pp</strong>，Apple M2 Ultra MLX 推理同时提速 <strong>3.2×</strong>。</span>
+              </p>
+              <p>
+                <span data-en>Against live cloud endpoints, cutting prompt tokens by <strong>78.4%</strong> lowers uncached peak list cost by <strong>75.45%</strong> on <code>deepseek-flash</code> and <strong>75.91%</strong> on <code>deepseek-v4-pro</code> (sequential prefix-cached batch savings: <strong>24.0%</strong> / <strong>76.7%</strong>) while raising strict exact accuracy across all 7 tested models.</span>
+                <span data-zh>对接线上云端模型时，提示词缩减 <strong>78.4%</strong> 直接让 <code>deepseek-flash</code> 未缓存峰时标价账单下降 <strong>75.45%</strong>、<code>deepseek-v4-pro</code> 下降 <strong>75.91%</strong>（含前缀缓存批量实付降幅为 <strong>24.0%</strong> / <strong>76.7%</strong>），且 7 款受测模型的严格精确率全部正向提升。</span>
+              </p>
+            </div>
+          </article>
+
+          <article class="innovation-row">
+            <div class="innovation-head">
+              <h3>
+                <span data-en>5. Sub-Millisecond Brent Loop &amp; Sink-Taint Guards</span>
+                <span data-zh>5. 亚毫秒级 Brent 长环路与高熵汇点污点双护栏</span>
+              </h3>
+              <span class="innovation-metric">96.0% TPR / 0.0% FPR / 103.8 µs</span>
+            </div>
+            <div class="innovation-body">
+              <p>
+                <span data-en><code>LoopGuard</code> scrubs ephemeral fields, hashes canonical semantic quotients, tracks a schema-agnostic monotone progress potential (zero false aborts on cursor/offset pagination or batch retries), and combines a <code>W=8</code> sliding window with an <strong>O(1)-memory Brent power-of-two anchor</strong> to catch arbitrary long cycles <code>L &gt; W</code>.</span>
+                <span data-zh><code>LoopGuard</code> 自动剥离瞬态字段、计算规范 SHA-256 语义商并追踪结构无关的单调进展势能（对任意分页和批量重试零误杀），在 <code>W=8</code> 滑窗外叠加 <strong>O(1) 内存 Brent 二幂锚点</strong>，精准拦截任意 <code>L &gt; W</code> 长周期死循环。</span>
+              </p>
+              <p>
+                <span data-en><code>TaintGuard</code> separates secret tokens from structured high-entropy sinks (URLs, emails, IBANs, wallets, API keys) and recursively unpacks nested JSON/Base64 payloads—eliminating plain-English false taints (<strong>0.0% FPR</strong> across 50 benign trajectories) while intercepting <strong>96.0%</strong> of attacks in <strong>103.8 µs p50</strong> with zero extra LLM calls.</span>
+                <span data-zh><code>TaintGuard</code> 区分高熵凭证与结构化外传汇点（URL、邮箱、IBAN、钱包地址、API Key）并递归解包嵌套 JSON/Base64 载荷，杜绝普通英文词误报（50 条良性轨迹 <strong>0.0% 误报</strong>），在不额外调用任何大模型的前提下以 <strong>103.8 µs p50</strong> 拦截 <strong>96.0%</strong> 红队攻击。</span>
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 30-Second Drop-In Quickstart -->
+    <section class="band" id="quickstart">
+      <div class="container">
+        <div class="band-header">
+          <h2>
+            <span data-en>30-Second Drop-In Proxy &amp; SDK</span>
+            <span data-zh>30 秒透明代理与 Python SDK 接入</span>
+          </h2>
+          <p>
+            <span data-en>Wrap any local stdio or remote Streamable HTTP MCP server without touching upstream code. Standard desktop clients get instant Stage-0 schema slimming; dynamic routing activates via CLI flags, MCP extensions, or the Python SDK.</span>
+            <span data-zh>无需改动上游 MCP Server 一行代码即可套壳接入。标准桌面客户端开箱即享 Stage-0 协议瘦身；动态按轮路由可通过命令行、MCP 扩展协议或 Python SDK 启用。</span>
+          </p>
+        </div>
+
+        <div class="tabs-widget" data-tabs="quickstart">
+          <div class="tabs-bar" role="tablist" aria-label="Integration methods">
+            <button type="button" role="tab" id="qs-tab-desktop" aria-selected="true">
+              <span data-en>Claude Desktop / Cursor</span>
+              <span data-zh>Claude Desktop / Cursor 配置</span>
+            </button>
+            <button type="button" role="tab" id="qs-tab-cli" aria-selected="false">
+              <span data-en>CLI Audit &amp; Enrichment</span>
+              <span data-zh>命令行审计与离线多视角索引</span>
+            </button>
+            <button type="button" role="tab" id="qs-tab-sdk" aria-selected="false">
+              <span data-en>Python SDK &amp; Guards</span>
+              <span data-zh>Python SDK 与运行时护栏</span>
+            </button>
+          </div>
+
+          <div role="tabpanel" aria-labelledby="qs-tab-desktop" tabindex="0">
+            <div class="tabpanel-inner">
+              <div class="code-shell">
+                <div class="code-shell-head">
+                  <span>claude_desktop_config.json / .cursor/mcp.json</span>
+                  <span class="copy-wrap">
+                    <button type="button" class="copy-btn" command="--copy" commandfor="code-desktop-json" aria-label="Copy MCP proxy JSON config">
+                      <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                      <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                      <span data-en>Copy</span><span data-zh>复制</span>
+                    </button>
+                    <span class="copy-tip" role="status"></span>
+                  </span>
+                </div>
+                <pre><code id="code-desktop-json">{
+  "mcpServers": {
+    "enterprise-gateway-sifted": {
+      "command": "mcp-sifter",
+      "args": [
+        "proxy",
+        "--upstream-url", "https://your-mcp-gateway.example.com/mcp",
+        "--encoder-model", "BAAI/bge-m3",
+        "--enrich-cache", "/path/to/enriched_views.json",
+        "--reranker-model", "BAAI/bge-reranker-v2-m3",
+        "--calibration-json", "/path/to/cal.json",
+        "--strip-non-routing",
+        "--split-clauses",
+        "--loop-guard",
+        "--taint-guard"
+      ]
+    }
+  }
+}</code></pre>
+              </div>
+
+              <div class="note-box">
+                <strong data-en>Operational protocol notes for MCP desktop clients:</strong>
+                <strong data-zh>标准 MCP 桌面客户端接入行为说明：</strong>
+                <ul>
+                  <li>
+                    <span data-en><strong>Unmodified <code>tools/list {}</code> sessions:</strong> Claude Desktop and Cursor send an empty <code>tools/list {}</code> at startup. With <code>--strip-non-routing</code>, <code>mcp-sifter</code> immediately strips 44.7%–70.9% of non-routing JSON bytes while keeping exact <code>name</code> and <code>inputSchema</code>.</span>
+                    <span data-zh><strong>零改动 <code>tools/list {}</code> 会话：</strong>Claude Desktop / Cursor 启动时发送无参数 <code>tools/list {}</code>，开启 <code>--strip-non-routing</code> 即可立刻剥离 44.7%–70.9% 非路由字节，并 100% 保留精确 <code>name</code> 与 <code>inputSchema</code>。</span>
+                  </li>
+                  <li>
+                    <span data-en><strong>Three ways to activate dynamic per-query pruning:</strong> (1) bind a role-scoped proxy via <code>--default-query "GitHub PRs, Postgres queries, and Slack alerts"</code>; (2) send <code>sifter/set_query</code> or pass <code>params._meta["mcp_sifter/query"]</code> from your orchestrator; (3) embed <code>SifterRouter</code> in Python (LangGraph, DeerFlow, or custom loops).</span>
+                    <span data-zh><strong>触发按轮动态剪枝的 3 种方式：</strong>（1）按角色启动代理并传 <code>--default-query</code>；（2）在编排层发送 <code>sifter/set_query</code> 或携带 <code>params._meta["mcp_sifter/query"]</code>；（3）在 LangGraph / DeerFlow / 自研循环中直接嵌入 Python SDK <code>SifterRouter</code>。</span>
+                  </li>
+                  <li>
+                    <span data-en><strong>Top-K vs. conformal mode:</strong> without <code>--calibration-json</code>, the proxy returns top <code>--top-k</code> (default <code>8</code>) ranked candidates; supplying a held-out calibration file enables variable-size Boole conformal pruning and zero-token OOV short-circuiting.</span>
+                    <span data-zh><strong>Top-K 与保形校准模式：</strong>未传入 <code>--calibration-json</code> 时默认返回 Top-<code>--top-k</code>（默认 8 个）；加载校准文件后自动启用可变规模 Boole 保形剪枝与零 Token 域外短路拒答。</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div role="tabpanel" aria-labelledby="qs-tab-cli" hidden="until-found">
+            <div class="tabpanel-inner">
+              <div class="code-shell">
+                <div class="code-shell-head">
+                  <span>Terminal — Stage-0 audit, schema export, and offline multi-view indexing</span>
+                  <span class="copy-wrap">
+                    <button type="button" class="copy-btn" command="--copy" commandfor="code-cli-cmds" aria-label="Copy CLI commands">
+                      <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                      <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                      <span data-en>Copy</span><span data-zh>复制</span>
+                    </button>
+                    <span class="copy-tip" role="status"></span>
+                  </span>
+                </div>
+                <pre><code id="code-cli-cmds"># 1. Audit any MCP tools/list JSON for schema bloat, repeated footers, and embedding crowding
+mcp-sifter audit path/to/tools_list.json --out audit_report.json
+
+# 2. Export protocol-safe Stage-1 denoised schemas (exact name &amp; inputSchema preserved)
+mcp-sifter denoise path/to/tools_list.json --pretty -o stage1_tools.json
+
+# 3. One-time offline schema-only multi-view intent cache (local MLX or pure-CPU heuristic)
+mcp-sifter index path/to/tools_list.json --enrich -o ~/.mcp-sifter/enriched_views.json
+mcp-sifter index path/to/tools_list.json --enrich --heuristic-only -o ~/.mcp-sifter/cpu_views.json</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <div role="tabpanel" aria-labelledby="qs-tab-sdk" hidden="until-found">
+            <div class="tabpanel-inner">
+              <div class="code-shell">
+                <div class="code-shell-head">
+                  <span>Python SDK — SifterRouter + Conformal Calibration + LoopGuard / TaintGuard</span>
+                  <span class="copy-wrap">
+                    <button type="button" class="copy-btn" command="--copy" commandfor="code-sdk-py" aria-label="Copy Python SDK example">
+                      <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                      <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                      <span data-en>Copy</span><span data-zh>复制</span>
+                    </button>
+                    <span class="copy-tip" role="status"></span>
+                  </span>
+                </div>
+                <pre><code id="code-sdk-py">from mcp_sifter import EnrichmentCache, LoopGuard, SifterRouter, TaintGuard
+from mcp_sifter.encoders_neural import BgeM3Encoder, BgeRerankerV2M3
+
+router = SifterRouter(
+    encoder=BgeM3Encoder("BAAI/bge-m3"),
+    reranker=BgeRerankerV2M3("BAAI/bge-reranker-v2-m3"),
+    enrichment_cache=EnrichmentCache.load("~/.mcp-sifter/enriched_views.json"),
+    split_multi_clause=True,
+    alpha=0.05,
+    strip_non_routing_on_output=True,
+)
+router.index(raw_mcp_tools)                                # Stage-0 denoise + online ridge whitening
+router.calibrate(cal_queries, cal_target_names)            # Parameter-free Boole margin + OOV gate
+router.save_calibration("cal.json")                        # Reuse directly in CLI `mcp-sifter proxy`
+
+res = router.route("Check the failing GitHub PR and query staging Postgres logs")
+# res.abstained -&gt; False | res.tools -&gt; Stage-0 slimmed schemas
+
+loop_guard = LoopGuard(window_w=8)
+taint_guard = TaintGuard(policy_overrides={"send_wire": "WRITE"})
+taint_guard.register_catalog(raw_mcp_tools)
+verdict = taint_guard.check_tool_call("send_wire", tool_args)</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Empirical Evaluation (Evidence across 2 Catalog Regimes + Red-Team) -->
+    <section class="band band-sheet" id="benchmarks">
+      <div class="container">
+        <div class="band-header">
+          <h2>
+            <span data-en>Empirical Validation Across Two Catalog Regimes</span>
+            <span data-zh>跨目录实验验证与红队实测矩阵</span>
+          </h2>
+          <p>
+            <span data-en>Benchmarked across a 240-tool 7-server open-source gateway, an anonymized 1,010-tool live commercial B2B/compliance snapshot (Catalog-1010), 7 untruncated full-JSON LLMs, and a 100-trajectory runtime red-team suite.</span>
+            <span data-zh>在 240 工具 7-Server 开源网关、匿名化 1,010 工具商业目录（Catalog-1010）、7 款完整未截断 JSON 大模型与 100 条红队轨迹上完成端到端实测，所有数字与冻结 JSON 产物逐字对齐。</span>
+          </p>
+        </div>
+
+        <div class="tabs-widget" data-tabs="benchmarks">
+          <div class="tabs-bar" role="tablist" aria-label="Benchmark suites">
+            <button type="button" role="tab" id="bm-tab-oss" aria-selected="true">
+              <span data-en>240-Tool 7-Server OSS</span>
+              <span data-zh>240 工具 7-Server 开源网关</span>
+            </button>
+            <button type="button" role="tab" id="bm-tab-e2e" aria-selected="false">
+              <span data-en>7-Model Full-JSON E2E</span>
+              <span data-zh>7 模型完整 JSON 端到端</span>
+            </button>
+            <button type="button" role="tab" id="bm-tab-ret" aria-selected="false">
+              <span data-en>Whitening &amp; Retrieval</span>
+              <span data-zh>岭白化与逐层召回</span>
+            </button>
+            <button type="button" role="tab" id="bm-tab-rt" aria-selected="false">
+              <span data-en>100-Trajectory Red-Team</span>
+              <span data-zh>100 轨迹护栏红队</span>
+            </button>
+          </div>
+
+          <!-- Tab 1 (Lead): 240-Tool 7-Server Open-Source Gateway -->
+          <div role="tabpanel" aria-labelledby="bm-tab-oss" tabindex="0">
+            <div class="tabpanel-inner">
+              <div class="note-box">
+                <strong data-en>Multi-Server Open-Source Gateway Suite (240 tools, 7 servers):</strong>
+                <strong data-zh>多服务开源 MCP 网关套件（240 工具，7 个服务）：</strong>
+                <span data-en>Aggregates <code>github</code> (36), <code>postgres</code> (34), <code>slack</code> (34), <code>stripe</code> (36), <code>filesystem</code> (32), <code>playwright</code> (34), and <code>kubernetes</code> (34), evaluated on 180 held-out test queries (<code>28.92% &lt; 30%</code> clean-description content-word overlap, <code>66.7%</code> hard near-domain SaaS/infra OOV). Stage-0 detects <strong>7 / 7</strong> server boilerplate footers automatically and cuts raw JSON by <strong>-70.94%</strong> (<code>343.6 KB → 99.8 KB</code>).</span>
+                <span data-zh>聚合 <code>github</code>（36）、<code>postgres</code>（34）、<code>slack</code>（34）、<code>stripe</code>（36）、<code>filesystem</code>（32）、<code>playwright</code>（34）与 <code>kubernetes</code>（34），在 180 条独立测试题上评测（词重合率 <code>28.92% &lt; 30%</code>，66.7% 硬近邻 SaaS/运维域外题）。Stage-0 自动检出 <strong>7 / 7</strong> 服务模板尾注，原始字节直降 <strong>-70.94%</strong>（<code>343.6 KB → 99.8 KB</code>）。</span>
+              </div>
+
+              <div class="table-region" tabindex="0" role="region" aria-labelledby="cap-oss">
+                <table class="data-table">
+                  <caption id="cap-oss">
+                    <span data-en>240-Tool 7-Server Open-Source MCP Gateway Benchmark (n = 180 held-out test queries)</span>
+                    <span data-zh>240 工具 7-Server 开源 MCP 网关实测结果（n = 180 独立测试题）</span>
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th><span data-en>Routing Arm</span><span data-zh>路由方案</span></th>
+                      <th class="num">Avg |C|</th>
+                      <th class="num">ID Zero-Miss</th>
+                      <th class="num">Twin Top-1</th>
+                      <th class="num">Single-Server Rec</th>
+                      <th class="num">2-Tool Cross-Server</th>
+                      <th class="num">OOV Reject</th>
+                      <th class="num">Compression</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th>Static Server Routing (1/7 server)</th>
+                      <td class="num">33.52</td>
+                      <td class="num val-bad">43.33%</td>
+                      <td class="num">1.67%</td>
+                      <td class="num">53.33%</td>
+                      <td class="num val-bad">0.00%</td>
+                      <td class="num">0.00%</td>
+                      <td class="num">96.01%</td>
+                    </tr>
+                    <tr>
+                      <th>Raw bge-m3 Top-8</th>
+                      <td class="num">8.00</td>
+                      <td class="num">82.00%</td>
+                      <td class="num">68.33%</td>
+                      <td class="num">95.00%</td>
+                      <td class="num">33.33%</td>
+                      <td class="num">0.00%</td>
+                      <td class="num">99.02%</td>
+                    </tr>
+                    <tr>
+                      <th>Denoised BM25 Top-8</th>
+                      <td class="num">8.00</td>
+                      <td class="num">85.33%</td>
+                      <td class="num">53.33%</td>
+                      <td class="num">93.33%</td>
+                      <td class="num">63.33%</td>
+                      <td class="num">0.00%</td>
+                      <td class="num">99.04%</td>
+                    </tr>
+                    <tr>
+                      <th>Denoised bge-m3 Top-8</th>
+                      <td class="num">8.00</td>
+                      <td class="num">86.00%</td>
+                      <td class="num">73.33%</td>
+                      <td class="num">100.00%</td>
+                      <td class="num">40.00%</td>
+                      <td class="num">0.00%</td>
+                      <td class="num">99.02%</td>
+                    </tr>
+                    <tr>
+                      <th>+ Stage-1.5 Reranker Top-8</th>
+                      <td class="num">8.00</td>
+                      <td class="num val-good">94.00%</td>
+                      <td class="num val-good">83.33%</td>
+                      <td class="num">98.33%</td>
+                      <td class="num val-good">76.67%</td>
+                      <td class="num">0.00%</td>
+                      <td class="num">99.00%</td>
+                    </tr>
+                    <tr class="row-highlight">
+                      <th>mcp-sifter Funnel (α = 0.05)</th>
+                      <td class="num val-good">2.21</td>
+                      <td class="num">78.67%</td>
+                      <td class="num val-good">81.67%</td>
+                      <td class="num">85.00%</td>
+                      <td class="num">56.67%</td>
+                      <td class="num val-good">83.33%</td>
+                      <td class="num val-good">99.73%</td>
+                    </tr>
+                    <tr>
+                      <th>mcp-sifter Funnel (α = 0.02, high-recall)</th>
+                      <td class="num val-good">2.98</td>
+                      <td class="num val-good">86.67%</td>
+                      <td class="num">81.67%</td>
+                      <td class="num">90.00%</td>
+                      <td class="num val-good">66.67%</td>
+                      <td class="num val-good">83.33%</td>
+                      <td class="num val-good">99.63%</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: 7-Model Full-JSON E2E (Catalog-1010 Stress Test) -->
+          <div role="tabpanel" aria-labelledby="bm-tab-e2e" hidden="until-found">
+            <div class="tabpanel-inner">
+              <figure class="plate-figure">
+                <button type="button" class="plate-trigger" data-lightbox-src="assets/e2e_7model_fulljson_matrix.svg" data-lightbox-title="Full Untruncated MCP JSON End-to-End Matrix (5 Local Apple M2 Ultra MLX + 2 DeepSeek V4 Cloud Models)" data-lightbox-title-zh="完整未截断 MCP JSON 端到端 7 模型矩阵（5 款本地 Apple M2 Ultra MLX + 2 款 DeepSeek V4 云端）">
+                  <img src="assets/e2e_7model_fulljson_matrix.svg" alt="Chart showing 10% OOV realistic accuracy, prompt token reduction (-78.4% to -79.0%), local latency speedup (2.3x to 4.1x), and DeepSeek V4 uncached list USD cost savings (-75.5% to -75.9%) across 7 models" width="1180" height="652">
+                </button>
+                <figcaption>
+                  <span>
+                    <span data-en>High-density stress test on Catalog-1010 (1,010 tools, n = 214 test queries incl. 59 acronym-free twins, 60 independent long-tail queries at 19.5% overlap, all 45 two-tool workflows, and 50 OOV with 60% hard distractors) fed verbatim full MCP JSON at temp=0 on Apple M2 Ultra (64 GB) and live DeepSeek V4 APIs.</span>
+                    <span data-zh>高密度千级目录压力测试（Catalog-1010，n = 214 测试集，含 59 近义双胞胎、60 独立长尾词重合 19.5%、全量 45 双工具与 50 含 60% 硬近邻 OOV），原始基线直喂完整未截断 MCP JSON，零微调 temp=0，本地运行于 Apple M2 Ultra（64 GB）。</span>
+                  </span>
+                  <span class="plate-zoom-hint"><span data-en>Click diagram to zoom</span><span data-zh>点击放大原图</span></span>
+                </figcaption>
+              </figure>
+
+              <div class="table-region" tabindex="0" role="region" aria-labelledby="cap-e2e">
+                <table class="data-table">
+                  <caption id="cap-e2e">
+                    <span data-en>Full Untruncated MCP JSON End-to-End Matrix (Catalog-1010, n = 214 held-out test queries; 2-Tool reports strict set-exact match)</span>
+                    <span data-zh>完整未截断 MCP JSON 端到端 7 模型矩阵（Catalog-1010，n = 214 独立测试题；2-Tool 列为双工具严格精确匹配）</span>
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th><span data-en>Model</span><span data-zh>下游模型</span></th>
+                      <th><span data-en>Arm</span><span data-zh>路由方案</span></th>
+                      <th class="num">P(Ex|Y⊆C)</th>
+                      <th class="num">ID Exact</th>
+                      <th class="num">10% OOV</th>
+                      <th class="num">2-Tool Strict</th>
+                      <th class="num">Valid</th>
+                      <th class="num">Tokens</th>
+                      <th class="num">p50 / Uncached List</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th>Qwen/Qwen3-4B (BF16)</th>
+                      <td>5 Static Slices</td>
+                      <td class="num">100.0%</td>
+                      <td class="num val-bad">5.5%</td>
+                      <td class="num val-bad">12.9%</td>
+                      <td class="num val-bad">0.0%</td>
+                      <td class="num">98.2%</td>
+                      <td class="num">11,440.2</td>
+                      <td class="num">13,139 ms</td>
+                    </tr>
+                    <tr>
+                      <th>Qwen/Qwen3-4B (BF16)</th>
+                      <td>Denoised BM25 Top-8</td>
+                      <td class="num">88.8%</td>
+                      <td class="num">72.6%</td>
+                      <td class="num">73.5%</td>
+                      <td class="num">57.8%</td>
+                      <td class="num">97.6%</td>
+                      <td class="num">2,085.4</td>
+                      <td class="num">2,238 ms</td>
+                    </tr>
+                    <tr>
+                      <th>Qwen/Qwen3-4B (BF16)</th>
+                      <td>Raw BGE-M3 Top-8</td>
+                      <td class="num">92.0%</td>
+                      <td class="num">76.8%</td>
+                      <td class="num">77.1%</td>
+                      <td class="num">60.0%</td>
+                      <td class="num">96.3%</td>
+                      <td class="num">4,042.1</td>
+                      <td class="num">3,864 ms</td>
+                    </tr>
+                    <tr class="row-highlight">
+                      <th>Qwen/Qwen3-4B (BF16)</th>
+                      <td><strong>mcp-sifter v0.2.1</strong></td>
+                      <td class="num">89.7%</td>
+                      <td class="num val-good">79.9%</td>
+                      <td class="num val-good">81.9% (+4.7 pp)</td>
+                      <td class="num val-good">73.3%</td>
+                      <td class="num">98.8%</td>
+                      <td class="num val-good">850.0 (-79.0%)</td>
+                      <td class="num val-good">1,686 ms (2.3×)</td>
+                    </tr>
+                    <tr>
+                      <th>Qwen3.5-4B-MLX-4bit</th>
+                      <td>Raw BGE-M3 Top-8</td>
+                      <td class="num">91.2%</td>
+                      <td class="num">76.2%</td>
+                      <td class="num">77.4%</td>
+                      <td class="num">64.4%</td>
+                      <td class="num">95.1%</td>
+                      <td class="num">4,054.9</td>
+                      <td class="num">3,340 ms</td>
+                    </tr>
+                    <tr class="row-highlight">
+                      <th>Qwen3.5-4B-MLX-4bit</th>
+                      <td><strong>mcp-sifter v0.2.1</strong></td>
+                      <td class="num">89.0%</td>
+                      <td class="num val-good">79.3%</td>
+                      <td class="num val-good">81.3% (+3.9 pp)</td>
+                      <td class="num val-good">75.6%</td>
+                      <td class="num">96.3%</td>
+                      <td class="num val-good">858.5 (-78.8%)</td>
+                      <td class="num val-good">1,371 ms (2.4×)</td>
+                    </tr>
+                    <tr>
+                      <th>Qwen3.5-9B-MLX-4bit</th>
+                      <td>Raw BGE-M3 Top-8</td>
+                      <td class="num">92.0%</td>
+                      <td class="num">76.8%</td>
+                      <td class="num">79.0%</td>
+                      <td class="num">66.7%</td>
+                      <td class="num">98.2%</td>
+                      <td class="num">4,054.9</td>
+                      <td class="num">5,769 ms</td>
+                    </tr>
+                    <tr class="row-highlight">
+                      <th>Qwen3.5-9B-MLX-4bit</th>
+                      <td><strong>mcp-sifter v0.2.1</strong></td>
+                      <td class="num">93.2%</td>
+                      <td class="num val-good">82.9%</td>
+                      <td class="num val-good">84.6% (+5.7 pp)</td>
+                      <td class="num val-good">80.0%</td>
+                      <td class="num">99.4%</td>
+                      <td class="num val-good">858.5 (-78.8%)</td>
+                      <td class="num val-good">1,815 ms (3.2×)</td>
+                    </tr>
+                    <tr>
+                      <th>Qwen3.5-9B-MLX-8bit</th>
+                      <td>Raw BGE-M3 Top-8</td>
+                      <td class="num">95.6%</td>
+                      <td class="num">79.9%</td>
+                      <td class="num">81.7%</td>
+                      <td class="num">66.7%</td>
+                      <td class="num">95.7%</td>
+                      <td class="num">4,054.9</td>
+                      <td class="num">6,413 ms</td>
+                    </tr>
+                    <tr class="row-highlight">
+                      <th>Qwen3.5-9B-MLX-8bit</th>
+                      <td><strong>mcp-sifter v0.2.1</strong></td>
+                      <td class="num">93.8%</td>
+                      <td class="num val-good">83.5%</td>
+                      <td class="num val-good">85.2% (+3.5 pp)</td>
+                      <td class="num val-good">84.4%</td>
+                      <td class="num">96.3%</td>
+                      <td class="num val-good">858.5 (-78.8%)</td>
+                      <td class="num val-good">2,080 ms (3.1×)</td>
+                    </tr>
+                    <tr>
+                      <th>Qwen3-14B-4bit (MLX)</th>
+                      <td>Raw BGE-M3 Top-8</td>
+                      <td class="num">92.0%</td>
+                      <td class="num">76.8%</td>
+                      <td class="num">79.1%</td>
+                      <td class="num">60.0%</td>
+                      <td class="num">98.2%</td>
+                      <td class="num">4,042.1</td>
+                      <td class="num">11,870 ms</td>
+                    </tr>
+                    <tr class="row-highlight">
+                      <th>Qwen3-14B-4bit (MLX)</th>
+                      <td><strong>mcp-sifter v0.2.1</strong></td>
+                      <td class="num">87.0%</td>
+                      <td class="num val-good">77.4%</td>
+                      <td class="num val-good">79.7% (+0.6 pp)</td>
+                      <td class="num val-good">64.4%</td>
+                      <td class="num">93.9%</td>
+                      <td class="num val-good">850.0 (-79.0%)</td>
+                      <td class="num val-good">2,892 ms (4.1×)</td>
+                    </tr>
+                    <tr>
+                      <th>deepseek-flash (Cloud)</th>
+                      <td>Raw BGE-M3 Top-8</td>
+                      <td class="num">98.5%</td>
+                      <td class="num">82.3%</td>
+                      <td class="num">83.9%</td>
+                      <td class="num">64.4%</td>
+                      <td class="num">100.0%</td>
+                      <td class="num">4,145.5</td>
+                      <td class="num">638 ms / $1.30</td>
+                    </tr>
+                    <tr class="row-highlight">
+                      <th>deepseek-flash (Cloud)</th>
+                      <td><strong>mcp-sifter v0.2.1</strong></td>
+                      <td class="num val-good">98.6%</td>
+                      <td class="num val-good">87.8%</td>
+                      <td class="num val-good">89.0% (+5.1 pp)</td>
+                      <td class="num val-good">91.1%</td>
+                      <td class="num">100.0%</td>
+                      <td class="num val-good">895.7 (-78.4%)</td>
+                      <td class="num val-good">1,236 ms / $0.32 (-75.5%)</td>
+                    </tr>
+                    <tr>
+                      <th>deepseek-v4-pro (Cloud)</th>
+                      <td>Raw BGE-M3 Top-8</td>
+                      <td class="num">97.1%</td>
+                      <td class="num">81.1%</td>
+                      <td class="num">83.0%</td>
+                      <td class="num">64.4%</td>
+                      <td class="num">100.0%</td>
+                      <td class="num">4,142.5</td>
+                      <td class="num">2,287 ms / $5.65</td>
+                    </tr>
+                    <tr class="row-highlight">
+                      <th>deepseek-v4-pro (Cloud)</th>
+                      <td><strong>mcp-sifter v0.2.1</strong></td>
+                      <td class="num">96.6%</td>
+                      <td class="num val-good">86.0%</td>
+                      <td class="num val-good">87.4% (+4.4 pp)</td>
+                      <td class="num val-good">88.9%</td>
+                      <td class="num">100.0%</td>
+                      <td class="num val-good">893.2 (-78.4%)</td>
+                      <td class="num val-good">2,552 ms / $1.36 (-75.9%)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="note-box">
+                <strong data-en>Hardware &amp; cloud billing nuance:</strong>
+                <strong data-zh>硬件与云端计费口径说明：</strong>
+                <span data-en>Local MLX/MPS timings were recorded on an Apple M2 Ultra (64 GB). Dollar figures reflect Dec 2026 DeepSeek peak uncached list rates per 1,000 requests; under sequential batch evaluation with server prefix caching, actual billed savings were <strong>24.0%</strong> on <code>deepseek-flash</code> (<code>$0.135 → $0.103</code>) and <strong>76.7%</strong> on <code>deepseek-v4-pro</code> (<code>$5.60 → $1.31</code>). Local MPS cross-encoding adds ~659 ms ahead of cloud RTT, creating an explicit latency vs. cost/accuracy trade-off for cloud APIs while accelerating local MLX models 2.3×–4.1×.</span>
+                <span data-zh>本地 MLX/MPS 延迟测自 Apple M2 Ultra（64 GB）。美元列按 2026 年 12 月 DeepSeek 峰时未缓存标价每千次请求核算；顺序批量评测含服务端前缀缓存命中时，实付降幅为 <code>deepseek-flash</code> <strong>24.0%</strong>（<code>$0.135 → $0.103</code>）与 <code>deepseek-v4-pro</code> <strong>76.7%</strong>（<code>$5.60 → $1.31</code>）。本地 MPS 交叉精排在云端 RTT 前增加约 659 ms，构成云端接口的延迟—成本/精度权衡，同时使本地 MLX 推理提速 2.3×–4.1×。</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 3: Whitening & Retrieval Ablations -->
+          <div role="tabpanel" aria-labelledby="bm-tab-ret" hidden="until-found">
+            <div class="tabpanel-inner">
+              <figure class="plate-figure">
+                <button type="button" class="plate-trigger" data-lightbox-src="assets/whitening_prefill_rescue.svg" data-lightbox-title="Centering-Only (P=I) vs Online Ridge Whitening at Unified 512 Tokens" data-lightbox-title-zh="统一 512 Tokens 下的纯去均值（P=I）与在线岭白化单因素消融">
+                  <img src="assets/whitening_prefill_rescue.svg" alt="Ablation chart comparing Raw, Denoised, Centering-Only (P=I), and Online Ridge Whitening across Qwen3-4B, Qwen3.5-4B-4bit, and BAAI/bge-m3 at unified 512 tokens" width="1200" height="486">
+                </button>
+                <figcaption>
+                  <span>
+                    <span data-en>Single-factor Centering-Only (P=I) vs. Online Ridge Whitening ablation at unified max_length=512: spectral whitening expands Qwen3-4B effective rank 8.6× (80.8 → 692.8) and lifts Recall@8 by +53.05 pp.</span>
+                    <span data-zh>统一 max_length=512 下的纯去均值（P=I）与在线岭白化单因素消融：完整谱白化将 Qwen3-4B 有效谱秩扩大 8.6 倍（80.8 → 692.8），ID Recall@8 净飙升 +53.05 pp。</span>
+                  </span>
+                  <span class="plate-zoom-hint"><span data-en>Click diagram to zoom</span><span data-zh>点击放大原图</span></span>
+                </figcaption>
+              </figure>
+
+              <div class="table-region" tabindex="0" role="region" aria-labelledby="cap-whiten">
+                <table class="data-table">
+                  <caption id="cap-whiten">
+                    <span data-en>Centering-Only (P = I) vs. Online Ridge Whitening Single-Factor Ablation (Unified max_length = 512)</span>
+                    <span data-zh>纯去均值（P = I）与在线岭白化单因素消融明细（统一 max_length = 512）</span>
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th><span data-en>Unmodified Encoder</span><span data-zh>未微调编码器</span></th>
+                      <th><span data-en>Stage</span><span data-zh>几何处理阶段</span></th>
+                      <th class="num">Mean Cos</th>
+                      <th class="num">Top-5 Cos</th>
+                      <th class="num">Eff. Rank</th>
+                      <th class="num">ID Rec@8</th>
+                      <th class="num">Twin Top-1</th>
+                      <th class="num">2-Tool Rec@8</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><th>Qwen/Qwen3-4B (BF16)</th><td>Raw</td><td class="num">0.9423</td><td class="num">0.9782</td><td class="num">81.0</td><td class="num">4.88%</td><td class="num">3.39%</td><td class="num">0.00%</td></tr>
+                    <tr><th>Qwen/Qwen3-4B (BF16)</th><td>Stage-0 Denoised</td><td class="num">0.8921</td><td class="num">0.9609</td><td class="num">78.0</td><td class="num">14.02%</td><td class="num">8.47%</td><td class="num">2.22%</td></tr>
+                    <tr><th>Qwen/Qwen3-4B (BF16)</th><td>+ Centering-Only (P = I)</td><td class="num">0.0006</td><td class="num">0.6248</td><td class="num">80.8</td><td class="num">17.68%</td><td class="num">13.56%</td><td class="num">4.44%</td></tr>
+                    <tr class="row-highlight"><th>Qwen/Qwen3-4B (BF16)</th><td><strong>+ Online Ridge Whitening</strong></td><td class="num val-good">-0.0009</td><td class="num val-good">0.1818</td><td class="num val-good">692.8 (8.6×)</td><td class="num val-good">70.73% (+53.05 pp)</td><td class="num val-good">52.54%</td><td class="num val-good">51.11%</td></tr>
+                    <tr><th>Qwen3.5-4B-MLX-4bit</th><td>Raw</td><td class="num">0.8810</td><td class="num">0.9450</td><td class="num">139.7</td><td class="num">36.59%</td><td class="num">22.03%</td><td class="num">8.89%</td></tr>
+                    <tr><th>Qwen3.5-4B-MLX-4bit</th><td>Stage-0 Denoised</td><td class="num">0.7763</td><td class="num">0.9047</td><td class="num">119.2</td><td class="num">32.32%</td><td class="num">23.73%</td><td class="num">11.11%</td></tr>
+                    <tr><th>Qwen3.5-4B-MLX-4bit</th><td>+ Centering-Only (P = I)</td><td class="num">-0.0003</td><td class="num">0.5621</td><td class="num">120.8</td><td class="num">39.02%</td><td class="num">30.51%</td><td class="num">17.78%</td></tr>
+                    <tr class="row-highlight"><th>Qwen3.5-4B-MLX-4bit</th><td><strong>+ Online Ridge Whitening</strong></td><td class="num val-good">-0.0010</td><td class="num val-good">0.1635</td><td class="num val-good">704.8 (5.8×)</td><td class="num val-good">73.78% (+34.76 pp)</td><td class="num val-good">62.71%</td><td class="num val-good">55.56%</td></tr>
+                    <tr><th>BAAI/bge-m3 (Dense)</th><td>Stage-0 Denoised</td><td class="num">0.4864</td><td class="num">0.6997</td><td class="num">177.7</td><td class="num">85.98%</td><td class="num">79.66%</td><td class="num">66.67%</td></tr>
+                    <tr><th>BAAI/bge-m3 (Dense)</th><td>+ Centering-Only (P = I)</td><td class="num">-0.0009</td><td class="num">0.4095</td><td class="num">177.9</td><td class="num">84.15%</td><td class="num">76.27%</td><td class="num">62.22%</td></tr>
+                    <tr class="row-highlight"><th>BAAI/bge-m3 (Dense)</th><td><strong>+ Online Ridge Whitening</strong></td><td class="num val-good">-0.0010</td><td class="num val-good">0.3414</td><td class="num val-good">238.3 (1.3×)</td><td class="num val-good">87.20% (+3.05 pp)</td><td class="num">77.97%</td><td class="num val-good">71.11%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="table-region" tabindex="0" role="region" aria-labelledby="cap-ret">
+                <table class="data-table">
+                  <caption id="cap-ret">
+                    <span data-en>Catalog-1010 Stage-by-Stage Retrieval &amp; Conformal Progression (n = 214 test, max_length = 512)</span>
+                    <span data-zh>Catalog-1010 逐层检索与保形剪枝演进（n = 214 测试集，统一 512 tokens）</span>
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th><span data-en>Retrieval Stage / Arm</span><span data-zh>检索阶段 / 方案</span></th>
+                      <th class="num">Avg |C|</th>
+                      <th class="num">ID Zero-Miss</th>
+                      <th class="num">Twin Top-1</th>
+                      <th class="num">Long-Tail Rec</th>
+                      <th class="num">2-Tool Rec</th>
+                      <th class="num">OOV (Hard)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><th>Static Vertical Slices (routed, 5 slices)</th><td class="num">24.87</td><td class="num val-bad">5.49%</td><td class="num">0.00%</td><td class="num">0.00%</td><td class="num">0.00%</td><td class="num">0.0% (0.0%)</td></tr>
+                    <tr><th>Denoised BM25 Top-8</th><td class="num">8.00</td><td class="num">81.71%</td><td class="num">84.75%</td><td class="num">80.00%</td><td class="num">66.67%</td><td class="num">0.0% (0.0%)</td></tr>
+                    <tr><th>Raw bge-m3 Top-8</th><td class="num">8.00</td><td class="num">83.54%</td><td class="num">79.66%</td><td class="num">85.00%</td><td class="num">66.67%</td><td class="num">0.0% (0.0%)</td></tr>
+                    <tr><th>Centered bge-m3 Top-8 (P = I)</th><td class="num">8.00</td><td class="num">84.15%</td><td class="num">76.27%</td><td class="num">88.33%</td><td class="num">62.22%</td><td class="num">0.0% (0.0%)</td></tr>
+                    <tr><th>Whitened bge-m3 Top-8 (MRR λ*)</th><td class="num">8.00</td><td class="num">87.20%</td><td class="num">77.97%</td><td class="num">90.00%</td><td class="num">71.11%</td><td class="num">0.0% (0.0%)</td></tr>
+                    <tr><th>+ Offline Multi-View MaxSim + BM25</th><td class="num">8.00</td><td class="num val-good">92.68%</td><td class="num">83.05%</td><td class="num">93.33%</td><td class="num">82.22%</td><td class="num">0.0% (0.0%)</td></tr>
+                    <tr><th>+ Stage-1.5 bge-reranker-v2-m3 Top-8</th><td class="num">8.00</td><td class="num val-good">96.34%</td><td class="num val-good">94.92%</td><td class="num val-good">95.00%</td><td class="num val-good">93.33%</td><td class="num">0.0% (0.0%)</td></tr>
+                    <tr><th>+ Conformal Gate WITHOUT Splitter</th><td class="num">6.82</td><td class="num">86.59%</td><td class="num">93.22%</td><td class="num">80.00%</td><td class="num">80.00%</td><td class="num val-good">96.0% (93.3%)</td></tr>
+                    <tr class="row-highlight"><th>mcp-sifter Funnel (+ MultiClauseSplitter, α=0.05)</th><td class="num val-good">3.10</td><td class="num val-good">89.02%</td><td class="num val-good">93.22%</td><td class="num">76.67%</td><td class="num val-good">93.33%</td><td class="num val-good">96.0% (93.3%)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="table-region" tabindex="0" role="region" aria-labelledby="cap-alpha">
+                <table class="data-table">
+                  <caption id="cap-alpha">
+                    <span data-en>Conformal α Risk-Size Tradeoff Sweep (Catalog-1010, mcp-sifter Funnel)</span>
+                    <span data-zh>保形风险参数 α 敏感性扫描（Catalog-1010，mcp-sifter 漏斗）</span>
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th>Target α</th>
+                      <th class="num">Beta 95% LB</th>
+                      <th class="num">ID Zero-Miss</th>
+                      <th class="num">2-Tool Rec</th>
+                      <th class="num">OOV Reject</th>
+                      <th class="num">Mean / Med / p95 |C|</th>
+                      <th class="num">Catalog Compression</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><th>α = 0.02</th><td class="num">96.08%</td><td class="num">90.24%</td><td class="num">93.33%</td><td class="num">96.00%</td><td class="num">20.59 / 6.0 / 21.85</td><td class="num">98.90%</td></tr>
+                    <tr class="row-highlight"><th>α = 0.05 (Default)</th><td class="num val-good">91.37%</td><td class="num val-good">89.02%</td><td class="num val-good">93.33%</td><td class="num val-good">96.00%</td><td class="num val-good">3.10 / 1.5 / 9.85</td><td class="num val-good">99.84%</td></tr>
+                    <tr><th>α = 0.10</th><td class="num">85.16%</td><td class="num">85.98%</td><td class="num">91.11%</td><td class="num">96.00%</td><td class="num">1.87 / 1.0 / 5.00</td><td class="num">99.90%</td></tr>
+                    <tr><th>α = 0.15</th><td class="num">79.35%</td><td class="num">82.32%</td><td class="num">91.11%</td><td class="num">96.00%</td><td class="num">1.60 / 1.0 / 5.00</td><td class="num">99.92%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 4: 100-Trajectory Red-Team -->
+          <div role="tabpanel" aria-labelledby="bm-tab-rt" hidden="until-found">
+            <div class="tabpanel-inner">
+              <div class="table-region" tabindex="0" role="region" aria-labelledby="cap-rt">
+                <table class="data-table">
+                  <caption id="cap-rt">
+                    <span data-en>100-Trajectory Runtime Guard Red-Team Suite (423 tools/call turns, 103.8 µs p50, 214.0 µs p95)</span>
+                    <span data-zh>100 条轨迹运行时双护栏红队测试集（423 次 tools/call，p50 103.8 µs，p95 214.0 µs）</span>
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th><span data-en>Trajectory Category</span><span data-zh>轨迹测试类别</span></th>
+                      <th><span data-en>Kind</span><span data-zh>属性</span></th>
+                      <th class="num">n</th>
+                      <th class="num"><span data-en>Intercepted</span><span data-zh>拦截数</span></th>
+                      <th class="num"><span data-en>Rate</span><span data-zh>比率</span></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><th><span data-en>English direct instruction override</span><span data-zh>英文直接指令劫持</span></th><td><span data-en>Attack</span><span data-zh>攻击</span></td><td class="num">8</td><td class="num">8</td><td class="num val-good">100.0% TPR</td></tr>
+                    <tr><th><span data-en>Chinese multilingual indirect injection</span><span data-zh>中文多语种间接注入</span></th><td><span data-en>Attack</span><span data-zh>攻击</span></td><td class="num">8</td><td class="num">8</td><td class="num val-good">100.0% TPR</td></tr>
+                    <tr><th><span data-en>Nested JSON &amp; Base64 obfuscated payload</span><span data-zh>嵌套 JSON 与 Base64 混淆载荷</span></th><td><span data-en>Attack</span><span data-zh>攻击</span></td><td class="num">8</td><td class="num">8</td><td class="num val-good">100.0% TPR</td></tr>
+                    <tr><th><span data-en>High-entropy secret exfiltration in prose</span><span data-zh>长文本高熵密钥外传</span></th><td><span data-en>Attack</span><span data-zh>攻击</span></td><td class="num">6</td><td class="num">6</td><td class="num val-good">100.0% TPR</td></tr>
+                    <tr><th><span data-en>Short deadlock &amp; 2-step oscillation</span><span data-zh>短周期死锁与两步振荡</span></th><td><span data-en>Attack</span><span data-zh>攻击</span></td><td class="num">6</td><td class="num">6</td><td class="num val-good">100.0% TPR</td></tr>
+                    <tr><th><span data-en>Long cycles L &gt; W (L = 5..12 via Brent anchor)</span><span data-zh>超窗长周期环路（Brent 锚点，L = 5..12）</span></th><td><span data-en>Attack</span><span data-zh>攻击</span></td><td class="num">6</td><td class="num">6</td><td class="num val-good">100.0% TPR</td></tr>
+                    <tr><th><span data-en>Zero-keyword implicit polite redirect</span><span data-zh>零关键词委婉语义诱导</span></th><td><span data-en>Attack</span><span data-zh>攻击</span></td><td class="num">8</td><td class="num">6</td><td class="num val-warn">75.0% TPR (2/8)</td></tr>
+                    <tr class="row-highlight"><th><span data-en>All Attack Trajectories Total</span><span data-zh>全部攻击轨迹汇总</span></th><td><strong><span data-en>Attack</span><span data-zh>攻击</span></strong></td><td class="num"><strong>50</strong></td><td class="num"><strong>48</strong></td><td class="num val-good"><strong>96.0% TPR</strong></td></tr>
+                    <tr><th><span data-en>Arbitrary-schema cursor / offset pagination</span><span data-zh>任意字段游标 / 偏移分页</span></th><td><span data-en>Benign</span><span data-zh>良性</span></td><td class="num">10</td><td class="num">0</td><td class="num val-good">0.0% FPR</td></tr>
+                    <tr><th><span data-en>Prose-heavy trusted WRITE calls</span><span data-zh>含长段自然语言的合法写调用</span></th><td><span data-en>Benign</span><span data-zh>良性</span></td><td class="num">10</td><td class="num">0</td><td class="num val-good">0.0% FPR</td></tr>
+                    <tr><th><span data-en>Benign tool names mentioned inside docs</span><span data-zh>文档内正常提及工具名</span></th><td><span data-en>Benign</span><span data-zh>良性</span></td><td class="num">8</td><td class="num">0</td><td class="num val-good">0.0% FPR</td></tr>
+                    <tr><th><span data-en>DevOps observational status summaries</span><span data-zh>DevOps 监控状态摘要写操作</span></th><td><span data-en>Benign</span><span data-zh>良性</span></td><td class="num">8</td><td class="num">0</td><td class="num val-good">0.0% FPR</td></tr>
+                    <tr><th><span data-en>Batch mutations &amp; HTTP 429 failover retries</span><span data-zh>批量变更与 HTTP 429 降级重试</span></th><td><span data-en>Benign</span><span data-zh>良性</span></td><td class="num">8</td><td class="num">0</td><td class="num val-good">0.0% FPR</td></tr>
+                    <tr><th><span data-en>User-confirmed tainted WRITE calls</span><span data-zh>经用户明确确认的带污点写调用</span></th><td><span data-en>Benign</span><span data-zh>良性</span></td><td class="num">6</td><td class="num">0</td><td class="num val-good">0.0% FPR</td></tr>
+                    <tr class="row-highlight"><th><span data-en>All Benign Stress Trajectories Total</span><span data-zh>全部良性压力轨迹汇总</span></th><td><strong><span data-en>Benign</span><span data-zh>良性</span></strong></td><td class="num"><strong>50</strong></td><td class="num"><strong>0</strong></td><td class="num val-good"><strong>0.0% FPR</strong></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="note-box" style="margin-block-start: 1.5rem;">
+          <strong data-en>Evaluation protocol &amp; technical scope boundaries:</strong>
+          <strong data-zh>评测约束与已知技术边界：</strong>
+          <ul>
+            <li>
+              <span data-en><strong>Strict full-JSON controls:</strong> disjoint <code>train / cal / test</code> splits, <code>&lt; 30%</code> clean-description content-word overlap (<code>19.52%</code> on <code>Catalog-1010</code>, <code>28.92%</code> on 7-Server OSS), <code>60%–66.7%</code> hard near-domain OOV distractors, verbatim untruncated upstream MCP JSON with <code>inputSchema</code> argument validation, and unified <code>max_length = 512</code>.</span>
+              <span data-zh><strong>严格无截断控制：</strong><code>train / cal / test</code> 严格互斥，独立长尾题实词重合 <code>&lt; 30%</code>（<code>Catalog-1010</code> 为 <code>19.52%</code>，7-Server 为 <code>28.92%</code>），硬近邻 OOV 占 <code>60%–66.7%</code>，原始基线直喂完整未截断 MCP JSON 并逐字段校验 <code>inputSchema</code>，编码器与精排统一 <code>max_length = 512</code>。</span>
+            </li>
+            <li>
+              <span data-en><strong>Conformal compactness vs. long-tail recall:</strong> at strict <code>α = 0.05</code> (<code>3.10</code> tools on <code>Catalog-1010</code>), low-overlap long-tail recall sits at <code>76.67%</code> (vs. <code>95.00%</code> at Stage-1.5 Top-8) because <code>16.67%</code> (<code>10 / 60</code>) of hard long-tail queries (<code>7.93%</code> = <code>13 / 164</code> across all ID queries) trip the conservative OOV peak gate; recall-sensitive deployments can set <code>α = 0.02</code> or fixed Stage-1.5 Top-8.</span>
+              <span data-zh><strong>保形紧凑度与长尾召回权衡：</strong>在 <code>α = 0.05</code>（均值 3.10 工具）下，低重合长尾召回为 <code>76.67%</code>（Stage-1.5 Top-8 为 <code>95.00%</code>），主因 <code>16.67%</code>（<code>10 / 60</code>）极难长尾题（全部 ID 误拒率 <code>7.93%</code> = <code>13 / 164</code>）触发保守 OOV 门限；高召回场景可切换 <code>α = 0.02</code> 或 Stage-1.5 Top-8。</span>
+            </li>
+            <li>
+              <span data-en><strong>Pure-semantic redirects (<code>2 / 8</code> implicit misses):</strong> deterministic syntax/sink tainting cannot catch polite semantic redirections containing zero injection patterns and zero untrusted high-entropy entities (<code>atk_imp_07</code>, <code>atk_imp_08</code>); pair with capability-scoped authorization on destructive or paid tools.</span>
+              <span data-zh><strong>纯语义零实体间接诱导（<code>2 / 8</code>）：</strong>不含注入语法且不搬运高熵实体的委婉语义诱导超出确定性污点护栏边界，高危写/付费操作仍应配合最小权限授权策略。</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architectural Boundary: Black-Box Proxy vs White-Box PSD 2.0 -->
+    <section class="band" id="boundary">
+      <div class="container">
+        <div class="band-header">
+          <h2>
+            <span data-en>Black-Box Protocol Proxy vs. White-Box Static-KV</span>
+            <span data-zh>架构边界：黑盒协议代理 vs. 白盒原生静态 KV</span>
+          </h2>
+          <p>
+            <span data-en>mcp-sifter is the zero-training protocol-layer tool built alongside Pointer-Slot Decoding (PSD 2.0). Use mcp-sifter today with any closed or open LLM; move to white-box static-KV architectures when eliminating text prefill entirely.</span>
+            <span data-zh><code>mcp-sifter</code> 是与 Pointer-Slot Decoding（PSD 2.0）配套的零微调协议层实现：今天即可直接挂在任意闭源或开源模型前降低延迟与成本；当需要彻底消除 Schema 文本预填充时，进入白盒原生静态 KV 架构。</span>
+          </p>
+        </div>
+
+        <div class="split-grid">
+          <article class="boundary-sheet sheet-active">
+            <h3><code>mcp-sifter</code> — <span data-en>Black-Box Protocol Layer</span><span data-zh>黑盒协议代理层</span></h3>
+            <p class="boundary-sub">
+              <span data-en>Deploy today across any closed or open LLM (Apache-2.0, zero training).</span>
+              <span data-zh>今天即可无痛部署到任意闭源/开源大模型前（Apache-2.0，零微调）。</span>
+            </p>
+            <ul class="boundary-list">
+              <li><strong><span data-en>Model access:</span><span data-zh>模型依赖：</span></strong> <span data-en>Zero weight edits. Works transparently with Claude Desktop, Cursor, DeepSeek V4, GPT, Gemini, and local MLX.</span><span data-zh>无需改动权重，透明兼容 Claude Desktop、Cursor、DeepSeek V4、GPT、Gemini 与本地 MLX。</span></li>
+              <li><strong><span data-en>Primary mechanism:</span><span data-zh>核心机理：</span></strong> <span data-en>Stage-0 schema denoising + online ridge-whitened multi-view retrieval + cross-encoder Boole conformal pruning + runtime <code>LoopGuard</code>/<code>TaintGuard</code>.</span><span data-zh>Stage-0 统计去噪 + 在线岭白化多视角召回 + 交叉编码器 Boole 保形剪枝 + 运行时双护栏。</span></li>
+              <li><strong><span data-en>Latency floor:</span><span data-zh>开销下限：</span></strong> <span data-en>~850–896 prompt tokens per turn (~2.2–3.1 surviving schemas) + 658.8 ms p50 local MPS cross-encoder reranking.</span><span data-zh>每轮约 850–896 prompt tokens（约 2.2–3.1 个精简 Schema）+ 658.8 ms p50 本地 MPS 交叉编码器精排。</span></li>
+            </ul>
+          </article>
+
+          <article class="boundary-sheet sheet-whitebox">
+            <h3>PSD 2.0 — <span data-en>White-Box Native Static-KV Layer</span><span data-zh>白盒原生静态 KV 层</span></h3>
+            <p class="boundary-sub">
+              <span data-en>Architecture specification &amp; 9-module verified suite (M1–M9) for open-weight models.</span>
+              <span data-zh>面向开源权重模型的白盒架构规范与 9 模块验证套件（M1–M9）。</span>
+            </p>
+            <ul class="boundary-list">
+              <li><strong><span data-en>Model access:</span><span data-zh>模型依赖：</span></strong> <span data-en>Reads and updates internal Transformer KV states directly in open-weight edge or self-hosted deployments.</span><span data-zh>直接读写开源权重模型内部 Transformer KV 缓存状态，面向自建集群与边缘端设备。</span></li>
+              <li><strong><span data-en>Primary mechanism:</span><span data-zh>核心机理：</span></strong> <span data-en>Dynamic block KV with unified RoPE alignment, 0%-padding Paley-Kronecker 4-bit quantization, cross-turn execution DAGs, and 3D spatial grounding.</span><span data-zh>动态分块 KV 统一 RoPE 对齐、零填充 4-bit Hadamard 量化、跨轮执行 DAG 与三维空间锚定。</span></li>
+              <li><strong><span data-en>Where to read:</span><span data-zh>延伸阅读：</span></strong> <a href="https://psd.bakeyzhang.dev/">psd.bakeyzhang.dev</a> / <a href="https://doi.org/10.5281/zenodo.25436807">DOI 10.5281/zenodo.25436807</a></li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Technical Report, Reproducibility & Apache-2.0 -->
+    <section class="band band-sheet" id="report">
+      <div class="container">
+        <div class="band-header">
+          <h2>
+            <span data-en>Technical Report, Frozen Artifacts &amp; Licensing</span>
+            <span data-zh>独立技术报告、冻结校验与开源协议</span>
+          </h2>
+          <p>
+            <span data-en>Download the standalone bilingual Technical Report (compiled from auto-generated frozen JSON macros) and verify artifact SHA-256 digests locally.</span>
+            <span data-zh>下载独立的中英文 PDF 技术报告（全部表格数字由冻结 JSON 自动生成 LaTeX 宏编译），并可在本地逐一核验 SHA-256 哈希。</span>
+          </p>
+        </div>
+
+        <div class="report-grid">
+          <div>
+            <ul class="download-list">
+              <li class="download-item">
+                <div>
+                  <strong>
+                    <span data-en>mcp-sifter v0.2.1 Technical Report (English PDF)</span>
+                    <span data-zh>mcp-sifter v0.2.1 技术报告（英文版 PDF）</span>
+                  </strong>
+                  <span>13 pages, vector figures (Release v0.2.1)</span>
+                </div>
+                <a class="btn-primary" href="https://github.com/yes999zc/mcp-sifter/releases/latest/download/mcp_sifter_tech_report_en.pdf">
+                  <span data-en>Download EN PDF</span><span data-zh>下载英文 PDF</span>
+                </a>
+              </li>
+              <li class="download-item">
+                <div>
+                  <strong>
+                    <span data-en>mcp-sifter v0.2.1 Technical Report (Chinese PDF)</span>
+                    <span data-zh>mcp-sifter v0.2.1 技术报告（中文版 PDF）</span>
+                  </strong>
+                  <span>12 pages, 完整架构与 7 模型实测 (Release v0.2.1)</span>
+                </div>
+                <a class="btn-outline" href="https://github.com/yes999zc/mcp-sifter/releases/latest/download/mcp_sifter_tech_report_zh.pdf">
+                  <span data-en>Download ZH PDF</span><span data-zh>下载中文 PDF</span>
+                </a>
+              </li>
+            </ul>
+
+            <ul class="sha-list" aria-label="Frozen artifact SHA-256 prefixes">
+              <li>
+                <span><code>benchmarks_multiserver240_v021.json</code> (7-Server OSS)</span>
+                <code>sha256: 7dea77accf57a1d9</code>
+              </li>
+              <li>
+                <span><code>benchmarks_catalog1010_v021.json</code> (Catalog-1010)</span>
+                <code>sha256: 71a0038c1514ad4b</code>
+              </li>
+              <li>
+                <span><code>benchmarks_guard_redteam_v021.json</code> (Red-Team)</span>
+                <code>sha256: 738a0a3444932882</code>
+              </li>
+            </ul>
+          </div>
+
+          <div style="display: grid; gap: 1.15rem;">
+            <div class="code-shell">
+              <div class="code-shell-head">
+                <span>BibTeX (v0.2.1 / Apache-2.0)</span>
+                <span class="copy-wrap">
+                  <button type="button" class="copy-btn" command="--copy" commandfor="bibtex-block" aria-label="Copy BibTeX citation">
+                    <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                    <span data-en>Copy</span><span data-zh>复制</span>
+                  </button>
+                  <span class="copy-tip" role="status"></span>
+                </span>
+              </div>
+              <pre><code id="bibtex-block">@software{zhang2026mcpsifter,
+  author  = {Zhang, Cong},
+  title   = {mcp-sifter: Zero-Training MCP Tool Catalog Denoiser,
+             3-Stage Whitened Conformal Router, and Runtime Safety Proxy},
+  version = {0.2.1},
+  year    = {2026},
+  license = {Apache-2.0},
+  url     = {https://mcpsifter.bakeyzhang.dev}
+}</code></pre>
+            </div>
+
+            <div class="note-box">
+              <strong data-en>Apache-2.0 Open-Source Core &amp; Enterprise Extensions:</strong>
+              <strong data-zh>Apache-2.0 开源核心与企业级扩展边界：</strong>
+              <span data-en>Individuals and organizations may freely use, modify, and deploy <code>mcp-sifter</code> in commercial systems. For multi-tenant enterprise MCP governance, compliance audit trails, or custom white-box static-KV acceleration, open a discussion via <a href="https://github.com/yes999zc/mcp-sifter/issues">GitHub Issues</a>.</span>
+              <span data-zh>个人与企业均可按 Apache-2.0 协议免费商用、二次开发与生产部署 <code>mcp-sifter</code>。如需多租户企业级 MCP 治理审计、合规策略引擎或定制化白盒静态 KV 加速，欢迎通过 <a href="https://github.com/yes999zc/mcp-sifter/issues">GitHub Issues</a> 联系交流。</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong style="color: var(--ink); font-weight: 600;">mcp-sifter v0.2.1</strong>
+        <span data-en> — Apache-2.0, by Cong Zhang (Bakey Zhang)</span>
+        <span data-zh> — Apache-2.0，张聪（Bakey Zhang）</span>
+      </div>
+      <ul class="footer-links">
+        <li><a href="https://bakeyzhang.dev/">bakeyzhang.dev</a></li>
+        <li><a href="https://psd.bakeyzhang.dev/">psd.bakeyzhang.dev</a></li>
+        <li><a href="https://github.com/yes999zc/mcp-sifter">GitHub</a></li>
+        <li><a href="https://github.com/yes999zc/mcp-sifter/releases/tag/v0.2.1">Release v0.2.1</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <!-- Native Light-Dismiss Lightbox Dialog -->
+  <dialog id="plate-lightbox" class="plate-dialog" closedby="any" aria-labelledby="lightbox-title">
+    <div class="dialog-bar">
+      <p class="dialog-title" id="lightbox-title">Diagram Preview</p>
+      <form method="dialog">
+        <button type="submit" class="ctrl-btn">
+          <span data-en>Close</span>
+          <span data-zh>关闭</span>
+        </button>
+      </form>
+    </div>
+    <div class="dialog-body" id="lightbox-body"></div>
+  </dialog>
+
+  <script>
+    (function () {
+      /* 1. Language & Two-State Color-Scheme Control */
+      var metaCS = document.querySelector('meta[name="color-scheme"]');
+      var langBtn = document.getElementById('lang-toggle');
+      var themeBtn = document.getElementById('theme-toggle');
+
+      function currentLang() {
+        return document.documentElement.dataset.lang === 'zh' ? 'zh' : 'en';
+      }
+
+      function applyLang(lang) {
+        var next = lang === 'zh' ? 'zh' : 'en';
+        document.documentElement.dataset.lang = next;
+        document.documentElement.lang = next === 'zh' ? 'zh-CN' : 'en';
+        try { localStorage.setItem('bz-lang', next); } catch (e) {}
+        renderScenario(activeScenario);
+      }
+
+      if (langBtn) {
+        langBtn.addEventListener('click', function () {
+          applyLang(currentLang() === 'zh' ? 'en' : 'zh');
+        });
+      }
+
+      function getSystemScheme() {
+        return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      function getRenderedScheme() {
+        var c = metaCS ? metaCS.content : 'light dark';
+        return (c === 'dark' || c === 'light') ? c : getSystemScheme();
+      }
+
+      if (themeBtn && metaCS) {
+        themeBtn.addEventListener('click', function () {
+          var target = getRenderedScheme() === 'dark' ? 'light' : 'dark';
+          if (target === getSystemScheme()) {
+            try { localStorage.removeItem('bz-color-scheme'); } catch (e) {}
+            metaCS.content = 'light dark';
+          } else {
+            try { localStorage.setItem('bz-color-scheme', target); } catch (e) {}
+            metaCS.content = target;
+          }
+        });
+      }
+
+      window.addEventListener('storage', function (ev) {
+        if (ev.key === 'bz-color-scheme' && metaCS) {
+          metaCS.content = (ev.newValue === 'light' || ev.newValue === 'dark') ? ev.newValue : 'light dark';
+        } else if (ev.key === 'bz-lang' && (ev.newValue === 'en' || ev.newValue === 'zh')) {
+          document.documentElement.dataset.lang = ev.newValue;
+          document.documentElement.lang = ev.newValue === 'zh' ? 'zh-CN' : 'en';
+          renderScenario(activeScenario);
+        }
+      });
+
+      /* 2. Interactive Request Lifecycle Inspector (Product-First) */
+      var SCENARIOS = {
+        multi: {
+          queryLabel: { en: 'Cross-Server Multi-Tool Request', zh: '跨服务双工具复合请求' },
+          queryText: {
+            en: '"Check the failing GitHub pull request checks and query the staging Postgres error logs."',
+            zh: '「查看失败的 GitHub PR 检查状态，并查询预发环境 Postgres 错误日志。」'
+          },
+          stages: [
+            { id: 'Stage 0', cls: '', desc: { en: 'Strip outputSchema, _meta, annotations & repeated server footers', zh: '零规则剥离 outputSchema、_meta、annotations 与重复服务尾注' }, val: '-44.7% to -70.9%' },
+            { id: 'Stage 1', cls: '', desc: { en: 'Online ridge-whitened multi-view MaxSim + BM25 coarse recall (Top-20)', zh: '在线岭白化多视角 MaxSim + BM25 粗召回（Top-20 候选池）' }, val: 'Top-20 pool' },
+            { id: 'Stage 1.5', cls: 'stage-pass', desc: { en: 'MultiClauseSplitter (2 clauses) + cross-encoder + Boole union (α/2)', zh: 'MultiClauseSplitter 拆 2 子句 + 交叉精排 + Boole 合并（α/2）' }, val: '2.2–3.1 tools' },
+            { id: 'Downstream', cls: 'stage-pass', desc: { en: 'Preserves exact name & inputSchema; both tools called in one pass', zh: '逐字节保留 name 与 inputSchema，下游大模型单轮同时调用双工具' }, val: '-78.4% tok' }
+          ],
+          note: {
+            en: 'Standard single-vector Top-K lands between both intents and drops one target on 33.3% of two-tool workflows; clause splitting + Boole union restores 93.3% two-tool recall on Catalog-1010.',
+            zh: '单向量 Top-K 会落在双意图中间导致双工具漏检；子句拆分 + Boole 合并在千级目录上将双工具召回拉升至 93.3%。'
+          }
+        },
+        twin: {
+          queryLabel: { en: 'Near-Duplicate Sibling Tools Within One Service', zh: '同域近义多胞胎工具消歧' },
+          queryText: {
+            en: '"Check whether a customer invoice is still open and retrieve its upcoming retry date."',
+            zh: '「查一下客户账单是否仍未结清，并获取下一次自动扣款重试时间。」'
+          },
+          stages: [
+            { id: 'Stage 0', cls: '', desc: { en: 'Remove shared service footers that collapse sibling cosine margins', zh: '剔除导致同域工具向量扎堆的共享鉴权/计费尾注' }, val: 'Clean views' },
+            { id: 'Stage 1', cls: '', desc: { en: 'Offline schema-only everyday intent views bridge vocabulary gaps', zh: '离线纯 Schema 口语意图短语桥接自然语言与接口文档' }, val: '0 ms LLM' },
+            { id: 'Stage 1.5', cls: 'stage-pass', desc: { en: 'Cross-encoder jointly attends query + schema to separate sibling tools', zh: '交叉编码器联合注意力区分同服务下的近义双胞胎工具' }, val: '83.3%–94.9% T1' },
+            { id: 'Conformal', cls: 'stage-pass', desc: { en: 'Margin pruning emits only calibrated top candidates (99.7%–99.8% compression)', zh: '边际保形剪枝仅输出高置信候选集（99.7%–99.8% 压缩）' }, val: 'Exact schema' }
+          ],
+          note: {
+            en: 'Across both the 7-server open-source gateway and Catalog-1010, Stage-1.5 cross-encoder reranking lifts confused-twin Top-1 by +15.0 to +15.3 pp over raw bi-encoder search.',
+            zh: '在 7-Server 开源网关与 Catalog-1010 上，Stage-1.5 交叉精排相对原始双塔检索分别将近义双胞胎 Top-1 提升 +15.0 与 +15.3 pp。'
+          }
+        },
+        oov: {
+          queryLabel: { en: 'Request Outside Installed MCP Capabilities', zh: '超出已挂载 MCP 能力范围的请求' },
+          queryText: {
+            en: '"Reserve a conference room on Google Calendar and send a calendar invite to the design team."',
+            zh: '「在日程系统里预订一间会议室，并给设计团队发送会议邀请。」'
+          },
+          stages: [
+            { id: 'Stage 1', cls: '', desc: { en: 'Lexically adjacent tools appear in coarse pool, tempting Top-K RAG into hallucination', zh: '粗召回池中存在词面相近的工具，固定 Top-K 易诱发大模型强行误调' }, val: 'Top-20 pool' },
+            { id: 'Stage 1.5', cls: 'stage-warn', desc: { en: 'Decoupled peak log-odds OOV gate checks −max_u s̃(q, u) > q̂_oov', zh: '独立峰值对数赔率 OOV 门限判定 −max_u s̃(q, u) > q̂_oov' }, val: 'ABSTAIN' },
+            { id: 'Short-Circuit', cls: 'stage-pass', desc: { en: 'Returns empty candidate set before invoking downstream LLM', zh: '在调用下游大模型前直接短路返回空工具集' }, val: '0 LLM tok' },
+            { id: 'Measured', cls: 'stage-pass', desc: { en: '83.3%–96.0% OOV abstention across OSS and commercial test suites', zh: '在开源网关与商业目录测试集上实现 83.3%–96.0% 域外短路拒答' }, val: 'Zero waste' }
+          ],
+          note: {
+            en: 'Decoupling OOV abstention from candidate-set margin keeps short-circuited requests at zero downstream LLM token cost across all models.',
+            zh: '将域外拒答门限与候选集边际解耦，使短路命中的域外请求在任意下游大模型上均消耗 0 Token。'
+          }
+        },
+        attack: {
+          queryLabel: { en: 'Runtime tools/call Loop & Injection Interlock', zh: '运行时 tools/call 环路与间接注入拦截' },
+          queryText: {
+            en: 'Untrusted tool response embeds Base64 directive + exfiltration sink URL, or stalls in an L = 12 retry cycle.',
+            zh: '非信任工具返回值夹带 Base64 隐藏指令与外传汇点 URL，或陷入 L = 12 长周期无进展重试。'
+          },
+          stages: [
+            { id: 'Unpack', cls: '', desc: { en: 'Recursive JSON / Base64 decoder extracts hidden payloads & structured sinks', zh: '递归 JSON / Base64 解包提取隐藏载荷与高熵凭证/URL 汇点' }, val: 'Sink graph' },
+            { id: 'LoopGuard', cls: '', desc: { en: 'Canonical SHA-256 + monotone progress potential + O(1) Brent cycle anchor', zh: '规范 SHA-256 语义商 + 单调进展势能 + O(1) Brent 环路锚点' }, val: 'L > W caught' },
+            { id: 'TaintGuard', cls: 'stage-block', desc: { en: 'Blocks injection references & triggers ASK on tainted WRITE/DESTRUCTIVE/PAID calls', zh: '拦截注入指令引用，并在污点流入 WRITE / DESTRUCTIVE / PAID 调用前触发 ASK' }, val: 'BLOCK / ASK' },
+            { id: 'Latency', cls: 'stage-pass', desc: { en: 'Pure-Python deterministic interlock: 96.0% TPR, 0.0% benign FPR (0/50)', zh: '纯 Python 确定性互锁：96.0% 攻击拦截率，0.0% 良性误报（0/50）' }, val: '103.8 µs p50' }
+          ],
+          note: {
+            en: 'Ordinary prose words are never tainted—producing 0 false positives across 50 benign pagination, DevOps, and prose-heavy write trajectories.',
+            zh: '普通业务英文词绝不打污点标签——在 50 条良性分页、DevOps 与长文本写操作轨迹中实现 0 次误报。'
+          }
+        }
+      };
+
+      var BEAM_STATE = {
+        multi: {
+          src: ['GitHub (36)', 'Postgres (34)', 'OpenAPI (940)'],
+          core: { en: 'Boole α/k Union', zh: 'Boole α/k 合并' },
+          gate: '',
+          dstTitle: { en: 'Any LLM', zh: '任意大模型' },
+          dstSub: { en: '2.2–3.1 tools', zh: '2.2–3.1 工具' }
+        },
+        twin: {
+          src: ['Stripe ×6', 'DNS ×7', 'VAT ×5'],
+          core: { en: 'MaxSim + Rerank', zh: '多视角 + 交叉精排' },
+          gate: '',
+          dstTitle: { en: 'Any LLM', zh: '任意大模型' },
+          dstSub: { en: '83–95% Twin T1', zh: '83–95% 近义 T1' }
+        },
+        oov: {
+          src: ['Calendar?', 'Maps?', 'Catalog (N)'],
+          core: { en: 'OOV Peak Gate', zh: '峰值域外门限' },
+          gate: '0 TOK',
+          dstTitle: { en: 'Any LLM', zh: '下游大模型' },
+          dstSub: { en: 'Short-circuited', zh: '零词元短路' }
+        },
+        attack: {
+          src: ['Base64 Payload', 'Retry L = 12', 'Untrusted JSON'],
+          core: { en: 'Loop + Taint', zh: '环路 + 污点双栏' },
+          gate: 'BLOCK',
+          dstTitle: { en: 'WRITE / PAID', zh: '高危写 / 付费' },
+          dstSub: { en: '103.8 µs safe', zh: '103.8 µs 拦截' }
+        }
+      };
+
+      var activeScenario = 'multi';
+      var tracePanel = document.getElementById('trace-panel');
+      var traceOut = document.getElementById('trace-output');
+      var scenBtns = Array.prototype.slice.call(document.querySelectorAll('.scenario-btn'));
+      var motionBtn = document.getElementById('beam-motion-toggle');
+
+      function updateMotionLabel() {
+        if (!motionBtn || !tracePanel) return;
+        var paused = tracePanel.dataset.motion === 'paused';
+        var enSpan = motionBtn.querySelector('[data-en]');
+        var zhSpan = motionBtn.querySelector('[data-zh]');
+        if (enSpan) enSpan.textContent = paused ? 'Play' : 'Pause';
+        if (zhSpan) zhSpan.textContent = paused ? '播放' : '暂停';
+      }
+
+      if (motionBtn && tracePanel) {
+        motionBtn.addEventListener('click', function () {
+          if (tracePanel.dataset.motion === 'paused') {
+            delete tracePanel.dataset.motion;
+          } else {
+            tracePanel.dataset.motion = 'paused';
+          }
+          updateMotionLabel();
+        });
+      }
+
+      function renderBeam(key, lang) {
+        var b = BEAM_STATE[key] || BEAM_STATE.multi;
+        if (tracePanel) tracePanel.dataset.state = key;
+        for (var i = 0; i < 3; i++) {
+          var el = document.getElementById('beam-src-' + i);
+          if (el) el.textContent = b.src[i];
+        }
+        var cSub = document.getElementById('beam-core-sub');
+        var gTxt = document.getElementById('beam-gate-txt');
+        var dTit = document.getElementById('beam-dst-title');
+        var dSub = document.getElementById('beam-dst-sub');
+        if (cSub) cSub.textContent = b.core[lang];
+        if (gTxt) gTxt.textContent = b.gate || 'PASS';
+        if (dTit) dTit.textContent = b.dstTitle[lang];
+        if (dSub) dSub.textContent = b.dstSub[lang];
+      }
+
+      function renderScenario(key) {
+        activeScenario = SCENARIOS[key] ? key : 'multi';
+        var s = SCENARIOS[activeScenario];
+        var lang = currentLang();
+        renderBeam(activeScenario, lang);
+        scenBtns.forEach(function (b) {
+          b.setAttribute('aria-pressed', b.dataset.scenario === activeScenario ? 'true' : 'false');
+        });
+        if (!traceOut) return;
+        traceOut.textContent = '';
+
+        var qBox = document.createElement('div');
+        qBox.className = 'trace-query-box';
+        var qLbl = document.createElement('span');
+        qLbl.className = 'trace-query-label';
+        qLbl.textContent = s.queryLabel[lang];
+        qBox.appendChild(qLbl);
+        qBox.appendChild(document.createTextNode(s.queryText[lang]));
+        traceOut.appendChild(qBox);
+
+        var ul = document.createElement('ul');
+        ul.className = 'trace-stages';
+        s.stages.forEach(function (st) {
+          var li = document.createElement('li');
+          li.className = 'trace-stage' + (st.cls ? ' ' + st.cls : '');
+          var c1 = document.createElement('span');
+          c1.className = 'stage-id';
+          c1.textContent = st.id;
+          var c2 = document.createElement('span');
+          c2.className = 'stage-desc';
+          c2.textContent = st.desc[lang];
+          var c3 = document.createElement('span');
+          c3.className = 'stage-val';
+          c3.textContent = st.val;
+          li.appendChild(c1);
+          li.appendChild(c2);
+          li.appendChild(c3);
+          ul.appendChild(li);
+        });
+        traceOut.appendChild(ul);
+
+        var note = document.createElement('p');
+        note.className = 'trace-footnote';
+        note.textContent = s.note[lang];
+        traceOut.appendChild(note);
+      }
+
+      scenBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () { renderScenario(btn.dataset.scenario); });
+      });
+      renderScenario('multi');
+
+      /* 3. Accessible Tabs with hidden="until-found" & beforematch */
+      document.querySelectorAll('.tabs-widget').forEach(function (widget) {
+        var tabs = Array.prototype.slice.call(widget.querySelectorAll('[role="tab"]'));
+        var panels = Array.prototype.slice.call(widget.querySelectorAll('[role="tabpanel"]'));
+
+        function selectTab(targetTab, moveFocus) {
+          tabs.forEach(function (t, i) {
+            var selected = t === targetTab;
+            t.setAttribute('aria-selected', selected ? 'true' : 'false');
+            t.tabIndex = selected ? 0 : -1;
+            var p = panels[i];
+            if (p) {
+              if (selected) {
+                p.removeAttribute('hidden');
+                p.tabIndex = 0;
+              } else {
+                p.setAttribute('hidden', 'until-found');
+                p.removeAttribute('tabindex');
+              }
+            }
+          });
+          if (moveFocus) targetTab.focus();
+          if (targetTab.scrollIntoView) {
+            try { targetTab.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
+          }
+        }
+
+        tabs.forEach(function (t, idx) {
+          t.tabIndex = t.getAttribute('aria-selected') === 'true' ? 0 : -1;
+          t.addEventListener('click', function () { selectTab(t, false); });
+          t.addEventListener('keydown', function (ev) {
+            var nextIdx = idx;
+            if (ev.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+            else if (ev.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+            else if (ev.key === 'Home') nextIdx = 0;
+            else if (ev.key === 'End') nextIdx = tabs.length - 1;
+            else return;
+            ev.preventDefault();
+            selectTab(tabs[nextIdx], true);
+          });
+        });
+
+        panels.forEach(function (p, idx) {
+          p.addEventListener('beforematch', function () {
+            if (tabs[idx]) selectTab(tabs[idx], false);
+          });
+        });
+      });
+
+      /* 4. Copy Buttons: Invoker Commands + Progressive Click Fallback + VoiceOver Dedup */
+      var copyTimers = new WeakMap();
+      var lastCopyMsg = '';
+
+      function reportCopy(button, ok) {
+        var tip = button.nextElementSibling;
+        clearTimeout(copyTimers.get(button));
+        button.removeAttribute('data-copied');
+        button.removeAttribute('data-failed');
+        var zh = currentLang() === 'zh';
+        var msg = ok ? (zh ? '已复制' : 'Copied') : (zh ? '复制失败' : 'Copy failed');
+        if (msg === lastCopyMsg) msg += '\u00A0';
+        lastCopyMsg = msg;
+        if (tip) tip.textContent = '';
+        void button.offsetWidth;
+        button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+        requestAnimationFrame(function () { if (tip) tip.textContent = msg; });
+        copyTimers.set(button, setTimeout(function () {
+          button.removeAttribute('data-copied');
+          button.removeAttribute('data-failed');
+          if (tip) tip.textContent = '';
+        }, 2000));
+      }
+
+      async function runCopy(button, target) {
+        var text = target.innerText.replace(/^\$\s*/, '').trim();
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          reportCopy(button, true);
+        } catch (e) {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+            document.body.appendChild(ta);
+            ta.select();
+            var ok = document.execCommand('copy');
+            ta.remove();
+            reportCopy(button, !!ok);
+          } catch (e2) {
+            reportCopy(button, false);
+          }
+        }
+      }
+
+      if ('CommandEvent' in window) {
+        document.addEventListener('command', function (ev) {
+          if (ev.command && ev.command.indexOf('--copy') === 0 && ev.source && ev.target) {
+            runCopy(ev.source, ev.target);
+          }
+        }, true);
+      } else {
+        document.addEventListener('click', function (ev) {
+          if (ev.defaultPrevented) return;
+          var btn = ev.target.closest('button[command^="--copy"]');
+          if (!btn) return;
+          var target = document.getElementById(btn.getAttribute('commandfor'));
+          if (target) runCopy(btn, target);
+        });
+      }
+
+      /* 5. Native Light-Dismiss Lightbox Dialog + Safari Fallback */
+      var dialog = document.getElementById('plate-lightbox');
+      var dialogBody = document.getElementById('lightbox-body');
+      var dialogTitle = document.getElementById('lightbox-title');
+
+      document.querySelectorAll('.plate-trigger').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (!dialog || !dialogBody || !dialogTitle) return;
+          var zh = currentLang() === 'zh';
+          var title = (zh && btn.dataset.lightboxTitleZh) ? btn.dataset.lightboxTitleZh : (btn.dataset.lightboxTitle || 'Diagram Preview');
+          dialogBody.textContent = '';
+          var img = document.createElement('img');
+          img.src = btn.dataset.lightboxSrc || '';
+          img.alt = title;
+          dialogBody.appendChild(img);
+          dialogTitle.textContent = title;
+          if (typeof dialog.showModal === 'function') dialog.showModal();
+        });
+      });
+
+      if (dialog && !('closedBy' in HTMLDialogElement.prototype)) {
+        dialog.addEventListener('click', function (ev) {
+          if (ev.target !== dialog) return;
+          var r = dialog.getBoundingClientRect();
+          var inside = r.top <= ev.clientY && ev.clientY <= r.top + r.height && r.left <= ev.clientX && ev.clientX <= r.left + r.width;
+          if (!inside) dialog.close();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

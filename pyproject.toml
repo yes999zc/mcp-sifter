@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mcp-sifter"
+version = "0.2.1"
+description = "Zero-training MCP tool catalog denoiser, 3-stage whitened conformal router (multi-view MaxSim + cross-encoder reranking + multi-clause pruning), and runtime safety proxy."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+authors = [
+  { name = "Cong Zhang" }
+]
+keywords = ["mcp", "model-context-protocol", "tool-routing", "conformal-prediction", "proxy"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+  "numpy>=1.24",
+  "scipy>=1.10",
+]
+
+[project.urls]
+Homepage = "https://mcpsifter.bakeyzhang.dev"
+Repository = "https://github.com/yes999zc/mcp-sifter"
+Issues = "https://github.com/yes999zc/mcp-sifter/issues"
+Author = "https://bakeyzhang.dev"
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+]
+neural = [
+  "torch>=2.2",
+  "transformers>=4.40",
+  "mlx>=0.20; sys_platform == 'darwin'",
+  "mlx-lm>=0.20; sys_platform == 'darwin'",
+]
+
+[project.scripts]
+mcp-sifter = "mcp_sifter.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

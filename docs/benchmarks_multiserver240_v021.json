@@ -1,0 +1,1921 @@
+{
+  "phase": "1C-v0.2.1-multiserver-oss-generalization",
+  "dataset_manifest": {
+    "schema_version": "2.0.0-multiserver-oss",
+    "seed": 20261230,
+    "catalog_tool_count": 240,
+    "server_counts": {
+      "filesystem": 32,
+      "github": 36,
+      "kubernetes": 34,
+      "playwright": 34,
+      "postgres": 34,
+      "slack": 34,
+      "stripe": 36
+    },
+    "catalog_sha256": "2daa82f4259faf9cb655cd5098bd73eebeef0f259adf0c9089fcc69c30d97a3a",
+    "confused_cluster_count": 17,
+    "confused_tool_count": 60,
+    "oov_hard_near_domain_share": 0.6667,
+    "splits": {
+      "train": {
+        "confused_pairs": 60,
+        "unsliced_longtail": 60,
+        "cross_slice_multi": 30,
+        "oov_abstain": 30,
+        "total": 180
+      },
+      "cal": {
+        "confused_pairs": 60,
+        "unsliced_longtail": 60,
+        "cross_slice_multi": 30,
+        "oov_abstain": 30,
+        "total": 180
+      },
+      "test": {
+        "confused_pairs": 60,
+        "unsliced_longtail": 60,
+        "cross_slice_multi": 30,
+        "oov_abstain": 30,
+        "total": 180
+      }
+    },
+    "lexical_overlap_audit": {
+      "mean_jaccard_single_vs_raw_tool": 0.0509,
+      "mean_query_token_overlap_single_vs_raw_tool": 0.4284,
+      "mean_query_token_overlap_single_vs_clean_desc": 0.3004,
+      "mean_content_token_overlap_single_vs_raw_tool": 0.4129,
+      "mean_content_token_overlap_single_vs_clean_desc": 0.2892,
+      "content_overlap_vs_clean_desc_under_30pct": true
+    },
+    "hashes": {
+      "train_sha256": "6086be39e730977be0da98d55e64a9674305a749c91ae9305a23d40ac0592564",
+      "cal_sha256": "255d4c1d2eede48467a7c2a8869b1e1bc4916017f6a071062ad82b43961d1bcc",
+      "test_sha256": "ceeb2cde5d924d108b299c45f757ab5286b16b09b0370543ce53cef2d56ccec0",
+      "suite_sha256": "711af59ed860b426154b4d9a1e997ba871a432e0dced73f37172d875b65d528a"
+    },
+    "leakage_checks": {
+      "query_overlap_across_splits": 0,
+      "single_target_overlap_across_splits": 0,
+      "raw_tool_name_leaks": 0,
+      "all_passed": true
+    }
+  },
+  "stage0_audit": {
+    "tool_count": 240,
+    "raw_bytes": 343611,
+    "raw_chars": 343611,
+    "raw_estimated_tokens": 85903,
+    "stage1_bytes": 99842,
+    "stage1_chars": 99842,
+    "stage1_estimated_tokens": 24960,
+    "bytes_saved": 243769,
+    "bytes_reduction_pct": 70.94330507463381,
+    "tokens_saved": 60943,
+    "tokens_reduction_pct": 70.94397168899806,
+    "raw_description_chars": 70104,
+    "clean_description_chars": 20458,
+    "description_reduction_pct": 70.8176423599224,
+    "non_routing_chars_removed": 184523,
+    "boilerplate_chars_removed": 49646,
+    "field_breakdown": [
+      {
+        "field": "outputSchema",
+        "present_count": 240,
+        "chars": 135609,
+        "bytes": 135609,
+        "estimated_tokens": 33902,
+        "share_pct": 42.08192397207137,
+        "stripped_in_stage1": true
+      },
+      {
+        "field": "description",
+        "present_count": 240,
+        "chars": 70584,
+        "bytes": 70584,
+        "estimated_tokens": 17646,
+        "share_pct": 21.903491078355316,
+        "stripped_in_stage1": false
+      },
+      {
+        "field": "inputSchema",
+        "present_count": 240,
+        "chars": 50351,
+        "bytes": 50351,
+        "estimated_tokens": 12588,
+        "share_pct": 15.624825446082234,
+        "stripped_in_stage1": false
+      },
+      {
+        "field": "_meta",
+        "present_count": 240,
+        "chars": 27601,
+        "bytes": 27601,
+        "estimated_tokens": 6900,
+        "share_pct": 8.565089216446857,
+        "stripped_in_stage1": true
+      },
+      {
+        "field": "annotations",
+        "present_count": 240,
+        "chars": 21313,
+        "bytes": 21313,
+        "estimated_tokens": 5328,
+        "share_pct": 6.613809154383243,
+        "stripped_in_stage1": true
+      },
+      {
+        "field": "title",
+        "present_count": 240,
+        "chars": 10089,
+        "bytes": 10089,
+        "estimated_tokens": 2522,
+        "share_pct": 3.130799069045772,
+        "stripped_in_stage1": false
+      },
+      {
+        "field": "name",
+        "present_count": 240,
+        "chars": 6703,
+        "bytes": 6703,
+        "estimated_tokens": 1676,
+        "share_pct": 2.0800620636152054,
+        "stripped_in_stage1": false
+      }
+    ],
+    "boilerplate_templates": [
+      {
+        "template": "Mutating calls automatically attach an Idempotency-Key header and adhere to PCI-DSS tokenized scope rules without handling raw PAN digits.",
+        "regex_pattern": "Mutating\\s+calls\\s+automatically\\s+attach\\s+an\\s+Idempotency\\-Key\\s+header\\s+and\\s+adhere\\s+to\\s+PCI\\-DSS\\s+tokenized\\s+scope\\s+rules\\s+without\\s+handling\\s+raw\\s+PAN\\s+digits\\.",
+        "doc_count": 36,
+        "doc_fraction": 0.15,
+        "chars_removed": 4968
+      },
+      {
+        "template": "All channel and user identifiers follow Slack Web API conventions and include request correlation headers in response metadata.",
+        "regex_pattern": "All\\s+channel\\s+and\\s+user\\s+identifiers\\s+follow\\s+Slack\\s+Web\\s+API\\s+conventions\\s+and\\s+include\\s+request\\s+correlation\\s+headers\\s+in\\s+response\\s+metadata\\.",
+        "doc_count": 34,
+        "doc_fraction": 0.14166666666666666,
+        "chars_removed": 4318
+      },
+      {
+        "template": "Executes over the configured PostgreSQL TLS connection pool with statement_timeout=15000ms and application_name=mcp-gateway.",
+        "regex_pattern": "Executes\\s+over\\s+the\\s+configured\\s+PostgreSQL\\s+TLS\\s+connection\\s+pool\\s+with\\s+statement_timeout=15000ms\\s+and\\s+application_name=mcp\\-gateway\\.",
+        "doc_count": 34,
+        "doc_fraction": 0.14166666666666666,
+        "chars_removed": 4216
+      },
+      {
+        "template": "Respects secondary REST/GraphQL rate limits and returns X-GitHub-Request-Id audit metadata on every response.",
+        "regex_pattern": "Respects\\s+secondary\\s+REST/GraphQL\\s+rate\\s+limits\\s+and\\s+returns\\s+X\\-GitHub\\-Request\\-Id\\s+audit\\s+metadata\\s+on\\s+every\\s+response\\.",
+        "doc_count": 36,
+        "doc_fraction": 0.15,
+        "chars_removed": 3924
+      },
+      {
+        "template": "Requires a scoped GitHub Personal Access Token or GitHub App installation token with repository permissions.",
+        "regex_pattern": "Requires\\s+a\\s+scoped\\s+GitHub\\s+Personal\\s+Access\\s+Token\\s+or\\s+GitHub\\s+App\\s+installation\\s+token\\s+with\\s+repository\\s+permissions\\.",
+        "doc_count": 36,
+        "doc_fraction": 0.15,
+        "chars_removed": 3888
+      },
+      {
+        "template": "Communicates with the Kubernetes API server using the active kubeconfig context and service-account RBAC bindings.",
+        "regex_pattern": "Communicates\\s+with\\s+the\\s+Kubernetes\\s+API\\s+server\\s+using\\s+the\\s+active\\s+kubeconfig\\s+context\\s+and\\s+service\\-account\\s+RBAC\\s+bindings\\.",
+        "doc_count": 34,
+        "doc_fraction": 0.14166666666666666,
+        "chars_removed": 3876
+      },
+      {
+        "template": "Waits for actionable DOM stability before returning structured accessibility or network telemetry payloads.",
+        "regex_pattern": "Waits\\s+for\\s+actionable\\s+DOM\\s+stability\\s+before\\s+returning\\s+structured\\s+accessibility\\s+or\\s+network\\s+telemetry\\s+payloads\\.",
+        "doc_count": 34,
+        "doc_fraction": 0.14166666666666666,
+        "chars_removed": 3638
+      },
+      {
+        "template": "Connection credentials are managed by the host secret provider and are never accepted inline.",
+        "regex_pattern": "Connection\\s+credentials\\s+are\\s+managed\\s+by\\s+the\\s+host\\s+secret\\s+provider\\s+and\\s+are\\s+never\\s+accepted\\s+inline\\.",
+        "doc_count": 34,
+        "doc_fraction": 0.14166666666666666,
+        "chars_removed": 3162
+      },
+      {
+        "template": "Calls Stripe REST API version <NUM>-<NUM>-<NUM> using restricted merchant secret credentials.",
+        "regex_pattern": "Calls\\s+Stripe\\s+REST\\s+API\\s+version\\s+\\d+(?:\\.\\d+)?\\-\\d+(?:\\.\\d+)?\\-\\d+(?:\\.\\d+)?\\s+using\\s+restricted\\s+merchant\\s+secret\\s+credentials\\.",
+        "doc_count": 36,
+        "doc_fraction": 0.15,
+        "chars_removed": 3096
+      },
+      {
+        "template": "Mutating workload operations record a standard kubernetes.io/change-cause audit annotation.",
+        "regex_pattern": "Mutating\\s+workload\\s+operations\\s+record\\s+a\\s+standard\\s+kubernetes\\.io/change\\-cause\\s+audit\\s+annotation\\.",
+        "doc_count": 34,
+        "doc_fraction": 0.14166666666666666,
+        "chars_removed": 3094
+      },
+      {
+        "template": "Operates strictly inside the sandboxed workspace root paths allowlisted at MCP server startup.",
+        "regex_pattern": "Operates\\s+strictly\\s+inside\\s+the\\s+sandboxed\\s+workspace\\s+root\\s+paths\\s+allowlisted\\s+at\\s+MCP\\s+server\\s+startup\\.",
+        "doc_count": 32,
+        "doc_fraction": 0.13333333333333333,
+        "chars_removed": 3008
+      },
+      {
+        "template": "Authenticates via Slack Bot OAuth token (xoxb) under workspace rate-limit tier rules.",
+        "regex_pattern": "Authenticates\\s+via\\s+Slack\\s+Bot\\s+OAuth\\s+token\\s+\\(xoxb\\)\\s+under\\s+workspace\\s+rate\\-limit\\s+tier\\s+rules\\.",
+        "doc_count": 34,
+        "doc_fraction": 0.14166666666666666,
+        "chars_removed": 2890
+      },
+      {
+        "template": "Drives the isolated Chromium browser context attached to the active MCP session.",
+        "regex_pattern": "Drives\\s+the\\s+isolated\\s+Chromium\\s+browser\\s+context\\s+attached\\s+to\\s+the\\s+active\\s+MCP\\s+session\\.",
+        "doc_count": 34,
+        "doc_fraction": 0.14166666666666666,
+        "chars_removed": 2720
+      },
+      {
+        "template": "Symlink escapes outside allowed roots are rejected prior to I/O execution.",
+        "regex_pattern": "Symlink\\s+escapes\\s+outside\\s+allowed\\s+roots\\s+are\\s+rejected\\s+prior\\s+to\\s+I/O\\s+execution\\.",
+        "doc_count": 32,
+        "doc_fraction": 0.13333333333333333,
+        "chars_removed": 2368
+      }
+    ],
+    "dominant_prefixes": [
+      {
+        "prefix": "github_",
+        "field": "name",
+        "doc_count": 36,
+        "doc_fraction": 0.15
+      },
+      {
+        "prefix": "stripe_",
+        "field": "name",
+        "doc_count": 36,
+        "doc_fraction": 0.15
+      }
+    ],
+    "crowding_raw": {
+      "mean_pairwise_cosine": 0.12786115707090412,
+      "mean_top5_neighbor_cosine": 0.6376095120897338,
+      "p95_top1_neighbor_cosine": 0.9290405354504384,
+      "top1_variance_ratio": 0.08529051671835294,
+      "effective_rank": 67.27210822237394
+    },
+    "crowding_denoised": {
+      "mean_pairwise_cosine": 0.03183764117493302,
+      "mean_top5_neighbor_cosine": 0.38939173191617227,
+      "p95_top1_neighbor_cosine": 0.8952321398849398,
+      "top1_variance_ratio": 0.03369158336615912,
+      "effective_rank": 113.16488417569931
+    },
+    "crowding_whitened": {
+      "mean_pairwise_cosine": -0.004181430407466893,
+      "mean_top5_neighbor_cosine": 0.3649316600450761,
+      "p95_top1_neighbor_cosine": 0.8870769288617248,
+      "top1_variance_ratio": 0.03437461787682533,
+      "effective_rank": 112.79628046767426
+    }
+  },
+  "offline_enrichment_summary": {
+    "model_id": "mlx-community/Qwen3.5-4B-MLX-4bit",
+    "tool_count": 240,
+    "phrases_per_tool_target": 4,
+    "mean_phrases_per_tool": 3.996,
+    "generation_seconds": 69.89,
+    "cache_sha256": "bafe1aa3fffee8ef72a8c7d901eefb5db50c464c06d4f5fa226b8cbea048fe24",
+    "zero_query_leakage": true
+  },
+  "wall1_top20_pool_ablation": {
+    "pool_top_m": 20,
+    "without_enrichment": {
+      "id_zero_miss_recall": 0.92,
+      "unsliced_longtail_recall": 1.0,
+      "confused_pairs_recall": 0.9833,
+      "cross_slice_multi_zero_miss_recall": 0.6333
+    },
+    "with_offline_multiview_enrichment": {
+      "id_zero_miss_recall": 0.9667,
+      "unsliced_longtail_recall": 1.0,
+      "confused_pairs_recall": 1.0,
+      "cross_slice_multi_zero_miss_recall": 0.8333
+    }
+  },
+  "crowding_bge_m3": {
+    "model": "BAAI/bge-m3",
+    "max_length": 512,
+    "embedding_dim": 1024,
+    "doc_raw_encode_s": 2.21,
+    "multi_view_encode_s": 4.03,
+    "total_views": 1199,
+    "query_encode_ms_per_query": 1.56,
+    "rerank_top20_plus_stage1_ms_per_query": 316.299,
+    "calibrated_ridge_lambda_single_mrr": 0.0508515,
+    "calibrated_ridge_lambda_multiview_mrr": 0.0508515,
+    "bm25_weight_selected_on_train_mrr": 0.2,
+    "raw": {
+      "mean_pairwise_cosine": 0.5731134185441211,
+      "mean_top5_neighbor_cosine": 0.8416321843569813,
+      "p95_top1_neighbor_cosine": 0.9207079301256412,
+      "top1_variance_ratio": 0.11026700014115069,
+      "effective_rank": 49.77044134805787
+    },
+    "denoised": {
+      "mean_pairwise_cosine": 0.47710204657530664,
+      "mean_top5_neighbor_cosine": 0.7292377830271218,
+      "p95_top1_neighbor_cosine": 0.8327930836953809,
+      "top1_variance_ratio": 0.07288634516393665,
+      "effective_rank": 78.98272000880688
+    },
+    "denoised_centered_only": {
+      "mean_pairwise_cosine": -0.004137715748821747,
+      "mean_top5_neighbor_cosine": 0.4748380716066824,
+      "p95_top1_neighbor_cosine": 0.6819244101732348,
+      "top1_variance_ratio": 0.07298381278567352,
+      "effective_rank": 78.82487228319944
+    },
+    "denoised_whitened": {
+      "mean_pairwise_cosine": -0.00414163956417162,
+      "mean_top5_neighbor_cosine": 0.40333316552648824,
+      "p95_top1_neighbor_cosine": 0.6253016809644426,
+      "top1_variance_ratio": 0.052251886187170186,
+      "effective_rank": 98.38042506030891
+    }
+  },
+  "arms": [
+    {
+      "arm": "static_slices_routed",
+      "id_zero_miss_recall": 0.4333,
+      "unsliced_longtail_recall": 0.5333,
+      "unsliced_longtail_top1": 0.0167,
+      "cross_slice_multi_zero_miss_recall": 0.0,
+      "confused_pairs_top1_hit_rate": 0.0167,
+      "confused_pairs_recall": 0.55,
+      "confused_pairs_intra_cluster_top1": 0.15,
+      "confused_pairs_by_cluster": {
+        "filesystem_mutations": {
+          "count": 3,
+          "top1_hit_rate": 0.0,
+          "recall": 0.6667
+        },
+        "filesystem_reads": {
+          "count": 4,
+          "top1_hit_rate": 0.25,
+          "recall": 1.0
+        },
+        "github_commit_diff": {
+          "count": 3,
+          "top1_hit_rate": 0.0,
+          "recall": 1.0
+        },
+        "github_issue_discover": {
+          "count": 4,
+          "top1_hit_rate": 0.0,
+          "recall": 0.0
+        },
+        "github_pr_inspect": {
+          "count": 4,
+          "top1_hit_rate": 0.0,
+          "recall": 0.25
+        },
+        "github_security_alerts": {
+          "count": 2,
+          "top1_hit_rate": 0.0,
+          "recall": 0.5
+        },
+        "k8s_pod_diagnostics": {
+          "count": 4,
+          "top1_hit_rate": 0.0,
+          "recall": 0.75
+        },
+        "k8s_rollout_recovery": {
+          "count": 3,
+          "top1_hit_rate": 0.0,
+          "recall": 0.0
+        },
+        "playwright_dom_inspect": {
+          "count": 3,
+          "top1_hit_rate": 0.0,
+          "recall": 0.3333
+        },
+        "postgres_perf_locks": {
+          "count": 3,
+          "top1_hit_rate": 0.0,
+          "recall": 0.3333
+        },
+        "postgres_read_vs_plan": {
+          "count": 4,
+          "top1_hit_rate": 0.0,
+          "recall": 0.5
+        },
+        "postgres_write_vs_dryrun": {
+          "count": 3,
+          "top1_hit_rate": 0.0,
+          "recall": 0.3333
+        },
+        "slack_messaging": {
+          "count": 5,
+          "top1_hit_rate": 0.0,
+          "recall": 0.8
+        },
+        "slack_read_history": {
+          "count": 3,
+          "top1_hit_rate": 0.0,
+          "recall": 1.0
+        },
+        "stripe_charge_reversal": {
+          "count": 3,
+          "top1_hit_rate": 0.0,
+          "recall": 1.0
+        },
+        "stripe_invoice_lifecycle": {
+          "count": 5,
+          "top1_hit_rate": 0.0,
+          "recall": 0.2
+        },
+        "stripe_payment_lifecycle": {
+          "count": 4,
+          "top1_hit_rate": 0.0,
+          "recall": 0.75
+        }
+      },
+      "oov_abstention_rate": 0.0,
+      "oov_abstention_general": 0.0,
+      "oov_abstention_hard_near_domain": 0.0,
+      "id_false_abstention_rate": 0.0,
+      "mean_candidates_id": 33.52,
+      "median_candidates_id": 34.0,
+      "p95_candidates_id": 36.0,
+      "mean_candidates_all": 33.44,
+      "mean_payload_tokens_id_raw_schema": 11865.4,
+      "mean_payload_tokens_id_stage1_schema": 3427.2,
+      "mean_payload_tokens_all_stage1_schema": 3410.2,
+      "token_compression_pct_id_raw_schema": 86.19,
+      "token_compression_pct_id_stage1_schema": 96.01,
+      "latency_p50_ms": 0.006,
+      "latency_p95_ms": 0.006,
+      "slice_count": 7
+    },
+    {
+      "arm": "static_slices_oracle",
+      "id_zero_miss_recall": 0.8,
+      "unsliced_longtail_recall": 1.0,
+      "unsliced_longtail_top1": 0.0167,
+      "cross_slice_multi_zero_miss_recall": 0.0,
+      "confused_pairs_top1_hit_rate": 0.0167,
+      "confused_pairs_recall": 1.0,
+      "confused_pairs_intra_cluster_top1": 0.2833,
+      "confused_pairs_by_cluster": {
+        "filesystem_mutations": {
+          "count": 3,
+          "top1_hit_rate": 0.0,
+          "recall": 1.0
+        },
+        "filesystem_reads": {
+          "count": 4,
+          "top1_hit_rate": 0.25,
+          "recall": 1.0
+        },
+        "github_commit_diff": {
+          "count": 3,
+          "top1_hit_rate": 0.0,
+          "recall": 1.0
+        },
+        "github_issue_discover": {
+          "count": 4,
+          "top1_hit_rate": 0.0,
+          "recall": 1.0
+        },
+        "github_pr_inspect": {
+          "count": 4,
+          "top1_hit_rate": 0.0,
+          "recall": 1.0
+        },
+        "github_security_alerts": {
+          "count": 2,
+          "top1_hit_rate": 0.0,
+          "recall": 1.0
+        },
+        "k8s_pod_diagnostics": {
+          "count": 4,
+          "top1_hit_rate": 0.0,
+          "recall": 1.0
+        },
+        "k8s_rollout_recovery": {
+          "count": 3,
+          "top1_hit_rate": 0.0,
+          "recall": 1.0
+        },
+        "playwright_dom_inspect": {
+          "count": 3,
+          "top1_hit_rate": 0.0,
+          "recall": 1.0
+        },
+        "postgres_perf_locks": {
+          "count": 3,
+          "top1_hit_rate": 0.0,
+          "recall": 1.0
+        },
+        "postgres_read_vs_plan": {
+          "count": 4,
+          "top1_hit_rate": 0.0,
+          "recall": 1.0
+        },
+        "postgres_write_vs_dryrun": {
+          "count": 3,
+          "top1_hit_rate": 0.0,
+          "recall": 1.0
+        },
+        "slack_messaging": {
+          "count": 5,
+          "top1_hit_rate": 0.0,
+          "recall": 1.0
+        },
+        "slack_read_history": {
+          "count": 3,
+          "top1_hit_rate": 0.0,
+          "recall": 1.0
+        },
+        "stripe_charge_reversal": {
+          "count": 3,
+          "top1_hit_rate": 0.0,
+          "recall": 1.0
+        },
+        "stripe_invoice_lifecycle": {
+          "count": 5,
+          "top1_hit_rate": 0.0,
+          "recall": 1.0
+        },
+        "stripe_payment_lifecycle": {
+          "count": 4,
+          "top1_hit_rate": 0.0,
+          "recall": 1.0
+        }
+      },
+      "oov_abstention_rate": 0.0,
+      "oov_abstention_general": 0.0,
+      "oov_abstention_hard_near_domain": 0.0,
+      "id_false_abstention_rate": 0.0,
+      "mean_candidates_id": 34.19,
+      "median_candidates_id": 34.0,
+      "p95_candidates_id": 36.0,
+      "mean_candidates_all": 34.0,
+      "mean_payload_tokens_id_raw_schema": 12209.0,
+      "mean_payload_tokens_id_stage1_schema": 3529.9,
+      "mean_payload_tokens_all_stage1_schema": 3495.8,
+      "token_compression_pct_id_raw_schema": 85.79,
+      "token_compression_pct_id_stage1_schema": 95.89,
+      "latency_p50_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "slice_count": 7
+    },
+    {
+      "arm": "raw_bm25_top8",
+      "id_zero_miss_recall": 0.8267,
+      "unsliced_longtail_recall": 0.9,
+      "unsliced_longtail_top1": 0.6167,
+      "cross_slice_multi_zero_miss_recall": 0.5667,
+      "confused_pairs_top1_hit_rate": 0.5167,
+      "confused_pairs_recall": 0.8833,
+      "confused_pairs_intra_cluster_top1": 0.7167,
+      "confused_pairs_by_cluster": {
+        "filesystem_mutations": {
+          "count": 3,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "filesystem_reads": {
+          "count": 4,
+          "top1_hit_rate": 0.75,
+          "recall": 0.75
+        },
+        "github_commit_diff": {
+          "count": 3,
+          "top1_hit_rate": 0.3333,
+          "recall": 0.6667
+        },
+        "github_issue_discover": {
+          "count": 4,
+          "top1_hit_rate": 0.25,
+          "recall": 1.0
+        },
+        "github_pr_inspect": {
+          "count": 4,
+          "top1_hit_rate": 0.5,
+          "recall": 0.5
+        },
+        "github_security_alerts": {
+          "count": 2,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "k8s_pod_diagnostics": {
+          "count": 4,
+          "top1_hit_rate": 0.75,
+          "recall": 0.75
+        },
+        "k8s_rollout_recovery": {
+          "count": 3,
+          "top1_hit_rate": 0.3333,
+          "recall": 0.6667
+        },
+        "playwright_dom_inspect": {
+          "count": 3,
+          "top1_hit_rate": 0.6667,
+          "recall": 1.0
+        },
+        "postgres_perf_locks": {
+          "count": 3,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "postgres_read_vs_plan": {
+          "count": 4,
+          "top1_hit_rate": 0.5,
+          "recall": 1.0
+        },
+        "postgres_write_vs_dryrun": {
+          "count": 3,
+          "top1_hit_rate": 0.3333,
+          "recall": 1.0
+        },
+        "slack_messaging": {
+          "count": 5,
+          "top1_hit_rate": 0.4,
+          "recall": 0.8
+        },
+        "slack_read_history": {
+          "count": 3,
+          "top1_hit_rate": 0.3333,
+          "recall": 1.0
+        },
+        "stripe_charge_reversal": {
+          "count": 3,
+          "top1_hit_rate": 0.3333,
+          "recall": 1.0
+        },
+        "stripe_invoice_lifecycle": {
+          "count": 5,
+          "top1_hit_rate": 0.6,
+          "recall": 1.0
+        },
+        "stripe_payment_lifecycle": {
+          "count": 4,
+          "top1_hit_rate": 0.0,
+          "recall": 1.0
+        }
+      },
+      "oov_abstention_rate": 0.0,
+      "oov_abstention_general": 0.0,
+      "oov_abstention_hard_near_domain": 0.0,
+      "id_false_abstention_rate": 0.0,
+      "mean_candidates_id": 8.0,
+      "median_candidates_id": 8.0,
+      "p95_candidates_id": 8.0,
+      "mean_candidates_all": 8.0,
+      "mean_payload_tokens_id_raw_schema": 2870.9,
+      "mean_payload_tokens_id_stage1_schema": 842.6,
+      "mean_payload_tokens_all_stage1_schema": 843.7,
+      "token_compression_pct_id_raw_schema": 96.66,
+      "token_compression_pct_id_stage1_schema": 99.02,
+      "latency_p50_ms": 0.008,
+      "latency_p95_ms": 0.008,
+      "top_k": 8
+    },
+    {
+      "arm": "denoised_bm25_top8",
+      "id_zero_miss_recall": 0.8533,
+      "unsliced_longtail_recall": 0.9333,
+      "unsliced_longtail_top1": 0.6167,
+      "cross_slice_multi_zero_miss_recall": 0.6333,
+      "confused_pairs_top1_hit_rate": 0.5333,
+      "confused_pairs_recall": 0.8833,
+      "confused_pairs_intra_cluster_top1": 0.7333,
+      "confused_pairs_by_cluster": {
+        "filesystem_mutations": {
+          "count": 3,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "filesystem_reads": {
+          "count": 4,
+          "top1_hit_rate": 0.75,
+          "recall": 1.0
+        },
+        "github_commit_diff": {
+          "count": 3,
+          "top1_hit_rate": 0.3333,
+          "recall": 0.6667
+        },
+        "github_issue_discover": {
+          "count": 4,
+          "top1_hit_rate": 0.25,
+          "recall": 0.75
+        },
+        "github_pr_inspect": {
+          "count": 4,
+          "top1_hit_rate": 0.25,
+          "recall": 0.75
+        },
+        "github_security_alerts": {
+          "count": 2,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "k8s_pod_diagnostics": {
+          "count": 4,
+          "top1_hit_rate": 0.5,
+          "recall": 0.75
+        },
+        "k8s_rollout_recovery": {
+          "count": 3,
+          "top1_hit_rate": 0.3333,
+          "recall": 0.6667
+        },
+        "playwright_dom_inspect": {
+          "count": 3,
+          "top1_hit_rate": 0.6667,
+          "recall": 1.0
+        },
+        "postgres_perf_locks": {
+          "count": 3,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "postgres_read_vs_plan": {
+          "count": 4,
+          "top1_hit_rate": 0.5,
+          "recall": 1.0
+        },
+        "postgres_write_vs_dryrun": {
+          "count": 3,
+          "top1_hit_rate": 0.6667,
+          "recall": 1.0
+        },
+        "slack_messaging": {
+          "count": 5,
+          "top1_hit_rate": 0.6,
+          "recall": 0.8
+        },
+        "slack_read_history": {
+          "count": 3,
+          "top1_hit_rate": 0.3333,
+          "recall": 1.0
+        },
+        "stripe_charge_reversal": {
+          "count": 3,
+          "top1_hit_rate": 0.3333,
+          "recall": 0.6667
+        },
+        "stripe_invoice_lifecycle": {
+          "count": 5,
+          "top1_hit_rate": 0.8,
+          "recall": 1.0
+        },
+        "stripe_payment_lifecycle": {
+          "count": 4,
+          "top1_hit_rate": 0.0,
+          "recall": 1.0
+        }
+      },
+      "oov_abstention_rate": 0.0,
+      "oov_abstention_general": 0.0,
+      "oov_abstention_hard_near_domain": 0.0,
+      "id_false_abstention_rate": 0.0,
+      "mean_candidates_id": 8.0,
+      "median_candidates_id": 8.0,
+      "p95_candidates_id": 8.0,
+      "mean_candidates_all": 8.0,
+      "mean_payload_tokens_id_raw_schema": 2854.7,
+      "mean_payload_tokens_id_stage1_schema": 827.1,
+      "mean_payload_tokens_all_stage1_schema": 827.8,
+      "token_compression_pct_id_raw_schema": 96.68,
+      "token_compression_pct_id_stage1_schema": 99.04,
+      "latency_p50_ms": 0.008,
+      "latency_p95_ms": 0.008,
+      "top_k": 8
+    },
+    {
+      "arm": "bge_m3_raw_top8",
+      "id_zero_miss_recall": 0.82,
+      "unsliced_longtail_recall": 0.95,
+      "unsliced_longtail_top1": 0.6833,
+      "cross_slice_multi_zero_miss_recall": 0.3333,
+      "confused_pairs_top1_hit_rate": 0.6833,
+      "confused_pairs_recall": 0.9333,
+      "confused_pairs_intra_cluster_top1": 0.8333,
+      "confused_pairs_by_cluster": {
+        "filesystem_mutations": {
+          "count": 3,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "filesystem_reads": {
+          "count": 4,
+          "top1_hit_rate": 0.75,
+          "recall": 0.75
+        },
+        "github_commit_diff": {
+          "count": 3,
+          "top1_hit_rate": 0.6667,
+          "recall": 1.0
+        },
+        "github_issue_discover": {
+          "count": 4,
+          "top1_hit_rate": 0.25,
+          "recall": 0.75
+        },
+        "github_pr_inspect": {
+          "count": 4,
+          "top1_hit_rate": 0.25,
+          "recall": 0.75
+        },
+        "github_security_alerts": {
+          "count": 2,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "k8s_pod_diagnostics": {
+          "count": 4,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "k8s_rollout_recovery": {
+          "count": 3,
+          "top1_hit_rate": 0.3333,
+          "recall": 0.6667
+        },
+        "playwright_dom_inspect": {
+          "count": 3,
+          "top1_hit_rate": 0.6667,
+          "recall": 1.0
+        },
+        "postgres_perf_locks": {
+          "count": 3,
+          "top1_hit_rate": 0.6667,
+          "recall": 1.0
+        },
+        "postgres_read_vs_plan": {
+          "count": 4,
+          "top1_hit_rate": 0.5,
+          "recall": 1.0
+        },
+        "postgres_write_vs_dryrun": {
+          "count": 3,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "slack_messaging": {
+          "count": 5,
+          "top1_hit_rate": 0.8,
+          "recall": 1.0
+        },
+        "slack_read_history": {
+          "count": 3,
+          "top1_hit_rate": 0.6667,
+          "recall": 1.0
+        },
+        "stripe_charge_reversal": {
+          "count": 3,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "stripe_invoice_lifecycle": {
+          "count": 5,
+          "top1_hit_rate": 0.6,
+          "recall": 1.0
+        },
+        "stripe_payment_lifecycle": {
+          "count": 4,
+          "top1_hit_rate": 0.75,
+          "recall": 1.0
+        }
+      },
+      "oov_abstention_rate": 0.0,
+      "oov_abstention_general": 0.0,
+      "oov_abstention_hard_near_domain": 0.0,
+      "id_false_abstention_rate": 0.0,
+      "mean_candidates_id": 8.0,
+      "median_candidates_id": 8.0,
+      "p95_candidates_id": 8.0,
+      "mean_candidates_all": 8.0,
+      "mean_payload_tokens_id_raw_schema": 2875.3,
+      "mean_payload_tokens_id_stage1_schema": 840.7,
+      "mean_payload_tokens_all_stage1_schema": 844.4,
+      "token_compression_pct_id_raw_schema": 96.65,
+      "token_compression_pct_id_stage1_schema": 99.02,
+      "latency_p50_ms": 1.564,
+      "latency_p95_ms": 1.564,
+      "model": "BAAI/bge-m3",
+      "top_k": 8,
+      "max_length": 512
+    },
+    {
+      "arm": "bge_m3_denoised_top8",
+      "id_zero_miss_recall": 0.86,
+      "unsliced_longtail_recall": 1.0,
+      "unsliced_longtail_top1": 0.7333,
+      "cross_slice_multi_zero_miss_recall": 0.4,
+      "confused_pairs_top1_hit_rate": 0.7333,
+      "confused_pairs_recall": 0.95,
+      "confused_pairs_intra_cluster_top1": 0.8667,
+      "confused_pairs_by_cluster": {
+        "filesystem_mutations": {
+          "count": 3,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "filesystem_reads": {
+          "count": 4,
+          "top1_hit_rate": 0.75,
+          "recall": 0.75
+        },
+        "github_commit_diff": {
+          "count": 3,
+          "top1_hit_rate": 0.6667,
+          "recall": 1.0
+        },
+        "github_issue_discover": {
+          "count": 4,
+          "top1_hit_rate": 0.25,
+          "recall": 0.75
+        },
+        "github_pr_inspect": {
+          "count": 4,
+          "top1_hit_rate": 0.5,
+          "recall": 1.0
+        },
+        "github_security_alerts": {
+          "count": 2,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "k8s_pod_diagnostics": {
+          "count": 4,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "k8s_rollout_recovery": {
+          "count": 3,
+          "top1_hit_rate": 0.3333,
+          "recall": 0.6667
+        },
+        "playwright_dom_inspect": {
+          "count": 3,
+          "top1_hit_rate": 0.6667,
+          "recall": 1.0
+        },
+        "postgres_perf_locks": {
+          "count": 3,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "postgres_read_vs_plan": {
+          "count": 4,
+          "top1_hit_rate": 0.5,
+          "recall": 1.0
+        },
+        "postgres_write_vs_dryrun": {
+          "count": 3,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "slack_messaging": {
+          "count": 5,
+          "top1_hit_rate": 0.8,
+          "recall": 1.0
+        },
+        "slack_read_history": {
+          "count": 3,
+          "top1_hit_rate": 0.6667,
+          "recall": 1.0
+        },
+        "stripe_charge_reversal": {
+          "count": 3,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "stripe_invoice_lifecycle": {
+          "count": 5,
+          "top1_hit_rate": 0.8,
+          "recall": 1.0
+        },
+        "stripe_payment_lifecycle": {
+          "count": 4,
+          "top1_hit_rate": 0.75,
+          "recall": 1.0
+        }
+      },
+      "oov_abstention_rate": 0.0,
+      "oov_abstention_general": 0.0,
+      "oov_abstention_hard_near_domain": 0.0,
+      "id_false_abstention_rate": 0.0,
+      "mean_candidates_id": 8.0,
+      "median_candidates_id": 8.0,
+      "p95_candidates_id": 8.0,
+      "mean_candidates_all": 8.0,
+      "mean_payload_tokens_id_raw_schema": 2880.7,
+      "mean_payload_tokens_id_stage1_schema": 846.1,
+      "mean_payload_tokens_all_stage1_schema": 853.6,
+      "token_compression_pct_id_raw_schema": 96.65,
+      "token_compression_pct_id_stage1_schema": 99.02,
+      "latency_p50_ms": 1.563,
+      "latency_p95_ms": 1.563,
+      "model": "BAAI/bge-m3",
+      "top_k": 8,
+      "max_length": 512
+    },
+    {
+      "arm": "bge_m3_denoised_centered_top8",
+      "id_zero_miss_recall": 0.8333,
+      "unsliced_longtail_recall": 0.95,
+      "unsliced_longtail_top1": 0.7167,
+      "cross_slice_multi_zero_miss_recall": 0.3667,
+      "confused_pairs_top1_hit_rate": 0.6833,
+      "confused_pairs_recall": 0.95,
+      "confused_pairs_intra_cluster_top1": 0.8667,
+      "confused_pairs_by_cluster": {
+        "filesystem_mutations": {
+          "count": 3,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "filesystem_reads": {
+          "count": 4,
+          "top1_hit_rate": 0.75,
+          "recall": 0.75
+        },
+        "github_commit_diff": {
+          "count": 3,
+          "top1_hit_rate": 0.3333,
+          "recall": 1.0
+        },
+        "github_issue_discover": {
+          "count": 4,
+          "top1_hit_rate": 0.25,
+          "recall": 0.75
+        },
+        "github_pr_inspect": {
+          "count": 4,
+          "top1_hit_rate": 0.25,
+          "recall": 1.0
+        },
+        "github_security_alerts": {
+          "count": 2,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "k8s_pod_diagnostics": {
+          "count": 4,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "k8s_rollout_recovery": {
+          "count": 3,
+          "top1_hit_rate": 0.3333,
+          "recall": 0.6667
+        },
+        "playwright_dom_inspect": {
+          "count": 3,
+          "top1_hit_rate": 0.6667,
+          "recall": 1.0
+        },
+        "postgres_perf_locks": {
+          "count": 3,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "postgres_read_vs_plan": {
+          "count": 4,
+          "top1_hit_rate": 0.75,
+          "recall": 1.0
+        },
+        "postgres_write_vs_dryrun": {
+          "count": 3,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "slack_messaging": {
+          "count": 5,
+          "top1_hit_rate": 0.8,
+          "recall": 1.0
+        },
+        "slack_read_history": {
+          "count": 3,
+          "top1_hit_rate": 0.3333,
+          "recall": 1.0
+        },
+        "stripe_charge_reversal": {
+          "count": 3,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "stripe_invoice_lifecycle": {
+          "count": 5,
+          "top1_hit_rate": 0.6,
+          "recall": 1.0
+        },
+        "stripe_payment_lifecycle": {
+          "count": 4,
+          "top1_hit_rate": 0.75,
+          "recall": 1.0
+        }
+      },
+      "oov_abstention_rate": 0.0,
+      "oov_abstention_general": 0.0,
+      "oov_abstention_hard_near_domain": 0.0,
+      "id_false_abstention_rate": 0.0,
+      "mean_candidates_id": 8.0,
+      "median_candidates_id": 8.0,
+      "p95_candidates_id": 8.0,
+      "mean_candidates_all": 8.0,
+      "mean_payload_tokens_id_raw_schema": 2876.4,
+      "mean_payload_tokens_id_stage1_schema": 843.2,
+      "mean_payload_tokens_all_stage1_schema": 849.3,
+      "token_compression_pct_id_raw_schema": 96.65,
+      "token_compression_pct_id_stage1_schema": 99.02,
+      "latency_p50_ms": 1.564,
+      "latency_p95_ms": 1.564,
+      "model": "BAAI/bge-m3",
+      "top_k": 8,
+      "stage": "centering_only_P_eq_I"
+    },
+    {
+      "arm": "bge_m3_denoised_whitened_top8",
+      "id_zero_miss_recall": 0.8267,
+      "unsliced_longtail_recall": 0.9333,
+      "unsliced_longtail_top1": 0.7167,
+      "cross_slice_multi_zero_miss_recall": 0.4,
+      "confused_pairs_top1_hit_rate": 0.6833,
+      "confused_pairs_recall": 0.9333,
+      "confused_pairs_intra_cluster_top1": 0.85,
+      "confused_pairs_by_cluster": {
+        "filesystem_mutations": {
+          "count": 3,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "filesystem_reads": {
+          "count": 4,
+          "top1_hit_rate": 0.75,
+          "recall": 0.75
+        },
+        "github_commit_diff": {
+          "count": 3,
+          "top1_hit_rate": 0.3333,
+          "recall": 1.0
+        },
+        "github_issue_discover": {
+          "count": 4,
+          "top1_hit_rate": 0.25,
+          "recall": 0.75
+        },
+        "github_pr_inspect": {
+          "count": 4,
+          "top1_hit_rate": 0.5,
+          "recall": 1.0
+        },
+        "github_security_alerts": {
+          "count": 2,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "k8s_pod_diagnostics": {
+          "count": 4,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "k8s_rollout_recovery": {
+          "count": 3,
+          "top1_hit_rate": 0.3333,
+          "recall": 0.6667
+        },
+        "playwright_dom_inspect": {
+          "count": 3,
+          "top1_hit_rate": 0.6667,
+          "recall": 0.6667
+        },
+        "postgres_perf_locks": {
+          "count": 3,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "postgres_read_vs_plan": {
+          "count": 4,
+          "top1_hit_rate": 0.5,
+          "recall": 1.0
+        },
+        "postgres_write_vs_dryrun": {
+          "count": 3,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "slack_messaging": {
+          "count": 5,
+          "top1_hit_rate": 0.8,
+          "recall": 1.0
+        },
+        "slack_read_history": {
+          "count": 3,
+          "top1_hit_rate": 0.3333,
+          "recall": 1.0
+        },
+        "stripe_charge_reversal": {
+          "count": 3,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "stripe_invoice_lifecycle": {
+          "count": 5,
+          "top1_hit_rate": 0.6,
+          "recall": 1.0
+        },
+        "stripe_payment_lifecycle": {
+          "count": 4,
+          "top1_hit_rate": 0.75,
+          "recall": 1.0
+        }
+      },
+      "oov_abstention_rate": 0.0,
+      "oov_abstention_general": 0.0,
+      "oov_abstention_hard_near_domain": 0.0,
+      "id_false_abstention_rate": 0.0,
+      "mean_candidates_id": 8.0,
+      "median_candidates_id": 8.0,
+      "p95_candidates_id": 8.0,
+      "mean_candidates_all": 8.0,
+      "mean_payload_tokens_id_raw_schema": 2877.1,
+      "mean_payload_tokens_id_stage1_schema": 843.7,
+      "mean_payload_tokens_all_stage1_schema": 847.4,
+      "token_compression_pct_id_raw_schema": 96.65,
+      "token_compression_pct_id_stage1_schema": 99.02,
+      "latency_p50_ms": 1.572,
+      "latency_p95_ms": 1.572,
+      "model": "BAAI/bge-m3",
+      "top_k": 8,
+      "enrichment": false,
+      "ridge_lambda_mrr": 0.0508515
+    },
+    {
+      "arm": "bge_m3_wall1_multiview_dense_top8",
+      "id_zero_miss_recall": 0.7933,
+      "unsliced_longtail_recall": 0.9167,
+      "unsliced_longtail_top1": 0.5167,
+      "cross_slice_multi_zero_miss_recall": 0.3333,
+      "confused_pairs_top1_hit_rate": 0.5,
+      "confused_pairs_recall": 0.9,
+      "confused_pairs_intra_cluster_top1": 0.7167,
+      "confused_pairs_by_cluster": {
+        "filesystem_mutations": {
+          "count": 3,
+          "top1_hit_rate": 0.3333,
+          "recall": 1.0
+        },
+        "filesystem_reads": {
+          "count": 4,
+          "top1_hit_rate": 0.0,
+          "recall": 0.75
+        },
+        "github_commit_diff": {
+          "count": 3,
+          "top1_hit_rate": 0.6667,
+          "recall": 1.0
+        },
+        "github_issue_discover": {
+          "count": 4,
+          "top1_hit_rate": 0.0,
+          "recall": 0.5
+        },
+        "github_pr_inspect": {
+          "count": 4,
+          "top1_hit_rate": 0.25,
+          "recall": 1.0
+        },
+        "github_security_alerts": {
+          "count": 2,
+          "top1_hit_rate": 0.0,
+          "recall": 1.0
+        },
+        "k8s_pod_diagnostics": {
+          "count": 4,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "k8s_rollout_recovery": {
+          "count": 3,
+          "top1_hit_rate": 0.3333,
+          "recall": 0.6667
+        },
+        "playwright_dom_inspect": {
+          "count": 3,
+          "top1_hit_rate": 0.3333,
+          "recall": 0.3333
+        },
+        "postgres_perf_locks": {
+          "count": 3,
+          "top1_hit_rate": 0.6667,
+          "recall": 1.0
+        },
+        "postgres_read_vs_plan": {
+          "count": 4,
+          "top1_hit_rate": 0.75,
+          "recall": 1.0
+        },
+        "postgres_write_vs_dryrun": {
+          "count": 3,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "slack_messaging": {
+          "count": 5,
+          "top1_hit_rate": 0.8,
+          "recall": 1.0
+        },
+        "slack_read_history": {
+          "count": 3,
+          "top1_hit_rate": 0.6667,
+          "recall": 1.0
+        },
+        "stripe_charge_reversal": {
+          "count": 3,
+          "top1_hit_rate": 0.6667,
+          "recall": 1.0
+        },
+        "stripe_invoice_lifecycle": {
+          "count": 5,
+          "top1_hit_rate": 0.6,
+          "recall": 1.0
+        },
+        "stripe_payment_lifecycle": {
+          "count": 4,
+          "top1_hit_rate": 0.25,
+          "recall": 1.0
+        }
+      },
+      "oov_abstention_rate": 0.0,
+      "oov_abstention_general": 0.0,
+      "oov_abstention_hard_near_domain": 0.0,
+      "id_false_abstention_rate": 0.0,
+      "mean_candidates_id": 8.0,
+      "median_candidates_id": 8.0,
+      "p95_candidates_id": 8.0,
+      "mean_candidates_all": 8.0,
+      "mean_payload_tokens_id_raw_schema": 2851.1,
+      "mean_payload_tokens_id_stage1_schema": 819.9,
+      "mean_payload_tokens_all_stage1_schema": 827.2,
+      "token_compression_pct_id_raw_schema": 96.68,
+      "token_compression_pct_id_stage1_schema": 99.05,
+      "latency_p50_ms": 1.601,
+      "latency_p95_ms": 1.601,
+      "model": "BAAI/bge-m3",
+      "enrichment_model": "mlx-community/Qwen3.5-4B-MLX-4bit",
+      "total_views": 1199,
+      "bm25_weight": 0.0,
+      "ridge_lambda_mrr": 0.0508515
+    },
+    {
+      "arm": "bge_m3_wall1_multiview_hybrid_top8",
+      "id_zero_miss_recall": 0.8667,
+      "unsliced_longtail_recall": 0.9333,
+      "unsliced_longtail_top1": 0.6833,
+      "cross_slice_multi_zero_miss_recall": 0.5333,
+      "confused_pairs_top1_hit_rate": 0.5667,
+      "confused_pairs_recall": 0.9667,
+      "confused_pairs_intra_cluster_top1": 0.8167,
+      "confused_pairs_by_cluster": {
+        "filesystem_mutations": {
+          "count": 3,
+          "top1_hit_rate": 0.6667,
+          "recall": 1.0
+        },
+        "filesystem_reads": {
+          "count": 4,
+          "top1_hit_rate": 0.25,
+          "recall": 0.75
+        },
+        "github_commit_diff": {
+          "count": 3,
+          "top1_hit_rate": 0.3333,
+          "recall": 1.0
+        },
+        "github_issue_discover": {
+          "count": 4,
+          "top1_hit_rate": 0.25,
+          "recall": 1.0
+        },
+        "github_pr_inspect": {
+          "count": 4,
+          "top1_hit_rate": 0.5,
+          "recall": 1.0
+        },
+        "github_security_alerts": {
+          "count": 2,
+          "top1_hit_rate": 0.0,
+          "recall": 1.0
+        },
+        "k8s_pod_diagnostics": {
+          "count": 4,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "k8s_rollout_recovery": {
+          "count": 3,
+          "top1_hit_rate": 0.3333,
+          "recall": 0.6667
+        },
+        "playwright_dom_inspect": {
+          "count": 3,
+          "top1_hit_rate": 0.3333,
+          "recall": 1.0
+        },
+        "postgres_perf_locks": {
+          "count": 3,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "postgres_read_vs_plan": {
+          "count": 4,
+          "top1_hit_rate": 0.75,
+          "recall": 1.0
+        },
+        "postgres_write_vs_dryrun": {
+          "count": 3,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "slack_messaging": {
+          "count": 5,
+          "top1_hit_rate": 0.8,
+          "recall": 1.0
+        },
+        "slack_read_history": {
+          "count": 3,
+          "top1_hit_rate": 0.6667,
+          "recall": 1.0
+        },
+        "stripe_charge_reversal": {
+          "count": 3,
+          "top1_hit_rate": 0.6667,
+          "recall": 1.0
+        },
+        "stripe_invoice_lifecycle": {
+          "count": 5,
+          "top1_hit_rate": 0.6,
+          "recall": 1.0
+        },
+        "stripe_payment_lifecycle": {
+          "count": 4,
+          "top1_hit_rate": 0.25,
+          "recall": 1.0
+        }
+      },
+      "oov_abstention_rate": 0.0,
+      "oov_abstention_general": 0.0,
+      "oov_abstention_hard_near_domain": 0.0,
+      "id_false_abstention_rate": 0.0,
+      "mean_candidates_id": 8.0,
+      "median_candidates_id": 8.0,
+      "p95_candidates_id": 8.0,
+      "mean_candidates_all": 8.0,
+      "mean_payload_tokens_id_raw_schema": 2855.0,
+      "mean_payload_tokens_id_stage1_schema": 824.4,
+      "mean_payload_tokens_all_stage1_schema": 831.2,
+      "token_compression_pct_id_raw_schema": 96.68,
+      "token_compression_pct_id_stage1_schema": 99.04,
+      "latency_p50_ms": 1.607,
+      "latency_p95_ms": 1.607,
+      "model": "BAAI/bge-m3",
+      "enrichment_model": "mlx-community/Qwen3.5-4B-MLX-4bit",
+      "bm25_weight_selected_on_train_mrr": 0.2,
+      "train_mrr": 0.8099,
+      "ridge_lambda_mrr": 0.0508515
+    },
+    {
+      "arm": "bge_m3_wall2_reranker_top8",
+      "id_zero_miss_recall": 0.94,
+      "unsliced_longtail_recall": 0.9833,
+      "unsliced_longtail_top1": 0.7833,
+      "cross_slice_multi_zero_miss_recall": 0.7667,
+      "confused_pairs_top1_hit_rate": 0.8333,
+      "confused_pairs_recall": 0.9833,
+      "confused_pairs_intra_cluster_top1": 0.9333,
+      "confused_pairs_by_cluster": {
+        "filesystem_mutations": {
+          "count": 3,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "filesystem_reads": {
+          "count": 4,
+          "top1_hit_rate": 0.5,
+          "recall": 0.75
+        },
+        "github_commit_diff": {
+          "count": 3,
+          "top1_hit_rate": 0.6667,
+          "recall": 1.0
+        },
+        "github_issue_discover": {
+          "count": 4,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "github_pr_inspect": {
+          "count": 4,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "github_security_alerts": {
+          "count": 2,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "k8s_pod_diagnostics": {
+          "count": 4,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "k8s_rollout_recovery": {
+          "count": 3,
+          "top1_hit_rate": 0.6667,
+          "recall": 1.0
+        },
+        "playwright_dom_inspect": {
+          "count": 3,
+          "top1_hit_rate": 0.6667,
+          "recall": 1.0
+        },
+        "postgres_perf_locks": {
+          "count": 3,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "postgres_read_vs_plan": {
+          "count": 4,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "postgres_write_vs_dryrun": {
+          "count": 3,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "slack_messaging": {
+          "count": 5,
+          "top1_hit_rate": 0.8,
+          "recall": 1.0
+        },
+        "slack_read_history": {
+          "count": 3,
+          "top1_hit_rate": 0.3333,
+          "recall": 1.0
+        },
+        "stripe_charge_reversal": {
+          "count": 3,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "stripe_invoice_lifecycle": {
+          "count": 5,
+          "top1_hit_rate": 0.8,
+          "recall": 1.0
+        },
+        "stripe_payment_lifecycle": {
+          "count": 4,
+          "top1_hit_rate": 0.75,
+          "recall": 1.0
+        }
+      },
+      "oov_abstention_rate": 0.0,
+      "oov_abstention_general": 0.0,
+      "oov_abstention_hard_near_domain": 0.0,
+      "id_false_abstention_rate": 0.0,
+      "mean_candidates_id": 8.0,
+      "median_candidates_id": 8.0,
+      "p95_candidates_id": 8.0,
+      "mean_candidates_all": 8.0,
+      "mean_payload_tokens_id_raw_schema": 2888.6,
+      "mean_payload_tokens_id_stage1_schema": 856.3,
+      "mean_payload_tokens_all_stage1_schema": 863.1,
+      "token_compression_pct_id_raw_schema": 96.64,
+      "token_compression_pct_id_stage1_schema": 99.0,
+      "latency_p50_ms": 316.299,
+      "latency_p95_ms": 316.299,
+      "stage1_model": "BAAI/bge-m3",
+      "reranker_model": "BAAI/bge-reranker-v2-m3",
+      "rerank_pool_top_m": 20,
+      "top_k": 8
+    },
+    {
+      "arm": "bge_m3_wall2_conformal_no_splitter",
+      "id_zero_miss_recall": 0.94,
+      "unsliced_longtail_recall": 0.9667,
+      "unsliced_longtail_top1": 0.75,
+      "cross_slice_multi_zero_miss_recall": 0.8333,
+      "confused_pairs_top1_hit_rate": 0.8333,
+      "confused_pairs_recall": 0.9667,
+      "confused_pairs_intra_cluster_top1": 0.9,
+      "confused_pairs_by_cluster": {
+        "filesystem_mutations": {
+          "count": 3,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "filesystem_reads": {
+          "count": 4,
+          "top1_hit_rate": 0.5,
+          "recall": 1.0
+        },
+        "github_commit_diff": {
+          "count": 3,
+          "top1_hit_rate": 0.6667,
+          "recall": 1.0
+        },
+        "github_issue_discover": {
+          "count": 4,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "github_pr_inspect": {
+          "count": 4,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "github_security_alerts": {
+          "count": 2,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "k8s_pod_diagnostics": {
+          "count": 4,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "k8s_rollout_recovery": {
+          "count": 3,
+          "top1_hit_rate": 0.6667,
+          "recall": 0.6667
+        },
+        "playwright_dom_inspect": {
+          "count": 3,
+          "top1_hit_rate": 0.6667,
+          "recall": 0.6667
+        },
+        "postgres_perf_locks": {
+          "count": 3,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "postgres_read_vs_plan": {
+          "count": 4,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "postgres_write_vs_dryrun": {
+          "count": 3,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "slack_messaging": {
+          "count": 5,
+          "top1_hit_rate": 0.8,
+          "recall": 1.0
+        },
+        "slack_read_history": {
+          "count": 3,
+          "top1_hit_rate": 0.3333,
+          "recall": 1.0
+        },
+        "stripe_charge_reversal": {
+          "count": 3,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "stripe_invoice_lifecycle": {
+          "count": 5,
+          "top1_hit_rate": 0.8,
+          "recall": 1.0
+        },
+        "stripe_payment_lifecycle": {
+          "count": 4,
+          "top1_hit_rate": 0.75,
+          "recall": 1.0
+        }
+      },
+      "oov_abstention_rate": 0.8,
+      "oov_abstention_general": 0.9,
+      "oov_abstention_hard_near_domain": 0.75,
+      "id_false_abstention_rate": 0.0333,
+      "mean_candidates_id": 26.25,
+      "median_candidates_id": 13.0,
+      "p95_candidates_id": 235.5,
+      "mean_candidates_all": 24.34,
+      "mean_payload_tokens_id_raw_schema": 9392.1,
+      "mean_payload_tokens_id_stage1_schema": 2726.6,
+      "mean_payload_tokens_all_stage1_schema": 2534.4,
+      "token_compression_pct_id_raw_schema": 89.07,
+      "token_compression_pct_id_stage1_schema": 96.83,
+      "latency_p50_ms": 316.32,
+      "latency_p95_ms": 316.347,
+      "alpha": 0.05,
+      "alpha_oov": 0.05,
+      "calibrated_on": "all_id_cal_including_multi (n=150)",
+      "q_prune": 6.7188,
+      "q_oov": 6.375
+    },
+    {
+      "arm": "mcp_sieve_v2_funnel",
+      "id_zero_miss_recall": 0.7867,
+      "unsliced_longtail_recall": 0.85,
+      "unsliced_longtail_top1": 0.75,
+      "cross_slice_multi_zero_miss_recall": 0.5667,
+      "confused_pairs_top1_hit_rate": 0.8167,
+      "confused_pairs_recall": 0.8333,
+      "confused_pairs_intra_cluster_top1": 0.8167,
+      "confused_pairs_by_cluster": {
+        "filesystem_mutations": {
+          "count": 3,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "filesystem_reads": {
+          "count": 4,
+          "top1_hit_rate": 0.5,
+          "recall": 0.5
+        },
+        "github_commit_diff": {
+          "count": 3,
+          "top1_hit_rate": 0.6667,
+          "recall": 0.6667
+        },
+        "github_issue_discover": {
+          "count": 4,
+          "top1_hit_rate": 0.75,
+          "recall": 0.75
+        },
+        "github_pr_inspect": {
+          "count": 4,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "github_security_alerts": {
+          "count": 2,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "k8s_pod_diagnostics": {
+          "count": 4,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "k8s_rollout_recovery": {
+          "count": 3,
+          "top1_hit_rate": 0.6667,
+          "recall": 0.6667
+        },
+        "playwright_dom_inspect": {
+          "count": 3,
+          "top1_hit_rate": 0.6667,
+          "recall": 0.6667
+        },
+        "postgres_perf_locks": {
+          "count": 3,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "postgres_read_vs_plan": {
+          "count": 4,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "postgres_write_vs_dryrun": {
+          "count": 3,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "slack_messaging": {
+          "count": 5,
+          "top1_hit_rate": 0.8,
+          "recall": 1.0
+        },
+        "slack_read_history": {
+          "count": 3,
+          "top1_hit_rate": 0.3333,
+          "recall": 0.3333
+        },
+        "stripe_charge_reversal": {
+          "count": 3,
+          "top1_hit_rate": 1.0,
+          "recall": 1.0
+        },
+        "stripe_invoice_lifecycle": {
+          "count": 5,
+          "top1_hit_rate": 0.8,
+          "recall": 0.8
+        },
+        "stripe_payment_lifecycle": {
+          "count": 4,
+          "top1_hit_rate": 0.75,
+          "recall": 0.75
+        }
+      },
+      "oov_abstention_rate": 0.8333,
+      "oov_abstention_general": 0.9,
+      "oov_abstention_hard_near_domain": 0.8,
+      "id_false_abstention_rate": 0.0533,
+      "mean_candidates_id": 2.21,
+      "median_candidates_id": 1.0,
+      "p95_candidates_id": 8.0,
+      "mean_candidates_all": 1.88,
+      "mean_payload_tokens_id_raw_schema": 795.4,
+      "mean_payload_tokens_id_stage1_schema": 234.8,
+      "mean_payload_tokens_all_stage1_schema": 201.1,
+      "token_compression_pct_id_raw_schema": 99.07,
+      "token_compression_pct_id_stage1_schema": 99.73,
+      "latency_p50_ms": 316.317,
+      "latency_p95_ms": 634.38,
+      "stage1_model": "BAAI/bge-m3",
+      "enrichment_model": "mlx-community/Qwen3.5-4B-MLX-4bit",
+      "reranker_model": "BAAI/bge-reranker-v2-m3",
+      "rerank_pool_top_m": 20,
+      "bm25_weight_selected_on_train_mrr": 0.2,
+      "alpha": 0.05,
+      "alpha_oov": 0.05,
+      "score_mode": "margin",
+      "oov_mode": "max_score",
+      "calibrated_on": "atomic_single_tool_id_cal (n=120)",
+      "beta_coverage_lower_95": 0.9144,
+      "q_prune_single": 1.1875,
+      "q_oov": 5.6562,
+      "test_queries_split_into_multi_clause": 20
+    }
+  ],
+  "alpha_sensitivity_sweep": [
+    {
+      "alpha": 0.02,
+      "beta_coverage_lower_95": 0.9611,
+      "id_zero_miss_recall": 0.8667,
+      "confused_pairs_top1_hit_rate": 0.8167,
+      "confused_pairs_recall": 0.9333,
+      "unsliced_longtail_recall": 0.9,
+      "cross_slice_multi_zero_miss_recall": 0.6667,
+      "oov_abstention_rate": 0.8333,
+      "oov_abstention_hard_near_domain": 0.8,
+      "id_false_abstention_rate": 0.0533,
+      "mean_candidates_id": 2.98,
+      "median_candidates_id": 1.0,
+      "p95_candidates_id": 10.55,
+      "token_compression_pct_id_stage1_schema": 99.63
+    },
+    {
+      "alpha": 0.05,
+      "beta_coverage_lower_95": 0.9144,
+      "id_zero_miss_recall": 0.7867,
+      "confused_pairs_top1_hit_rate": 0.8167,
+      "confused_pairs_recall": 0.8333,
+      "unsliced_longtail_recall": 0.85,
+      "cross_slice_multi_zero_miss_recall": 0.5667,
+      "oov_abstention_rate": 0.8333,
+      "oov_abstention_hard_near_domain": 0.8,
+      "id_false_abstention_rate": 0.0533,
+      "mean_candidates_id": 2.21,
+      "median_candidates_id": 1.0,
+      "p95_candidates_id": 8.0,
+      "token_compression_pct_id_stage1_schema": 99.73
+    },
+    {
+      "alpha": 0.1,
+      "beta_coverage_lower_95": 0.8528,
+      "id_zero_miss_recall": 0.72,
+      "confused_pairs_top1_hit_rate": 0.8167,
+      "confused_pairs_recall": 0.8167,
+      "unsliced_longtail_recall": 0.75,
+      "cross_slice_multi_zero_miss_recall": 0.4667,
+      "oov_abstention_rate": 0.8333,
+      "oov_abstention_hard_near_domain": 0.8,
+      "id_false_abstention_rate": 0.0533,
+      "mean_candidates_id": 1.39,
+      "median_candidates_id": 1.0,
+      "p95_candidates_id": 3.55,
+      "token_compression_pct_id_stage1_schema": 99.83
+    },
+    {
+      "alpha": 0.15,
+      "beta_coverage_lower_95": 0.7951,
+      "id_zero_miss_recall": 0.72,
+      "confused_pairs_top1_hit_rate": 0.8167,
+      "confused_pairs_recall": 0.8167,
+      "unsliced_longtail_recall": 0.75,
+      "cross_slice_multi_zero_miss_recall": 0.4667,
+      "oov_abstention_rate": 0.8333,
+      "oov_abstention_hard_near_domain": 0.8,
+      "id_false_abstention_rate": 0.0533,
+      "mean_candidates_id": 1.22,
+      "median_candidates_id": 1.0,
+      "p95_candidates_id": 2.0,
+      "token_compression_pct_id_stage1_schema": 99.85
+    }
+  ]
+}

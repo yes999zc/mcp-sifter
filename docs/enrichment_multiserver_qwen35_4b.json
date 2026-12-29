@@ -1,0 +1,2411 @@
+{
+  "schema_version": "1.0.0",
+  "model_id": "mlx-community/Qwen3.5-4B-MLX-4bit",
+  "catalog_sha256": "2daa82f4259faf9cb655cd5098bd73eebeef0f259adf0c9089fcc69c30d97a3a",
+  "tool_count": 240,
+  "phrases_per_tool_target": 4,
+  "mean_phrases_per_tool": 3.996,
+  "generation_seconds": 69.89,
+  "zero_query_leakage_contract": "Generated strictly from per-tool {routing_name, clean_title, clean_description, inputSchema} with zero access to train/cal/test queries.",
+  "tools": [
+    {
+      "tool_name": "filesystem__append_text_file",
+      "input_sha256": "192adf798fe942884e3775e60d4c8d191daf40076fead6982264b86f4c8caaf8",
+      "phrases": [
+        "I want to add today's grocery list to the end of my notes file",
+        "Can you append this short message to the end of my diary entry?",
+        "Please write these new comments onto the bottom of my project log",
+        "I need to add this extra text to the end of my text file"
+      ]
+    },
+    {
+      "tool_name": "filesystem__check_write_permission",
+      "input_sha256": "55890c0ec1a05c376d2126b639eeecea392d6e01520acaf27baac0bff66d1cd6",
+      "phrases": [
+        "Can you check if I'm allowed to write files to my project folder without accidentally changing anything?",
+        "I need to know if my desktop directory is safe for me to save new documents",
+        "Is the path to my temporary files writable so I can drop my latest notes there?",
+        "Could you verify that I can write to the folder where I'm building my website?"
+      ]
+    },
+    {
+      "tool_name": "filesystem__compute_checksum",
+      "input_sha256": "0f0a1d7ffed5303fc91bab1856742b215aa39b8c99de147a3d36739af36fd02b",
+      "phrases": [
+        "What is the SHA-256 hash of my project's main configuration file?",
+        "Can you generate an MD5 checksum for the latest backup archive I just downloaded?",
+        "I need to verify the integrity of my log file, so what's its SHA-256 hash?",
+        "Could you calculate the SHA-256 digest for the text file I pasted into my notes?"
+      ]
+    },
+    {
+      "tool_name": "filesystem__copy_path",
+      "input_sha256": "c32420af15bd3ea8db42650e43fb6d93eb362a8a53ef8624841b5a4875a4a221",
+      "phrases": [
+        "I need to copy my project's main configuration file to a backup folder without changing its permissions",
+        "Can you duplicate the settings.json file from my desktop to the folder where I store my work backups?",
+        "I want to move my personal notes file to a new directory while keeping the original access rights intact",
+        "Please copy the latest version of my startup script to a temporary folder so I can test it safely"
+      ]
+    },
+    {
+      "tool_name": "filesystem__count_lines_of_code",
+      "input_sha256": "b928a343f6893ec33d8a89d219056493f88e57c360d0af57daa992c2a0d96ad5",
+      "phrases": [
+        "How many text files are in my Documents folder and how many lines of code do they contain?",
+        "I need to know the total number of image files in my Pictures directory along with their line count",
+        "Can you tell me how many JSON files are in my config folder and how many lines of data they have?",
+        "What is the breakdown of file types in my project root and how many non-blank lines are in each extension?"
+      ]
+    },
+    {
+      "tool_name": "filesystem__create_directory",
+      "input_sha256": "1320efa08d01129334dd05f69e6cce044c43b8c9a60b6b92af5b341011901c8e",
+      "phrases": [
+        "I need to create a new folder called \"project_notes\" inside my current workspace",
+        "Can you make a directory named \"data_backup\" for me?",
+        "I'd like to set up a folder structure with a main directory called \"reports\" and any necessary subfolders",
+        "Please create a directory called \"temp_files\" in my workspace"
+      ]
+    },
+    {
+      "tool_name": "filesystem__create_zip_archive",
+      "input_sha256": "d6aed1d58d8896113618185cfad8cf89f74797df360106657a5b26929cc0956f",
+      "phrases": [
+        "I need to zip up all the files in my \"project_docs\" folder so I can send them to my team",
+        "Can you create a zip file called \"backup_2023.zip\" from the folder where I'm currently working?",
+        "I have a specific file named \"report.pdf\" that I want to put into a new archive named \"final_report.zip\"",
+        "Please bundle the entire contents of my \"assets\" directory into a compressed file and save it as \"assets_archive.zip\""
+      ]
+    },
+    {
+      "tool_name": "filesystem__delete_empty_directory",
+      "input_sha256": "b17d312ebabca8c204012a2d6778a637e1f14bb5b8e2dd8a703e6babc3373080",
+      "phrases": [
+        "I need to delete this empty folder from my project directory",
+        "Can you remove the empty directory at /home/user/old_temp?",
+        "I'm trying to clean up my workspace and need to get rid of this empty folder",
+        "Please delete the empty directory specified by the path I provide"
+      ]
+    },
+    {
+      "tool_name": "filesystem__delete_file",
+      "input_sha256": "a8b559976504b1490fe9654c61d33b6d0202a02042813065fae26d125392ca63",
+      "phrases": [
+        "I need to delete the file I accidentally saved in my project folder",
+        "Can you remove the file located at /home/user/documents/old_report.txt?",
+        "I just want to get rid of that single text file from my workspace",
+        "Please delete the file with the path I just pasted for me"
+      ]
+    },
+    {
+      "tool_name": "filesystem__detect_encoding_and_mime",
+      "input_sha256": "268823d05964fc588597c170d0d2d02f700319e28d346a4ed8638fc15e84565b",
+      "phrases": [
+        "What MIME type and encoding does this file at /home/user/report.txt use?",
+        "Can you check if the file at /var/log/app.log is valid UTF-8 and tell me its type?",
+        "Is the file at /data/raw/image.png a text or binary file, and what encoding does it have?",
+        "What is the MIME type and whether the file at /tmp/notes.txt is valid UTF-8?"
+      ]
+    },
+    {
+      "tool_name": "filesystem__diff_two_files",
+      "input_sha256": "1bfe58dad63fe3354d95dea967f4ccf055b3c5beced72441f7a5b189947436c3",
+      "phrases": [
+        "Can you show me the differences between my notes file and the draft version I just saved?",
+        "I need a side-by-side comparison of the old config file and the new one I uploaded",
+        "What exactly changed between the project readme and the updated version in my folder?",
+        "Please list all the lines that are different between the source code file and the backup copy"
+      ]
+    },
+    {
+      "tool_name": "filesystem__directory_tree",
+      "input_sha256": "38d3630c64f43d8227923b6eec35d2a36ad026b294f5ef8a68580da36f47b757",
+      "phrases": [
+        "Can you show me the full folder structure of my home directory?",
+        "I need a list of all files and folders inside the /var/www project, but only going down 3 levels deep",
+        "What does the directory tree look like for my new \"blog\" folder if I set the maximum depth to 5?",
+        "Please generate a nested view of the /home/user/documents folder, but stop the recursion after 2 levels"
+      ]
+    },
+    {
+      "tool_name": "filesystem__extract_archive",
+      "input_sha256": "fb678b25297dbc300c72c5c36c92e6888e5d0b4577dec53ba94afc657b943cd9",
+      "phrases": [
+        "I need to unzip my project files from the archive located at /home/user/downloads/backup.zip into a new folder called extracted_projects",
+        "Can you safely extract the tar.gz file at /tmp/old_backup.tar.gz into my current working directory without any security issues?",
+        "I have a zip file at /var/data/records.zip that I want to unpack into /home/user/new_folder, but I'm worried about path traversal attacks",
+        "Please extract the archive at /home/user/input/archive.zip into the destination directory /home/user/output, ensuring the path"
+      ]
+    },
+    {
+      "tool_name": "filesystem__find_large_files",
+      "input_sha256": "554bad2c497d8c051d577ede0dca18d26cfdbb6b4297e39986cb1a0b057221db",
+      "phrases": [
+        "What are the biggest files in my Documents folder?",
+        "I need to see the top 5 largest files in my Downloads directory",
+        "Can you list the largest files in my home folder that are bigger than 100 megabytes?",
+        "Show me the 10 biggest files in the /var/www directory"
+      ]
+    },
+    {
+      "tool_name": "filesystem__find_recent_modified",
+      "input_sha256": "a4c21a4ef5094ad545cafe365ac91990a2749c88b4ca06f0baf52eff38e934b8",
+      "phrases": [
+        "What are the most recent files I've changed in my project folder?",
+        "Can you show me everything in my workspace that was updated in the last 10 minutes?",
+        "I need a list of all files modified within the last 5 minutes in my current directory",
+        "Which files in my root directory have been touched in the last 20 minutes?"
+      ]
+    },
+    {
+      "tool_name": "filesystem__get_disk_usage",
+      "input_sha256": "838e4d9001d3a02f38c3e49057c095c1f28fa10d3f1808ecbc801eaa5bf34d05",
+      "phrases": [
+        "How much disk space is my project folder using and how many files are in each subfolder?",
+        "I need a quick breakdown of the total bytes and file count for every immediate subdirectory in my home directory",
+        "Can you show me the disk usage summary grouped by the direct child folders of the path I provide?",
+        "What is the total size and number of files in each subdirectory of the folder I just pasted?"
+      ]
+    },
+    {
+      "tool_name": "filesystem__glob_find_files",
+      "input_sha256": "1b3048336962a2d58f0a44271d8b6f54595ffb8e5f927f51bba98dbf66f9939e",
+      "phrases": [
+        "Can you show me all the test files in my project using the pattern `**/*.test.ts`?",
+        "I need a list of every file that matches `*.spec.ts` starting from the current folder",
+        "What are the full paths to all files ending with `.json` that I can ignore the `node_modules` folder?",
+        "Please find all images matching the pattern `**/*.png` in my workspace"
+      ]
+    },
+    {
+      "tool_name": "filesystem__grep_content",
+      "input_sha256": "2bf5751b53826acf4d150d94041d0ff4b8dca72815d8e55ebe8683e88d827078",
+      "phrases": [
+        "I need to find all instances of the word \"error\" in my project files",
+        "Can you search my codebase for any lines containing the pattern \"TODO\" or \"FIXME\"?",
+        "Please list every file and line number where the regex pattern \"^\\s*//.*\" appears",
+        "I want to see all matches for the literal string \"api_key\" across my entire root directory"
+      ]
+    },
+    {
+      "tool_name": "filesystem__head_file",
+      "input_sha256": "e5da9982283f7c4f32dd7031748636a98d308adc91c9dc2ac68135f9e8e44bf8",
+      "phrases": [
+        "I need to grab the first few lines from this big CSV file to see what the data looks like",
+        "Can you show me the header of the JSONL file I just uploaded?",
+        "What are the first 10 lines of this large source file I'm working on?",
+        "I'd like to preview the top 20 lines of this CSV without reading the whole thing"
+      ]
+    },
+    {
+      "tool_name": "filesystem__inspect_symlink",
+      "input_sha256": "fe13e6e67b350fc5bac0628537f6e43de24260cb7d7fa86df89523fcca1c1e67",
+      "phrases": [
+        "What is the actual file that my shortcut at /home/user/docs/notes points to?",
+        "Can you tell me the full real path of the link I created in my project folder?",
+        "I need to verify that the target of this symbolic link is inside my allowed sandbox directory",
+        "Where does the link at /var/www/html/icons actually lead on the server?"
+      ]
+    },
+    {
+      "tool_name": "filesystem__list_allowed_roots",
+      "input_sha256": "dd013a9abfaa7649ba300b64177f1f80fccf0a13020fb7cb5a24fc7e3cce76c5",
+      "phrases": [
+        "What are the allowed workspace folders I can use in this sandbox environment?",
+        "Can you list the root directories that are set up for this file system?",
+        "Which folders are currently configured as the allowed roots for this sandbox?",
+        "I need to see the specific workspace root paths that are permitted for this filesystem"
+      ]
+    },
+    {
+      "tool_name": "filesystem__list_archive_contents",
+      "input_sha256": "fc650678717d7fa0a8b2b4a8c75837bc0083bbed3907dfabaf8c5348cc282230",
+      "phrases": [
+        "What files are inside this zip file and how big are they without actually unzipping it?",
+        "I need to see a list of all the entries in my tar archive along with their uncompressed sizes",
+        "Can you show me the filenames and byte sizes for everything stored in this tar.gz file?",
+        "What are the individual file names and their uncompressed sizes inside this zip archive?"
+      ]
+    },
+    {
+      "tool_name": "filesystem__list_directory",
+      "input_sha256": "7a8f49cc22a9b528650389053c58c79065395cda74d93ed7196fc48f42d59d94",
+      "phrases": [
+        "What files and folders are directly inside the \"Documents\" folder?",
+        "I need to see a list of everything in the \"Downloads\" directory",
+        "Can you show me all the files and subfolders in the \"Music\" folder?",
+        "What are the file names and sizes of the contents in the \"Pictures\" directory?"
+      ]
+    },
+    {
+      "tool_name": "filesystem__move_or_rename",
+      "input_sha256": "cd0130ebba6bea7050f06ae462dfec6eca54296aef89b5f06838c30fedab173b",
+      "phrases": [
+        "I need to move my project folder from the Desktop to the Documents directory",
+        "Can you rename my \"old_notes\" folder to \"final_notes\"?",
+        "I want to relocate my backup files from the Downloads folder to a new folder called \"Archives\"",
+        "Please move my \"config.json\" file from the root of the workspace into the settings subfolder"
+      ]
+    },
+    {
+      "tool_name": "filesystem__patch_text_file",
+      "input_sha256": "17782e9b0a7e374e3f5d6f03e6d2164e810c994c297a645e850c031b2005424c",
+      "phrases": [
+        "I need to change the word \"localhost\" to \"127.0.0.1\" in my config file without rewriting the whole thing",
+        "Can you replace every instance of \"old_password\" with \"new_password\" in my .env file?",
+        "I have a text file where I want to swap out the phrase \"TODO: implement feature\" with just \"implemented\"",
+        "Please update my script by replacing all occurrences of \"print('hello')\" with \"print('hi')\""
+      ]
+    },
+    {
+      "tool_name": "filesystem__read_file_lines",
+      "input_sha256": "64507fa1f4e0e1db0a708004df3e4501f41d27106dfbbef1b17f9c6b80af16b7",
+      "phrases": [
+        "Can you show me lines 100 through 150 from my project notes file?",
+        "I need to read a specific chunk of text from a large log file, starting at line 50 and ending at line 75",
+        "Could you grab the lines between 200 and 210 from my configuration file?",
+        "I'm looking for a small section of my big text file, specifically from line 10 to line 20"
+      ]
+    },
+    {
+      "tool_name": "filesystem__read_multiple_files",
+      "input_sha256": "6109ce10210311bcd99ffb969bdcb60caf7727100a7e884f315b3f769f4553a0",
+      "phrases": [
+        "I need to grab the text from all these project files at once instead of opening them one by one",
+        "Can you read through this list of file paths and give me the contents of each one?",
+        "I have a bunch of workspace files I need to check, so please batch read them and let me know if any fail",
+        "What's the best way to get the contents of these specific files in a single request?"
+      ]
+    },
+    {
+      "tool_name": "filesystem__read_text_file",
+      "input_sha256": "2eb456b3dd168bf178d41dd307780e4679e66d28d93f13d27b176e5e25a00fd7",
+      "phrases": [
+        "Can you show me the full text of the file at my current working directory?",
+        "I need to read the entire contents of this local file using its relative path",
+        "Please fetch the complete UTF-8 text from the file located at this path in my workspace",
+        "What does the file at this relative path contain when read completely?"
+      ]
+    },
+    {
+      "tool_name": "filesystem__stat_path",
+      "input_sha256": "bd642a57c56b6abdb24b9eacbc844b0d38806921007557edec469da78d24e810",
+      "phrases": [
+        "What is the size, modification date, and permissions of the file at /home/user/documents/report.pdf?",
+        "Can you tell me if the path /var/log/app.log is a regular file, directory, or symlink along with its size?",
+        "I need to know the byte size and last modified time for the directory /etc/config/settings.ini",
+        "What are the file type and permissions for the symlink /opt/tools/myapp pointing to /usr/bin/myapp?"
+      ]
+    },
+    {
+      "tool_name": "filesystem__tail_file",
+      "input_sha256": "ac4f451bdb725d7c47eb00563a1922eab391a2e7aa24b6db06532d57e444da0f",
+      "phrases": [
+        "Can you show me the last 50 lines of my server log file at /var/log/app.log?",
+        "I need to see the most recent 20 lines from the transcript saved in /home/user/notes/session.txt",
+        "What are the final 100 lines of the growing file located at /data/backup/backup_2024.log?",
+        "Please list the last 15 lines of the file I just pasted into /tmp/debug_output.txt"
+      ]
+    },
+    {
+      "tool_name": "filesystem__validate_json_yaml_file",
+      "input_sha256": "afe92a9624b0852c7c43502335d2963699da98dccf4647e7d176f4c9d6a19ac1",
+      "phrases": [
+        "Can you check if my project's settings.json file has any syntax errors?",
+        "I need to validate the structure of my new config.toml before I start using it",
+        "Could you run a quick check on my local configuration file to make sure it's valid?",
+        "Please tell me the exact line and column where the error is in my JSON file"
+      ]
+    },
+    {
+      "tool_name": "filesystem__write_text_file",
+      "input_sha256": "1bc33cf4312923a7f954a46b79894aa11d05c3acf04d6956e4cf74796e83f196",
+      "phrases": [
+        "I need to save my new grocery list to a text file in my Documents folder",
+        "Can you write this paragraph about my weekend plans into a file called vacation_notes.txt?",
+        "I want to create a backup of my notes by overwriting the file at C:./workspace/MyNotes/backup.txt with this text",
+        "Please generate a simple text file at /home/user/project/readme.txt containing this description of the project"
+      ]
+    },
+    {
+      "tool_name": "github__add_issue_comment",
+      "input_sha256": "f9ab3c40aae1fd212d45ec218539d8546610a45ee27feebf4d11bd93b32b1d79",
+      "phrases": [
+        "I need to add a comment to issue #42 in the React-frontend repo under the microsoft organization",
+        "Can you post a reply to the pull request #158 in the open-source-libs repository from the github-org team?",
+        "I want to leave a note on issue #7 in the data-pipeline repo owned by the analytics-team",
+        "Please add a comment to pull request #99 in the mobile-app repo under the tech-startup organization"
+      ]
+    },
+    {
+      "tool_name": "github__compare_commits",
+      "input_sha256": "274462fcc3b274b73e3ae39a4c5b9f115ecdaf440734efd1913dfd14a028a691",
+      "phrases": [
+        "I want to see how many commits are ahead of my main branch when I compare it to my feature branch",
+        "Can you show me the combined diff between the latest release tag and the current development branch?",
+        "I need to compare the number of commits between two specific commit hashes I found in the changelog",
+        "What is the difference between the main branch and the hotfix branch I just created for the security update?"
+      ]
+    },
+    {
+      "tool_name": "github__create_branch",
+      "input_sha256": "66d66ade7a289a2b37e7da21fbdcd0aefe3f0da4d357e9c899c34c513aeeaf78",
+      "phrases": [
+        "I need to create a new branch called \"feature-login-fix\" in the \"my-app\" repository owned by \"acme-corp\" starting from the latest commit SHA",
+        "Can you set up a new branch named \"bugfix-2024\" in the \"open-source-lib\" repo under \"tech-team\" that points to the specific commit hash I just pasted?",
+        "I want to create a branch called \"docs-update\" in the \"internal-tools\" repository for \"dev-team\" using the commit SHA from the previous release"
+      ]
+    },
+    {
+      "tool_name": "github__create_issue",
+      "input_sha256": "b5b74a9b70ee79d9d2a3cea2efee5784e2a9c96685d5efc3e946a636852878bc",
+      "phrases": [
+        "I want to create a new issue in the React repository with the title \"Fix navigation bug\" and a detailed description of the problem",
+        "Can you open an issue in the main Python repo titled \"Add support for Python 3.12\" with a full markdown explanation of the feature request?",
+        "I need to create a bug report in the Vue.js project called \"Styling breaks on mobile devices\" and include a link to the screenshot in the body",
+        "Please create a new issue in the Terraform repository with the title \"Memory leak in state"
+      ]
+    },
+    {
+      "tool_name": "github__create_or_update_file",
+      "input_sha256": "49991c6a512c5c86510efb0f7b98666ed5d7c49cd3a2205921c40748b0d11f44",
+      "phrases": [
+        "I want to update the README file in my React project repository with the latest changes to the login page",
+        "Can you commit my updated CSS styles to the main branch of the design-system repo with a note about fixing the mobile layout?",
+        "I need to add a new helper function to the utils folder in my personal project and include a description of the feature",
+        "Please update the config file in my team's shared repository with the new environment variables and commit it to the staging branch"
+      ]
+    },
+    {
+      "tool_name": "github__create_pull_request",
+      "input_sha256": "5d00c995b283fcdf186cd4c300c16c132d1eaecda468bd0f0104006ff4ecd2d4",
+      "phrases": [
+        "I want to create a pull request on the main branch to merge my new feature branch into the master branch",
+        "Can you open a pull request from my \"feature-login\" branch into the \"main\" branch for the auth-service repository?",
+        "I need to submit a pull request to add my changes to the \"develop\" branch of the payment-api project",
+        "Please create a draft pull request that moves my \"hotfix-urgent\" branch into the \"production\" branch for the billing system"
+      ]
+    },
+    {
+      "tool_name": "github__create_release",
+      "input_sha256": "36c206264de1add99fbd91f70ba48ddd30fbecaaa6afd86bf29f946eb00eabc9",
+      "phrases": [
+        "I want to create a new release for my project called \"v1.2.0\" with a changelog that lists all the bug fixes I added this week",
+        "Can you help me publish a release for the \"my-awesome-app\" repository with the tag \"beta-3\" and include some notes about the new features?",
+        "I need to set up a release for my \"personal-blog\" repo with the version tag \"2.0.0\" and a title that says \"Major Update\"",
+        "Could you create a release for the \"open"
+      ]
+    },
+    {
+      "tool_name": "github__delete_branch",
+      "input_sha256": "6161a104a66bffdbeb412badc85eee4cd1cd449bc0f16440a0222aca4d996e5b",
+      "phrases": [
+        "I need to remove the \"feature-login\" branch from the \"my-app\" repository owned by \"acme-corp\"",
+        "Can you delete the \"hotfix-bug-5\" branch from the \"public\" repo under the \"dev-team\" organization?",
+        "I want to get rid of the \"v1.0-release\" branch from the \"enterprise-solution\" repo that belongs to \"startup-inc\"",
+        "Please delete the \"temp-staging\" branch from the \"personal-projects\" repository owned by \"johndoe\""
+      ]
+    },
+    {
+      "tool_name": "github__get_commit_diff",
+      "input_sha256": "203e8b8148930115de1a6b6ea5d6a77b0a2ac448907b3ad32f11ea80784c6fa4",
+      "phrases": [
+        "I need to see the exact code changes and line count differences between my last commit and the one before it on the main branch",
+        "Can you pull the unified diff for commit abc123 in the React-Native-App repository under my GitHub account?",
+        "What files were modified and how many lines changed in the specific commit hash I just pushed to the project?",
+        "I'm trying to understand what exactly changed in that specific version, so please show me the patch diff for that commit"
+      ]
+    },
+    {
+      "tool_name": "github__get_file_contents",
+      "input_sha256": "19391055b5bd8dea44e7e6953eec0019d07b379108a8a8237d360c8cf2febb0f",
+      "phrases": [
+        "Can you show me the contents of the README file in the main branch of the React project?",
+        "I need to see the list of files in the src directory for the user-authentication repo",
+        "What does the main configuration file look like in the master branch of the open-source project?",
+        "Please get me the raw text of the index.js file from the latest commit of the library"
+      ]
+    },
+    {
+      "tool_name": "github__get_issue",
+      "input_sha256": "d4402d12f4252f19481321bec294fad435b7230ac42b56940bea3478cb5a4069",
+      "phrases": [
+        "Can you pull up the full details for issue #42 in the React-frontend repo under the microsoft organization?",
+        "I need to see all the labels and assignees for bug 101 in the main-website repository",
+        "What is the current status and all the comments for issue 55 in the payment-service repo owned by stripe?",
+        "Could you fetch the complete information for issue #3 in the mobile-app repository under the google org?"
+      ]
+    },
+    {
+      "tool_name": "github__get_pull_request",
+      "input_sha256": "77bcacb47c7a44b8825cd0830108ce53b97d27f9e860297c9c710952d0528fa6",
+      "phrases": [
+        "Can you tell me if the merge request for the new feature branch in the main repo is ready to be merged?",
+        "I need to check the current status of the CI tests for pull request number 42 on the user's repository",
+        "What are the latest details and mergeability status for pull request 15 in the open-source project?",
+        "Could you look up the CI check results and branch reference for the latest pull request in the developer's main project?"
+      ]
+    },
+    {
+      "tool_name": "github__get_pull_request_diff",
+      "input_sha256": "dd439962ed1f26e6c7ed8a18448f38ce1d00917b68893538dedacd49aa3d16b4",
+      "phrases": [
+        "I need to see the list of files that changed in pull request #42 on the main repository",
+        "Can you show me the code differences for the changes made in pull request #15 on the React project?",
+        "What are the specific file changes and the new code for pull request #88 on the backend service?",
+        "I'm looking for the unified diff of all modified files in pull request #3 on the open-source project"
+      ]
+    },
+    {
+      "tool_name": "github__get_repository",
+      "input_sha256": "d5dfa6c83042a6df87d998a0864576ec8f8a0e22a7fee26ed2c843ff8e5b7672",
+      "phrases": [
+        "What is the default branch, star count, and fork count for the repository owned by my company under the name \"my-app\"?",
+        "Can you tell me if the GitHub repo \"my-app\" is public or private and whether it has been archived?",
+        "I need to know the visibility status and total number of forks for the repository \"my-app\" owned by my organization",
+        "What are the default branch and archive status for the GitHub repository \"my-app\" that belongs to my team?"
+      ]
+    },
+    {
+      "tool_name": "github__get_workflow_run_logs",
+      "input_sha256": "24cfbc785000c99e267cf4781f0beca5ad8d43b0f1189256664ea209d4fc9b29",
+      "phrases": [
+        "Can you show me the error messages and log details for the failed build of my project in the `my-org/my-repo` repository for run number 12345?",
+        "I need to see what went wrong with the last workflow execution for `my-org/my-repo` so I can fix the deployment issue",
+        "Could you pull up the step summaries and any log excerpts for the failed GitHub Actions run with ID 98765 in the `my-org/my-repo` repo?",
+        "I'm trying to debug why my latest"
+      ]
+    },
+    {
+      "tool_name": "github__list_branches",
+      "input_sha256": "dafc5aeff8ab91103c797ba3ab1293b2fa329049c8344f755e5160481cfe2183",
+      "phrases": [
+        "I need to see all the branch names and their latest commit hashes for the main project repository",
+        "Can you show me a list of branches for the user's repo, but only include the ones that have protection enabled?",
+        "What are the branch names and their head commits for the developer's repository, starting from the first page of results?",
+        "I'm looking for the branch names, commit SHAs, and protection status for the admin's repository, but I only want to see the protected branches"
+      ]
+    },
+    {
+      "tool_name": "github__list_code_scanning_alerts",
+      "input_sha256": "b2ea43ca61fb27877a896c43508fe2f451e84c54b34abc92f4758ea82f8a03a8",
+      "phrases": [
+        "Can you show me all the security alerts for the code in the main branch of my project?",
+        "I need to see every open code scanning issue found in the repository I just pushed to",
+        "What are the latest SARIF findings from CodeQL for the latest release of my app?",
+        "List all the closed security vulnerabilities I found in the code last month"
+      ]
+    },
+    {
+      "tool_name": "github__list_commits",
+      "input_sha256": "1f0230d48a5b809d14c380368f2b77715273807252f5d67e6f59f763038bdd3b",
+      "phrases": [
+        "Show me the commit history for the main branch of the React project",
+        "List all the changes made to the login.js file in the last week",
+        "What are the recent commits on the develop branch for the user-authentication repository?",
+        "Give me a summary of every commit for the mobile-app repo, starting from page 1"
+      ]
+    },
+    {
+      "tool_name": "github__list_dependabot_alerts",
+      "input_sha256": "016c062e34c94f3c7fed604d805485d353ae475850959b471579bddce526ec46",
+      "phrases": [
+        "Show me all the open security warnings for the React project in my team's repository",
+        "I need to see only the critical and high severity alerts for the main branch of my app",
+        "List any unfixed dependency issues in the finance module that are currently open",
+        "What are the open low and medium vulnerability alerts for the new mobile app repository?"
+      ]
+    },
+    {
+      "tool_name": "github__list_issue_comments",
+      "input_sha256": "5225d8e49c3c2266b2903ec68cf98e4de209af56d9ad126190508d5aa7d5898e",
+      "phrases": [
+        "Can you show me all the replies people left on the bug report for the login feature in the main repository?",
+        "I need to read through every comment on issue #42 from the security team's repo, starting from the oldest ones",
+        "What are the full discussions and all the back-and-forth messages on the open issue about the payment gateway error?",
+        "Please list out the chronological thread of comments for the feature request we filed last week in the public repository"
+      ]
+    },
+    {
+      "tool_name": "github__list_issues",
+      "input_sha256": "802d7fd9fa1dd61347ab1bed09b611c4ce841787493bc8c97a9576d92b59a6c5",
+      "phrases": [
+        "Can you show me all the open issues in the React-Native repo?",
+        "I need a list of closed issues from the main repository",
+        "What are the open issues assigned to Sarah in the mobile-app project?",
+        "Please list any open issues that have the \"bug\" label in the dashboard"
+      ]
+    },
+    {
+      "tool_name": "github__list_milestones",
+      "input_sha256": "e3f82e3c7adbe613f39f262ae819ed4b87d57f6ffd3d0e49d63ec9d89c0aa362",
+      "phrases": [
+        "What are the upcoming release milestones for the React project?",
+        "I need to see all the milestones for the React repo, including both open and closed ones",
+        "Can you show me the milestones for the React project that are currently open?",
+        "What are the release milestones for the React project that have already been closed?"
+      ]
+    },
+    {
+      "tool_name": "github__list_org_members",
+      "input_sha256": "33ce51ee6d39cd63df453e9ec33183d126f2362584f314d68ed6f26511c77639",
+      "phrases": [
+        "Can you show me a list of everyone in the GitHub organization called \"my-company\"?",
+        "I need to see all the members in the \"tech-team\" org, but I only want to know who has admin access",
+        "What are all the people in the \"open-source-project\" organization, including both admins and regular members?",
+        "Please list out the members of the \"design-studio\" org, but filter it so I only see the people with the admin role"
+      ]
+    },
+    {
+      "tool_name": "github__list_pull_requests",
+      "input_sha256": "dd0bd3c95550b8f7dd08399cf7a11203a688521f5b0874ebb6539ee032259c09",
+      "phrases": [
+        "Show me all the open pull requests for the React project in the main branch",
+        "List every closed pull request for the mobile-app repository since we need to review them",
+        "What are the open pull requests targeting the staging branch for the new feature?",
+        "Find all closed pull requests for the dashboard repo that were based on the develop branch"
+      ]
+    },
+    {
+      "tool_name": "github__list_releases",
+      "input_sha256": "604537e2a84ef260041b22119c694c9f693d733df9febf86321a26f5b650d66f",
+      "phrases": [
+        "Can you show me all the release notes and download links for the React project?",
+        "I need a list of every version update for the my-app repository, including any attached files",
+        "What are the changelogs and asset URLs for the latest releases of the user-data repository?",
+        "Please list all published tags and their associated download links for the main-branch repo"
+      ]
+    },
+    {
+      "tool_name": "github__list_workflow_runs",
+      "input_sha256": "c05e8c51328216eee5d72c87c02d148803cdb23580f8c6b60a29b25c62851be6",
+      "phrases": [
+        "Can you show me all the recent builds for the main branch of the React project?",
+        "I need to see the last few failed deployments for the production branch of my app",
+        "What are the most recent successful runs for the development branch of the new feature?",
+        "List all the in-progress CI jobs for the master branch of the open-source library"
+      ]
+    },
+    {
+      "tool_name": "github__list_workflows",
+      "input_sha256": "d97d0b4aedf689ae1585f86d812bd2aca7cd60ff28268f41f0b7a1c236e1b1f8",
+      "phrases": [
+        "Can you show me all the GitHub Actions workflows I've set up for my project?",
+        "I need a list of every CI/CD pipeline defined in the main repository",
+        "What are the names of all the workflow files configured for this owner and repo?",
+        "Please list all the GitHub Actions YAML definitions currently active in that repository"
+      ]
+    },
+    {
+      "tool_name": "github__merge_pull_request",
+      "input_sha256": "07a576b73bcccecab31b11ebda374d35d5a25ab1bf3f5a183246d364f9467b7b",
+      "phrases": [
+        "I want to merge pull request #42 into the main branch of the React-Native-App repo using a squash merge",
+        "Can you please merge pull request #105 from the feature-branch into the master branch of the data-pipeline repo with a rebase strategy?",
+        "I need to merge pull request #78 in the user-portal repository using the default merge commit method",
+        "Please merge pull request #112 in the billing-service repo using a squash merge to combine all the commits"
+      ]
+    },
+    {
+      "tool_name": "github__search_code",
+      "input_sha256": "81ad56856baacc213d0534cf8cacfe0eaca3f10a0718a7d3b46aa851c61aff70",
+      "phrases": [
+        "I need to find all the JavaScript files in my project that contain the word \"async\"",
+        "Can you search my codebase for any lines that mention \"error handling\"?",
+        "I'm looking for all Python files that have the function name \"process_data\" in them",
+        "Please show me the first page of results for a search across all repositories for the term \"API\""
+      ]
+    },
+    {
+      "tool_name": "github__search_issues",
+      "input_sha256": "559dd6a4b8660a78ecc95256a91a072d40b8f426642eb9d42e8565a6a0693ba0",
+      "phrases": [
+        "I need to find all open issues in my company's GitHub where the title mentions \"bug\" or \"critical error\"",
+        "Can you help me search for any issues across our organization that were created in the last month?",
+        "I'm looking for a list of all GitHub issues that have been updated recently so I can prioritize my work",
+        "Please search GitHub for any issues in our project that contain the word \"login\" and sort them by the most recent comments"
+      ]
+    },
+    {
+      "tool_name": "github__search_pull_requests",
+      "input_sha256": "3f464d023aad423ae88f6f6eb6211acff1011e215b96a452b9f768da469d3583",
+      "phrases": [
+        "Can you find all the open pull requests I've written in my last few weeks?",
+        "I need to see a list of draft pull requests that are currently waiting for review",
+        "What are the most recently updated pull requests across all my repositories?",
+        "Show me every pull request that has the word \"bugfix\" in its description"
+      ]
+    },
+    {
+      "tool_name": "github__search_repositories",
+      "input_sha256": "974806037cba4c945d4e9bba449f0e7dc826bfc1cff7f035cb3161e222c72bb8",
+      "phrases": [
+        "I want to find all Python repositories on GitHub that have at least 100 stars",
+        "Can you show me a list of the most recently updated repositories in the JavaScript category?",
+        "I'm looking for open-source projects related to machine learning that have more than 500 forks",
+        "Help me search for any GitHub repos that mention \"data visualization\" and are sorted by the number of stars"
+      ]
+    },
+    {
+      "tool_name": "github__set_issue_labels",
+      "input_sha256": "c0190024fe18ff3f7aa1881804a40387fc5eab5023d1684b39624e0566eea7c9",
+      "phrases": [
+        "I need to add the \"bug\" and \"high priority\" labels to issue #42 in the react-native repo",
+        "Can you update the labels on GitHub issue #105 in the my-frontend repository to include \"documentation\" and \"review needed\"?",
+        "I want to change the labels on pull request #33 in the data-pipeline repo from \"in progress\" to \"ready for review\"",
+        "Please set the labels \"security fix\" and \"urgent\" on issue #78 in the payment-service repository"
+      ]
+    },
+    {
+      "tool_name": "github__submit_pr_review",
+      "input_sha256": "c2552fc3b78e79a6a1e5e395408cad5807aca88a016fb25524e66d46762f8885",
+      "phrases": [
+        "I want to approve this pull request for the main branch",
+        "Can you add a comment to the PR #42 explaining why the changes need more work?",
+        "I need to request changes on the new-feature branch for PR #15",
+        "Please approve the pull request for the bug fix on the production branch"
+      ]
+    },
+    {
+      "tool_name": "github__trigger_workflow_dispatch",
+      "input_sha256": "bf5bd10ff8892ee765c64455b824be1c5646cd28dbc81b792ae760fdb12af9a4",
+      "phrases": [
+        "I want to trigger a build on my main branch for the new feature I just pushed",
+        "Can you start the deployment workflow for the production branch with the latest code?",
+        "I need to run the nightly test suite manually for the staging environment",
+        "Please execute the release workflow on the v1.2 tag with the standard release parameters"
+      ]
+    },
+    {
+      "tool_name": "github__update_issue",
+      "input_sha256": "ef3e17d9928a6515eec28a9e52ea0d1ad51e0397beedfdd22210b61c7a3913ec",
+      "phrases": [
+        "I need to change the title of issue #42 in the React-Native repo to reflect the new bug fix",
+        "Can you close issue #108 in the main repository since the user has confirmed the problem is resolved?",
+        "I want to update the description for issue #33 in the mobile-app repo to include the latest testing notes",
+        "Please assign the new bug fix task to Sarah and update the body text for issue #77 in the dashboard repo"
+      ]
+    },
+    {
+      "tool_name": "kubernetes__check_resource_quotas",
+      "input_sha256": "c0b93aefa1e893c2f4618b611ebf630a6eea8541828768cd93c42e7da862bdf3",
+      "phrases": [
+        "What are the CPU and memory limits for my production namespace compared to what we're actually using right now?",
+        "I need to see how many pods are currently running in the staging namespace against its resource quota",
+        "Can you tell me if the default namespace has hit its hard limits on RAM or CPU usage?",
+        "How much of the storage and compute quota in my development namespace has been consumed so far?"
+      ]
+    },
+    {
+      "tool_name": "kubernetes__cordon_node",
+      "input_sha256": "e5879e71f490e011beac3e2a04886ad8a5c080cd9a503f9676c93906567a1470",
+      "phrases": [
+        "I need to stop the worker node named \"prod-worker-01\" from accepting new jobs while keeping the pods running on it",
+        "Can you mark the node \"prod-worker-02\" as unschedulable so it won't schedule new tasks?",
+        "I want to make the node \"prod-worker-03\" schedulable again so it can start handling new workloads",
+        "Please unblock the worker node \"prod-worker-04\" by making it schedulable without evicting any existing pods"
+      ]
+    },
+    {
+      "tool_name": "kubernetes__delete_deployment",
+      "input_sha256": "409b3430f1dfaeb2cfe880645f633c2878b1b6f1399370d3741a1ad9b7d15b49",
+      "phrases": [
+        "I need to remove the \"my-app\" deployment from the \"production\" namespace because it's no longer needed",
+        "Can you delete the \"web-server\" deployment that I created in the \"staging\" namespace?",
+        "I want to permanently get rid of the \"api-service\" deployment in the \"default\" namespace",
+        "How do I delete the \"frontend\" deployment from the \"dev\" namespace?"
+      ]
+    },
+    {
+      "tool_name": "kubernetes__delete_pod",
+      "input_sha256": "d6f526d140dff66d4c9ee6d96bac98ef7d8840aed27422aff19127ac5f42fc1b",
+      "phrases": [
+        "I need to delete the pod named \"web-frontend-5d8f9\" in the \"production\" namespace so the system can restart it",
+        "Can you remove the pod called \"database-primary\" from the \"staging\" namespace to trigger a new instance?",
+        "I want to delete a specific pod in the \"logging\" namespace with a 30-second grace period before it's removed",
+        "How do I delete the pod named \"api-server-abc12\" in the \"default\" namespace so a fresh one gets created?"
+      ]
+    },
+    {
+      "tool_name": "kubernetes__describe_pod",
+      "input_sha256": "71d05ba40b1c8a1375518399294f1bc3e30fe9ccc053716a333e9b6695b67b3c",
+      "phrases": [
+        "Can you show me all the events and conditions for my pod in the production namespace?",
+        "I need to see the full specs for my pod, including any init containers and their exit codes",
+        "What are the volume mounts and container details for the pod named \"web-frontend\" in the default namespace?",
+        "Please list out any OOMKilled errors or other issues for the pod \"api-server\" in the staging namespace"
+      ]
+    },
+    {
+      "tool_name": "kubernetes__get_configmap",
+      "input_sha256": "9a3b4875183bd6e1375296ba68f9ace3af8607968f2a6570dd3c7e41811025f1",
+      "phrases": [
+        "How can I get the application settings from the ConfigMap in the production namespace?",
+        "I need to read the database connection details stored in the \"app-config\" ConfigMap",
+        "What is the current value of the log level setting in the \"logging-config\" ConfigMap?",
+        "Can you show me the user preferences stored in the \"frontend-settings\" ConfigMap for the staging environment?"
+      ]
+    },
+    {
+      "tool_name": "kubernetes__get_deployment",
+      "input_sha256": "bd656f3d3615f19819b287c1fe20d693b430b5503b77e4ebb0f8e1ff23d21df8",
+      "phrases": [
+        "Can you check the image tags, resource limits, and health checks for my app in the production namespace?",
+        "I need to see what resource requests and limits are set for the staging deployment",
+        "What rollout strategy is currently configured for the new version in the default namespace?",
+        "Could you inspect the probes and resource settings for my main application deployment?"
+      ]
+    },
+    {
+      "tool_name": "kubernetes__get_helm_release_values",
+      "input_sha256": "f46891f0f77c0b70e3e43d39f2092eaf1d3731b27d054d5dbd5243b2715923fc",
+      "phrases": [
+        "What are the custom values I've set for my Kubernetes release named \"my-app\" in the \"production\" namespace?",
+        "I need to see the specific overrides I applied to the Helm release called \"web-server\" in the \"staging\" namespace",
+        "Can you show me the current configuration values for the Helm release \"database\" in the \"dev\" namespace?",
+        "What custom settings are currently active for the \"api-gateway\" Helm release in the \"default\" namespace?"
+      ]
+    },
+    {
+      "tool_name": "kubernetes__get_node_metrics",
+      "input_sha256": "fa8c8929f949d6321e9b422659f7348235cbed5304eac9b9ebbf7489da5d2f9f",
+      "phrases": [
+        "How much CPU and memory are my Kubernetes worker nodes currently using?",
+        "Can you show me the live CPU and RAM usage for each node in my cluster?",
+        "I need to see the real-time CPU and memory allocation percentages across all my worker nodes",
+        "What are the current CPU and memory utilization levels for the nodes in my Kubernetes cluster?"
+      ]
+    },
+    {
+      "tool_name": "kubernetes__get_pod_logs",
+      "input_sha256": "d51acc19152c4356b45b83784e8bf92f98a75986b6fa9491bea4652f6ecc7305",
+      "phrases": [
+        "Can you show me the latest error messages from the \"web-frontend\" container in the \"production\" namespace?",
+        "I need to see the last 50 lines of output from the \"api-server\" pod in the \"staging\" namespace",
+        "Could you pull the logs from the previous crashed instance of the \"database\" container in the \"dev\" namespace?",
+        "What were the final lines of output from the \"worker\" container in the \"test\" namespace before it stopped?"
+      ]
+    },
+    {
+      "tool_name": "kubernetes__get_pod_metrics",
+      "input_sha256": "c9835150f58f3934115867a7178ecfed731cb7c85b73f860cab0233e1c0946cf",
+      "phrases": [
+        "What's the current CPU and memory usage for all pods in the production namespace?",
+        "I need to see how much RAM and CPU the pods in the staging environment are using right now",
+        "Can you check the live CPU and memory consumption for any pods matching the label \"app=web\"?",
+        "How many millicores of CPU and MiB of RAM are being used by pods in the default namespace at this moment?"
+      ]
+    },
+    {
+      "tool_name": "kubernetes__get_rollout_status",
+      "input_sha256": "774a9495770ae7ecd3b631b8d4c6540ec84d7d7945cbde38138ddaf3f9def7d9",
+      "phrases": [
+        "Can you tell me how far along the rollout is for my main deployment in the production namespace?",
+        "I need to know if there are any pods stuck in a surge state for the new version in my app namespace",
+        "What's the current status of the rollout for my latest deployment, and are we still within the deadline?",
+        "How many pods are currently in the surge state for the deployment I just created in the staging namespace?"
+      ]
+    },
+    {
+      "tool_name": "kubernetes__list_configmaps",
+      "input_sha256": "2ffcda9c9c5cceff6ea54003c0190ac6907ecaf5f860b7418295e762e9375573",
+      "phrases": [
+        "What ConfigMaps are available in the production namespace?",
+        "I need to see all the key names stored in the default namespace",
+        "Can you list the ConfigMaps currently running in my staging environment?",
+        "Show me the top-level keys for every ConfigMap in the development namespace"
+      ]
+    },
+    {
+      "tool_name": "kubernetes__list_daemonsets",
+      "input_sha256": "8676aeac4b58956556ddc8bf6dbd20660f27473b372bdb43c5f4f3a05c585c80",
+      "phrases": [
+        "Can you show me all the daemon sets running across the whole cluster?",
+        "I need to see how many of these are scheduled versus ready, especially in the kube-system namespace",
+        "What are the node-wide log collectors and monitoring agents that are currently ready?",
+        "List me the CNI agents and other node-level tools that are deployed across my Kubernetes cluster"
+      ]
+    },
+    {
+      "tool_name": "kubernetes__list_deployments",
+      "input_sha256": "55093dd1da86d04231bab877bc5494dcf565ac7a3b6a5e76c020707347b41d28",
+      "phrases": [
+        "Can you show me all the Kubernetes deployments in my default namespace?",
+        "I need to see how many replicas are ready for each service in the production namespace",
+        "What are the current desired, ready, updated, and available replica counts for every deployment in my namespace?",
+        "List out all the deployments in the namespace so I can check their status"
+      ]
+    },
+    {
+      "tool_name": "kubernetes__list_events",
+      "input_sha256": "1ba6afdc8b9f688580c805f22786ad149f7ee464ff2bd843c456f94c219659ee",
+      "phrases": [
+        "Can you show me all the failed scheduling events happening in my production namespace?",
+        "I need to see any back-off or eviction warnings for the cluster right now",
+        "What are the recent failed mount events for my development namespace?",
+        "Please list only the warning-level events for my cluster so I can check for issues"
+      ]
+    },
+    {
+      "tool_name": "kubernetes__list_helm_releases",
+      "input_sha256": "65930aafd37f2bd1a9f7887eb91404d25599a4065e20a3c283b27a5a59f4d34c",
+      "phrases": [
+        "What Helm releases are currently installed in my production namespace?",
+        "Can you show me all the chart and app versions for releases in the default namespace?",
+        "I need to see the deployment status of every Helm release in the staging namespace",
+        "List out all the installed Helm charts in my namespace so I can check their versions"
+      ]
+    },
+    {
+      "tool_name": "kubernetes__list_hpas",
+      "input_sha256": "61d366c2f508ad82f6b7d15b74898efb69dcd276156b3a2ead03ca329a0abb9e",
+      "phrases": [
+        "What are the current CPU and custom metric readings for the HorizontalPodAutoscalers in the production namespace?",
+        "Can you show me the minimum and maximum replica limits configured for the autoscalers in my namespace?",
+        "I need to see the scaling conditions and current status for all HorizontalPodAutoscalers in the staging namespace",
+        "What are the active scaling rules and current replica counts for the HorizontalPodAutoscalers in the development namespace?"
+      ]
+    },
+    {
+      "tool_name": "kubernetes__list_ingresses",
+      "input_sha256": "577964412201c78974fbc2518b0d33b595df61dfc61e7e9b6f7441c3248e478a",
+      "phrases": [
+        "What are all the TLS hostnames and path rules currently configured in the production namespace?",
+        "I need a list of every ingress rule and its associated certificate binding for the staging namespace",
+        "Can you show me which hostnames are using TLS secrets in the default namespace?",
+        "What are the HTTP routing rules and TLS secrets assigned to the ingress resources in my development namespace?"
+      ]
+    },
+    {
+      "tool_name": "kubernetes__list_jobs_and_cronjobs",
+      "input_sha256": "b3e9cd7f9409c5467116469bd95dae524d89edbc1f7d82919ed4ae3f64391d8e",
+      "phrases": [
+        "Can you show me all the Kubernetes jobs and cron jobs running in the production namespace?",
+        "I need a list of every scheduled task and one-off job currently defined in the dev namespace",
+        "What are the last run times and how many times each job has failed in the staging namespace?",
+        "Please list all the batch jobs and cron schedules that exist in the default namespace"
+      ]
+    },
+    {
+      "tool_name": "kubernetes__list_namespaces",
+      "input_sha256": "f3d6887411fac720181ed2d262ddb8a2ce7401f9ed240f9655bc27129e263655",
+      "phrases": [
+        "Can you show me all the namespaces in my cluster that are currently active?",
+        "I need a list of every namespace, including any that are still terminating",
+        "Could you filter the namespaces to only show me the ones that have a specific label?",
+        "What are all the namespaces in the cluster along with their current status?"
+      ]
+    },
+    {
+      "tool_name": "kubernetes__list_network_policies",
+      "input_sha256": "af45d427cb83a9d1b37e6c2e4aa7f8dcb41a1ed738d416741079a31594da393e",
+      "phrases": [
+        "What are the network isolation rules currently in place for my production namespace?",
+        "I need to see all the ingress and egress policies defined for the default namespace",
+        "Can you list the NetworkPolicies that are protecting traffic between pods in the staging namespace?",
+        "Show me the pod-to-pod network rules that are active in the development namespace"
+      ]
+    },
+    {
+      "tool_name": "kubernetes__list_nodes",
+      "input_sha256": "fca633ff8dfa73947cf604359ad7f49a246260227aade45a874213dcfdf05952",
+      "phrases": [
+        "Can you show me all the worker nodes in my cluster that are currently ready?",
+        "I need a list of every node that has memory or disk pressure warnings",
+        "What are the kubelet versions running on each of my active worker nodes?",
+        "Please list all the worker nodes along with any taints they have"
+      ]
+    },
+    {
+      "tool_name": "kubernetes__list_pod_disruption_budgets",
+      "input_sha256": "64ecae1f17c140bdd8eff41a4863089b33f33fbac07b24b4ca7c4f3b635c2211",
+      "phrases": [
+        "What is the minimum number of pods allowed in the production namespace before I can schedule node maintenance?",
+        "How many disruptions are currently allowed for the pods in my namespace?",
+        "Can you show me the minAvailable and disruptionsAllowed settings for all PodDisruptionBudgets in the namespace?",
+        "I need to check the pod disruption budget rules in the namespace before starting my maintenance window"
+      ]
+    },
+    {
+      "tool_name": "kubernetes__list_pods",
+      "input_sha256": "62fa4c3b15f896eeccef2a4f35aaff8121cea58d98fa60cb20f1f83a2f42a188",
+      "phrases": [
+        "I need to see all the pods running in my production namespace right now",
+        "Can you show me only the pods that have the label app=checkout?",
+        "I'm looking for any pods that are currently in a failed state",
+        "What are the restart counts and node names for the pods in the default namespace?"
+      ]
+    },
+    {
+      "tool_name": "kubernetes__list_pvcs",
+      "input_sha256": "1a32b71713bec22c4c463cf21380cf6c34b663ced1cf6fe4cef934afd9e52721",
+      "phrases": [
+        "I need to see all the persistent volumes in the production namespace that are currently waiting to be bound",
+        "Can you show me a list of persistent volumes in the staging namespace along with their storage class and capacity?",
+        "What are the pending persistent volume claims in the default namespace so I can check which ones need attention?",
+        "I'm looking for any persistent volumes in the dev namespace that have a capacity of at least 100 GiB"
+      ]
+    },
+    {
+      "tool_name": "kubernetes__list_secrets_metadata",
+      "input_sha256": "01fd98d51b2b765202478fddf2dc111b05eb8721e7a8f0ebac6e528ce3e0e5bc",
+      "phrases": [
+        "I need to find out which Kubernetes secrets are available in the \"production\" namespace",
+        "Can you show me the names and types of all secrets currently stored in my cluster?",
+        "What are the key names and how long ago were the secrets in the \"staging\" namespace created?",
+        "I'm looking for any TLS certificates in the \"api\" namespace without seeing the actual secret data"
+      ]
+    },
+    {
+      "tool_name": "kubernetes__list_service_accounts_rbac",
+      "input_sha256": "4c12cf271b77806cfdb37614b6bd5925a0b4632f41fb1fbbe912238432d5c9b8",
+      "phrases": [
+        "Can you show me all the service accounts and role bindings defined in the production namespace?",
+        "I need a list of every role binding and cluster role binding that exists in my dev namespace",
+        "What are the service accounts and their associated role bindings currently configured in the staging namespace?",
+        "Please list all the role bindings and cluster role bindings that are active in the default namespace"
+      ]
+    },
+    {
+      "tool_name": "kubernetes__list_services",
+      "input_sha256": "f8cc3048165981fd9bf99dd970cd77a52af81cd0e787aeba898acb26e57534df",
+      "phrases": [
+        "What services are currently running in the production namespace?",
+        "I need to see all the cluster IP services along with their healthy endpoint counts",
+        "Can you list the node port services and show me how many endpoints are up for each?",
+        "Show me the load balancer services in the default namespace with their backing endpoint status"
+      ]
+    },
+    {
+      "tool_name": "kubernetes__list_statefulsets",
+      "input_sha256": "355e4fb5ea244490767892e0465d81df6ddfe3173f1b857e88576fcfb4e30c93",
+      "phrases": [
+        "What are all the StatefulSets in the production namespace?",
+        "I need to see the list of databases and message queues defined in my namespace",
+        "Can you show me the ready replica status for every StatefulSet in the default namespace?",
+        "What are the ordered replicas for the redis and kafka StatefulSets in the app namespace?"
+      ]
+    },
+    {
+      "tool_name": "kubernetes__restart_deployment",
+      "input_sha256": "707fcab9a85afb572e3559c620731012a71ba725273dbd056c7c5c6ca0bfe3e5",
+      "phrases": [
+        "I need to restart the production database deployment in the default namespace without taking the site offline",
+        "Can you trigger a rolling restart for my web server deployment in the staging namespace?",
+        "I want to update the configuration for the \"api-gateway\" deployment in the production namespace without causing downtime",
+        "Please perform a zero-downtime restart on the \"frontend-app\" deployment located in the dev namespace"
+      ]
+    },
+    {
+      "tool_name": "kubernetes__rollback_deployment",
+      "input_sha256": "da449e27fb9b6bba0c64dc1f196dcd84ad61f93570ab7f5d2f8424f6a52cdb4c",
+      "phrases": [
+        "I need to roll back my production deployment in the `production` namespace to the last working version",
+        "Can you revert the `api-server` deployment in the `kube-system` namespace to a specific older revision number?",
+        "I want to undo my latest changes to the `web-frontend` deployment in the `frontend` namespace back to the previous stable revision",
+        "How do I rollback the `database-migration` deployment in the `staging` namespace to a revision before the recent update broke things?"
+      ]
+    },
+    {
+      "tool_name": "kubernetes__scale_deployment",
+      "input_sha256": "4ff38398e7a1b6d8dbe71ed26b56bc4b581d11e657485fda247cd465abf71236",
+      "phrases": [
+        "I need to increase the number of pods running for my \"web-frontend\" deployment in the \"production\" namespace from 2 to 5",
+        "How can I change the replica count for my \"database-master\" StatefulSet in the \"staging\" namespace to match my new load?",
+        "I want to scale down my \"api-gateway\" deployment in the \"dev\" namespace from 10 replicas to just 3",
+        "Can you update the desired replica count for my \"worker-queue\" deployment in the \"default\" namespace to"
+      ]
+    },
+    {
+      "tool_name": "kubernetes__trigger_job_from_cronjob",
+      "input_sha256": "015a34a556da6d2221ae467fe9645c49e25c2d39456d281574baa78351ba6a2f",
+      "phrases": [
+        "I need to run my daily backup CronJob right now as a one-time job instead of waiting for the schedule",
+        "Can you create a temporary Kubernetes Job that copies my existing \"nightly-backup\" CronJob and runs it immediately in the production namespace?",
+        "I want to trigger a single execution of my \"report-generator\" CronJob manually without having to wait for the next scheduled time",
+        "Please help me convert my \"data-sync\" CronJob into a one-off Job so I can run it right away in the staging environment"
+      ]
+    },
+    {
+      "tool_name": "playwright__clear_cookies_storage",
+      "input_sha256": "77fa48a3b8150636ef49c87caa19748790afce160b49e3af65225078fdb25913",
+      "phrases": [
+        "How do I clear all the cookies and local storage from my current browser window to start a fresh login?",
+        "I need to wipe out my session data and local storage so I can test logging in from scratch",
+        "Can you remove the cookies and any saved local storage items for the browser context I'm using right now?",
+        "I want to reset my browser session by deleting all cookies and local storage to ensure a clean authentication test"
+      ]
+    },
+    {
+      "tool_name": "playwright__click",
+      "input_sha256": "55f37b4ae23e7ed0f761037428919568d241ba58c0790a634c6ba960b747cb48",
+      "phrases": [
+        "I need to click the \"Submit\" button on my login page using the text selector",
+        "Can you click the left side of the toggle switch I found with the CSS selector?",
+        "Please click the \"Next\" button that is identified by the role button and text \"Next\"",
+        "I want to click the right half of the checkbox using the selector for the input element"
+      ]
+    },
+    {
+      "tool_name": "playwright__close_tab",
+      "input_sha256": "0d229ffd7addb75461a9cf19717d0c01bb9ec36d86edb9bb14b068f0ef8dc4f8",
+      "phrases": [
+        "I need to close the second tab I'm currently looking at",
+        "Can you shut down the tab that's right next to the one I'm on?",
+        "I want to close the tab at index 1",
+        "Please close the second tab in my browser"
+      ]
+    },
+    {
+      "tool_name": "playwright__double_click",
+      "input_sha256": "3a15ba3836eb0fec96abab8f67fbe64161c4ebd97cbbb138dc551b2ea4e5a9da",
+      "phrases": [
+        "I need to double-click on that specific table cell to open the inline editor",
+        "Can you double-click the element with the selector \"tbody tr:nth-child(2) td\"?",
+        "I'm trying to activate the inline editor by double-clicking the second row's cell",
+        "Please double-click the target cell using the selector I provided so I can edit the value"
+      ]
+    },
+    {
+      "tool_name": "playwright__drag_and_drop",
+      "input_sha256": "82b28e6d7fd65f59ea976ba640da7a5ce9558b1114725ae2d2b49c9644dd9579",
+      "phrases": [
+        "I need to drag the \"Add to Cart\" button onto the shopping cart icon on my checkout page",
+        "Can you move the \"Subscribe\" link to the bottom of the newsletter form?",
+        "I want to drop the \"Settings\" menu onto the sidebar so it appears in the left navigation",
+        "Please drag the \"Delete\" button onto the trash can icon to confirm the removal"
+      ]
+    },
+    {
+      "tool_name": "playwright__evaluate_js",
+      "input_sha256": "61662a1bebe988c47f1dd6808e6d0ce1d5c9aa7794680c029c914d2291b3a8fe",
+      "phrases": [
+        "What is the current value of the page title?",
+        "How many items are currently displayed in the main product grid?",
+        "Can you tell me the total number of users logged into the dashboard?",
+        "What is the result of adding the two numbers shown in the calculator widget?"
+      ]
+    },
+    {
+      "tool_name": "playwright__export_pdf",
+      "input_sha256": "9b1d4e246ce3c0cf36dfaade9349bac2fd19ae258ac042306f81ccd08426ef44",
+      "phrases": [
+        "I need to save the current webpage as a PDF file on my desktop",
+        "Can you convert this live page into a PDF using the A4 paper size?",
+        "Please generate a PDF version of this page and store it at my home folder",
+        "I'd like to print this page to a PDF with the Letter format instead of A4"
+      ]
+    },
+    {
+      "tool_name": "playwright__fill_input",
+      "input_sha256": "a81ccd4181b733e6f4f18a6c65a54f7adc01e1eb673f4cff848c707835a7f62a",
+      "phrases": [
+        "I need to type my new email address into the \"To\" field on this contact form",
+        "Can you fill in the \"Subject\" line with \"Urgent: Project Update Needed\"?",
+        "I want to enter my full name into the text box at the top of the login page",
+        "Please type \"123 Main Street, Springfield\" into the address field for the shipping form"
+      ]
+    },
+    {
+      "tool_name": "playwright__get_console_logs",
+      "input_sha256": "728103df69965c1c8353ecd28f7cc249fc93767ed7dd5bb567e765a45b20e26d",
+      "phrases": [
+        "Can you show me all the error messages that came up in the browser console?",
+        "I need to see any warnings that were logged while the page was loading",
+        "What are the uncaught exceptions that stopped the script from running properly?",
+        "Please list both the errors and warnings so I can check the full log output"
+      ]
+    },
+    {
+      "tool_name": "playwright__get_cookies",
+      "input_sha256": "ac8a110283dc7092b2de1e5e10b86e3426f5979b5e179602bbb80c95490b5859",
+      "phrases": [
+        "Can you show me all the cookies currently saved for my main website?",
+        "I need a list of every cookie that's active in my browser right now",
+        "What are the domain, HttpOnly, Secure, and SameSite settings for the cookies on this site?",
+        "Please list out all the cookies I have stored for this specific domain"
+      ]
+    },
+    {
+      "tool_name": "playwright__get_network_response_body",
+      "input_sha256": "4b93ae73bab6d200e6df0c6cbbaa7f25d076753bc584eb3e6ad8ba91a53ef739",
+      "phrases": [
+        "I need to see the actual response body and headers for this specific request ID I just captured in the browser",
+        "Can you pull up the full payload and status details for request ID 12345?",
+        "I'm trying to debug why my API call failed, so please show me the response body for this network request ID",
+        "What exactly was returned in the response body and headers for this captured request ID?"
+      ]
+    },
+    {
+      "tool_name": "playwright__get_page_text",
+      "input_sha256": "593ad7cdc6317b629b54585f03674054ce282f020d721f11f5fd36e0318c04a6",
+      "phrases": [
+        "Can you grab the visible text from that specific section of the webpage?",
+        "I need the main title shown on the page right now",
+        "What text is currently displayed inside the box I selected?",
+        "Please extract all the readable content from the live page for me"
+      ]
+    },
+    {
+      "tool_name": "playwright__get_performance_metrics",
+      "input_sha256": "136840861e787ce6358bb406f4b6b02243eb592cc62b941d13127658ecc1ceb0",
+      "phrases": [
+        "How can I check the load speed and layout stability of this website right now?",
+        "I need to see the Largest Contentful Paint and Cumulative Layout Shift scores for the page I'm on",
+        "Can you tell me how long it takes this site to fully load and how many elements are on the screen?",
+        "What are the current performance metrics like navigation timing and DOM count for this active webpage?"
+      ]
+    },
+    {
+      "tool_name": "playwright__go_back_or_forward",
+      "input_sha256": "3730af24a54a1f79f1b277fc7fcf61c9a151cb5fd2ae5cf689b2b4577659cc9a",
+      "phrases": [
+        "I want to go back one page in this browser tab",
+        "Can you help me navigate forward to the page I was on before?",
+        "Please step backward in my browsing history for this tab",
+        "I need to move forward in the history of this active browser window"
+      ]
+    },
+    {
+      "tool_name": "playwright__handle_dialog",
+      "input_sha256": "19902fe5b5dead064bedc945e4c8aaec11cd7a320ebb5b5f643695ce91d5f078",
+      "phrases": [
+        "I want to set up my browser so that it automatically accepts any pop-up confirmations that come up",
+        "Can you configure the browser to dismiss all alert boxes without me having to click them?",
+        "I need to tell the browser to automatically accept confirmations that have the message \"Do you want to save changes?\"",
+        "Please set up my browser to automatically dismiss any alert or confirmation dialogs that appear"
+      ]
+    },
+    {
+      "tool_name": "playwright__hover",
+      "input_sha256": "4191e319d61559918fa7be3046ddc2fced591ce130b35f0a741df521b64fcc4c",
+      "phrases": [
+        "I need to hover over that specific button using the selector I found",
+        "Can you move the cursor over the element with the selector \"login-btn\" to show the dropdown?",
+        "I want to trigger the tooltip on the \"Settings\" link by hovering over it",
+        "Please hover over the element identified by the selector \"search-icon\" to reveal the search options"
+      ]
+    },
+    {
+      "tool_name": "playwright__list_network_requests",
+      "input_sha256": "55c76e0503cf2654e786c26d182621b4404ba6881f2b36fa14a2670ac0992369",
+      "phrases": [
+        "I want to see all the network requests my website made to the server, but I only care about the ones that failed with a 404 or 500 error",
+        "Can you show me every XHR call that hit the URL containing \"api.example.com\" along with how long each one took to load?",
+        "I need a list of all failed HTTP requests from the page, including their status codes and response times, so I can debug why some users see errors",
+        "Please generate a report of every fetch or XHR call made by"
+      ]
+    },
+    {
+      "tool_name": "playwright__list_tabs",
+      "input_sha256": "5fd3e80d9bcf1a81139f7caada90dd3668e02ce611ff06486af1eb75bf72cd40",
+      "phrases": [
+        "What are all the open tabs in my current browser session?",
+        "Can you show me the titles and active URLs for every page I have open right now?",
+        "I need a list of every tab in my browser along with their titles and where they are currently pointing",
+        "Could you tell me the index number, title, and active URL for each open tab in my browser?"
+      ]
+    },
+    {
+      "tool_name": "playwright__mock_network_route",
+      "input_sha256": "b278ad2bf990a3ff60745336c793d763e1396c6b3116aa91bcc2fdf691b666c2",
+      "phrases": [
+        "I want to intercept requests to my checkout API and return a 404 error instead of the real page",
+        "Can you set up a mock route that matches any URL ending in /api/checkout and returns a 200 status with a fake JSON response?",
+        "I need to simulate a 500 server error for all requests to my /api/users endpoint so my tests can handle failures gracefully",
+        "Please create a mock that catches requests to **/api/v1/products** and returns a 201 Created status with a sample"
+      ]
+    },
+    {
+      "tool_name": "playwright__navigate",
+      "input_sha256": "916a177c3908cdedb29a204a5fb7b05f8ff52513463f80de08537c33b610779e",
+      "phrases": [
+        "Open the website at https://example.com in my browser",
+        "Go to the page at https://google.com and wait for it to finish loading",
+        "Navigate to https://myshop.org and make sure the page is fully ready before I proceed",
+        "Take me to https://docs.python.org and wait until the network finishes loading"
+      ]
+    },
+    {
+      "tool_name": "playwright__press_key",
+      "input_sha256": "8ed9e3d267c82476db71920e5553c65d54c74c9eb9612905d48579ef46c80299",
+      "phrases": [
+        "I want to press the Enter key on this specific input field",
+        "Can you send the Escape key to close the current popup?",
+        "I need to trigger the Meta+K shortcut to open my search bar",
+        "Please send the Tab key to move focus to the next form field"
+      ]
+    },
+    {
+      "tool_name": "playwright__query_elements",
+      "input_sha256": "6c903b2a494dca68fed70cd384fd05315795a2930b6f696486944baf5d5efe10",
+      "phrases": [
+        "Can you tell me the exact size and position of that button on the page?",
+        "I need to know if the form field I'm looking at is actually visible or hidden",
+        "What are the current attributes set on this specific link element?",
+        "Is the checkbox I'm trying to click currently disabled or enabled?"
+      ]
+    },
+    {
+      "tool_name": "playwright__read_local_storage",
+      "input_sha256": "1aaeb3da53fa03e03b7afcc8c98fc1bf3f5502dfe3a60dcd3fe3dfe30053e808",
+      "phrases": [
+        "What keys are currently stored in my browser's local storage?",
+        "Can you list all the items saved in my session storage?",
+        "I need to see every key that exists in the localStorage for this website",
+        "Show me the complete list of keys from both the local and session storage"
+      ]
+    },
+    {
+      "tool_name": "playwright__reload_page",
+      "input_sha256": "e507c503cd2d214afa3a094ea24375d7555ef5d32b4f87f42785977ea01429a6",
+      "phrases": [
+        "I need to refresh the current webpage in my browser",
+        "Can you reload the page I'm on?",
+        "Please refresh the active tab for me",
+        "How do I reload the page I'm currently viewing?"
+      ]
+    },
+    {
+      "tool_name": "playwright__resize_viewport",
+      "input_sha256": "bdefc277bd92bb978757c9f2cb6f3dff4c219073f21242826124999b686aea91",
+      "phrases": [
+        "I need to change the browser window size to 1920 pixels wide and 1080 pixels tall to test how my site looks on a desktop",
+        "Can you resize the viewport to 375 pixels wide and 667 pixels high so I can check my mobile layout?",
+        "I want to set the browser dimensions to 768 pixels wide and 1024 pixels tall to simulate a tablet screen",
+        "Please adjust the viewport width to 1440 pixels and the height to 900"
+      ]
+    },
+    {
+      "tool_name": "playwright__scroll_view",
+      "input_sha256": "4e806250ee2ea3294bd9ab80cf3168eee142108e44c00a3f49d98ed4c5cf693e",
+      "phrases": [
+        "I need to scroll down 500 pixels on this long page to see the bottom section",
+        "Can you scroll the specific div with the ID \"results\" up by 200 pixels so I can read the top entries?",
+        "I want to bring the login form into view, so please scroll the container matching the selector \".auth-container\" into the viewport",
+        "How do I scroll the entire window down by 1000 pixels to reach the footer?"
+      ]
+    },
+    {
+      "tool_name": "playwright__select_option",
+      "input_sha256": "059581a0bd5a1df0e4a6cc1e3eb8f686c3fb653b67979d62637e108e4dfa1a6e",
+      "phrases": [
+        "I need to select the \"Large\" size from the size dropdown on my product page",
+        "Can you help me choose the option with the value \"premium\" from the plan selector?",
+        "I want to click on the \"Cancel Subscription\" button that appears when I select the monthly plan from the dropdown",
+        "How do I select the \"Dark Mode\" option from the theme dropdown on my settings page?"
+      ]
+    },
+    {
+      "tool_name": "playwright__set_checkbox",
+      "input_sha256": "3bd49fe0b643dddfbc833db313433f264df6705e8039d52d694383d448a1c311",
+      "phrases": [
+        "I need to make sure the \"Subscribe\" checkbox on my login page is actually checked",
+        "Can you please check if the \"Enable notifications\" toggle is currently turned on?",
+        "I want to uncheck the \"Remember me\" option on the checkout form",
+        "How do I programmatically ensure the \"Agree to terms\" box is checked when I load the agreement page?"
+      ]
+    },
+    {
+      "tool_name": "playwright__set_color_scheme",
+      "input_sha256": "3c1f4185f25f0a6b991f104559514ed24f467e4b21b2f7fd953220cd4ecc776c",
+      "phrases": [
+        "I need to test my website so that the browser thinks it's in dark mode instead of light mode",
+        "Can you set up the test to ignore any motion sensitivity issues for my users?",
+        "I want to run my tests with the system set to dark mode but still allow normal movement",
+        "Please configure the browser to show dark mode and also simulate users who have reduced motion"
+      ]
+    },
+    {
+      "tool_name": "playwright__snapshot_accessibility",
+      "input_sha256": "225e7489d2a99a4b67ee44506bfb0063ffebc9fba3de1d829af6f7d37b77ccd9",
+      "phrases": [
+        "What is the accessible structure of this page?",
+        "Can you show me the roles and labels for the current view?",
+        "I need to see the interactive elements and their labels on this page",
+        "What is the accessibility tree for this website?"
+      ]
+    },
+    {
+      "tool_name": "playwright__switch_tab",
+      "input_sha256": "763be68d5d878c7f2ee1a87dea1ebc02f3c667a427ae11a52bf1562f00c8968e",
+      "phrases": [
+        "I need to switch to the third tab in my browser so I can finish that email I started",
+        "Can you bring the tab at index 2 to the front so I can see the search results?",
+        "I'm working on multiple pages and need to make sure the tab with index 5 is the one I'm using next",
+        "Please switch my active browser window to the tab numbered 1 so I can edit that form"
+      ]
+    },
+    {
+      "tool_name": "playwright__take_screenshot",
+      "input_sha256": "c3d25ae01af79a333be5c976294d046a05c9bd29f4eb87ee7ad8a8123e01472c",
+      "phrases": [
+        "Can you save a screenshot of my current browser window to my desktop?",
+        "I need a full-page image of the website, not just the visible part",
+        "Could you take a picture of just the login button and save it to my folder?",
+        "Please capture the entire page including the bottom content and store the PNG file"
+      ]
+    },
+    {
+      "tool_name": "playwright__upload_file",
+      "input_sha256": "20e008b9acbff027c73d1228f3dcb87e47d6c46993890c11bfadb969ea48d198",
+      "phrases": [
+        "I need to attach my local project folder to the file input field using the selector I have",
+        "Can you help me upload my workspace file by providing the file path and the input selector?",
+        "I want to link a specific workspace file to a file chooser control, so what do I need to give you?",
+        "How can I set up the file input to point to my local workspace using the given selector and file path?"
+      ]
+    },
+    {
+      "tool_name": "playwright__wait_for_selector",
+      "input_sha256": "7cff837c528bf89e122d43afca1a69d11e755e5ac4921deb6eeb7376c3886013",
+      "phrases": [
+        "I need to wait for the login button to become visible on the page before I can click it",
+        "Can you check if the search results are still loading and wait until the main content is attached to the DOM?",
+        "I want to pause my script until the error message box is hidden so I can verify it disappeared",
+        "Please wait up to 5 seconds for the \"Submit\" form field to be visible so I can test my submission"
+      ]
+    },
+    {
+      "tool_name": "postgres__cancel_backend_query",
+      "input_sha256": "8755d306d6f805f1f55e2e7a1a27f4c11e5ba9b0b54ab9c47bee83fd22de16d3",
+      "phrases": [
+        "I need to stop a query that's hanging up my database server",
+        "Can you help me kill the stuck SQL query using its process ID?",
+        "My database is running slow because of a runaway query, so I need to cancel it by its PID",
+        "I have a process ID for a stuck query and want to gracefully abort it"
+      ]
+    },
+    {
+      "tool_name": "postgres__check_backup_wal_archiving",
+      "input_sha256": "aee4572a2c0d63df7c6b664667508a5491beef01cc87f6814b3ea61cb3d129be",
+      "phrases": [
+        "Did my last WAL segment get archived successfully?",
+        "How many times has the WAL archiver failed recently?",
+        "Is my point-in-time backup still healthy right now?",
+        "When was the most recent WAL segment that was archived?"
+      ]
+    },
+    {
+      "tool_name": "postgres__check_table_bloat",
+      "input_sha256": "1049b008b9d84b318fe18e21ae0f04927afe56d03d8a4133cfbd56fa1eb46a16",
+      "phrases": [
+        "Can you show me which tables have more than 50% of their dead tuples?",
+        "I need to see a list of tables where the last autovacuum run was more than a week ago",
+        "What tables are using the most disk space because of dead tuples?",
+        "Please list any tables that have over 30% dead tuples so I can check them for bloat"
+      ]
+    },
+    {
+      "tool_name": "postgres__count_null_rates",
+      "input_sha256": "e5917e4139102e1e72c0a1a0a43b48335291e2997725f78669916c0daf8d0253",
+      "phrases": [
+        "What are the null fractions and distinct estimates for my table called \"users\"?",
+        "I need to see the most common values stored in the \"products\" table",
+        "Can you show me the null fractions and distinct counts for the \"orders\" table?",
+        "What are the most frequent values and how many nulls exist in the \"customers\" table?"
+      ]
+    },
+    {
+      "tool_name": "postgres__describe_table",
+      "input_sha256": "c2ab0d61c5c30791b7dbfc948ec30a9135f624e31e0972310e78999e5600baf0",
+      "phrases": [
+        "What are the column names and data types for the users table in the public schema?",
+        "I need to check if the id column in my orders table allows null values",
+        "Can you tell me the default value and any constraints for the status column in the products table?",
+        "What columns are available in the inventory table within the warehouse schema?"
+      ]
+    },
+    {
+      "tool_name": "postgres__execute_ddl_migration",
+      "input_sha256": "c79b4e972a82cf263b556cec3f44c4cb9b40e54a8fc554c5c80d142af08e5603",
+      "phrases": [
+        "I need to run this SQL command to add a new column to my database table",
+        "Can you execute this ALTER statement to rename my existing table?",
+        "Please apply this DROP command to remove the old schema from my database",
+        "I want to run this CREATE statement to set up a new table in my database"
+      ]
+    },
+    {
+      "tool_name": "postgres__execute_write",
+      "input_sha256": "14bf92dc05512976d32b968c96ad620a9b6b6570ca35d954fc99009907a232ab",
+      "phrases": [
+        "I need to update the customer's phone number in the database using this SQL command",
+        "Can you run this update statement and tell me how many rows were changed?",
+        "I want to delete all old test records from the system, so please execute this delete query",
+        "Please insert this new order record into the database and confirm how many rows were added"
+      ]
+    },
+    {
+      "tool_name": "postgres__explain_query",
+      "input_sha256": "bb62421545d01e5b07dc401fefbedb5fa44e22e8e56089807ac6bac1d9cf216d",
+      "phrases": [
+        "I want to see how my database will execute this SQL query without actually running it",
+        "Can you show me the JSON plan for this query so I can understand the join strategy?",
+        "I need to check the planner's cost estimates for this statement before I commit it",
+        "What would the query plan look like if I ran this in a read-only transaction?"
+      ]
+    },
+    {
+      "tool_name": "postgres__get_cache_hit_ratio",
+      "input_sha256": "956d789caed6d579a715d71de070540558c4918a7da0c8b56af9dd9c51931571",
+      "phrases": [
+        "How can I check if my database is using too much RAM because it's missing data from the buffer cache?",
+        "What are the current heap and index cache hit ratios for my PostgreSQL server?",
+        "I need to diagnose why my application is slow, so how do I find out if my RAM size is too small for the buffer cache?",
+        "Can you tell me the shared-buffer cache hit ratios for my Postgres instance to see if I'm getting enough hits?"
+      ]
+    },
+    {
+      "tool_name": "postgres__get_connection_pool_stats",
+      "input_sha256": "582c5788d5393701079981cb9c471f4af9dfb39eda7d5215437a5839f52f9638",
+      "phrases": [
+        "How many of my database connections are currently being used versus sitting idle?",
+        "Can you show me the percentage of connections that are stuck in transactions?",
+        "What share of my max_connections limit is actually active right now?",
+        "I need to see the breakdown of active, idle, and idle-in-transaction connections for my Postgres pool"
+      ]
+    },
+    {
+      "tool_name": "postgres__get_database_sizes",
+      "input_sha256": "53489d15641a2431f2e632bf1474390a6b0d2ecae61dae12c9749a70ff5d3331",
+      "phrases": [
+        "How much disk space is my Postgres database actually using right now?",
+        "I need to see the total gigabytes, temporary file sizes, and how old the transaction logs are for each of my databases",
+        "Can you give me a breakdown of on-disk space, temp bytes, and wraparound age for every database in my Postgres instance?",
+        "What are the current storage and transaction stats for all my databases, including gigabytes used, temp file bytes, and wraparound age?"
+      ]
+    },
+    {
+      "tool_name": "postgres__get_replication_status",
+      "input_sha256": "90873750e7649409af98eb5808b2ad0e05699e6c80a8ca352fd8332b5b4e8023",
+      "phrases": [
+        "How can I check if my PostgreSQL replica is catching up with the main database?",
+        "I need to see the current replication lag and byte difference for my streaming replica",
+        "What is the replay delay and byte lag showing in pg_stat_replication for my database?",
+        "Can you help me inspect the WAL streaming status and replication lag for my PostgreSQL server?"
+      ]
+    },
+    {
+      "tool_name": "postgres__get_slow_query_stats",
+      "input_sha256": "d923baf9060cbd20c803c8566a51655e208dc4b3c5eded6fc61bd2b1513c7770",
+      "phrases": [
+        "I want to see the top 10 slowest queries from my database",
+        "Can you list the queries with the highest total execution time?",
+        "What are the 5 queries that have the most calls but take the least time on average?",
+        "Show me the slowest queries ordered by their average execution time, limited to just 3 results"
+      ]
+    },
+    {
+      "tool_name": "postgres__list_active_queries",
+      "input_sha256": "e97afea5b91c77f142c228e25838ee9e722b99654811fdd19b39a2723f20146c",
+      "phrases": [
+        "Can you show me all the database queries that are currently running and taking longer than 500 milliseconds?",
+        "I need a list of active SQL statements in my Postgres database where the duration is greater than 2 seconds",
+        "What are the running queries in my database that have been executing for more than 1000 milliseconds?",
+        "Please list any active database operations that are taking longer than 300 milliseconds"
+      ]
+    },
+    {
+      "tool_name": "postgres__list_enums",
+      "input_sha256": "9b570da0745c8a4638666d2f6e2c8eb696297eddecc07c0a0ca395b31830af09",
+      "phrases": [
+        "Can you show me all the custom ENUM types I've defined in the `public` schema?",
+        "I need a list of every user-defined ENUM type along with their allowed values from the `myapp` schema",
+        "What are the available ENUM types and their labels in the `inventory` schema?",
+        "Please list all the custom ENUM types I have created in the `orders` schema"
+      ]
+    },
+    {
+      "tool_name": "postgres__list_extensions",
+      "input_sha256": "d095f66f4b13513085f727ee727270411d7c6201b328d57f6e78032744f06c79",
+      "phrases": [
+        "What extensions are currently installed on my PostgreSQL database?",
+        "Can you show me a list of all the available Postgres extensions I can use?",
+        "I need to know which extensions like pgvector or postgis are already set up on my server",
+        "What are the installed and available extensions for my PostgreSQL database?"
+      ]
+    },
+    {
+      "tool_name": "postgres__list_foreign_keys",
+      "input_sha256": "875b8798c5ea1aa36f351695a594314bb7308fcfa98ea6a0f01e465fce45bc94",
+      "phrases": [
+        "What are the foreign key relationships and cascade rules for the orders table in the public schema?",
+        "I need to see all the inbound and outbound foreign keys for my products table",
+        "Can you list the foreign key constraints and their cascade behavior for the users table?",
+        "Show me the foreign key relationships for the transactions table in the finance schema"
+      ]
+    },
+    {
+      "tool_name": "postgres__list_indexes",
+      "input_sha256": "3b6a804cd2cfdacf559cffa3ccf554df70e579ed2b251ffdf06272dad9708a39",
+      "phrases": [
+        "What indexes are currently defined on the products table in the public schema?",
+        "I need to see the SQL definitions and how many times each index has been scanned for the orders table",
+        "Can you list all the B-tree, GIN, and GiST indexes for the users table so I can review their scan counts?",
+        "Show me the vector indexes and their definitions for the search_items table in the analytics schema"
+      ]
+    },
+    {
+      "tool_name": "postgres__list_lock_waits",
+      "input_sha256": "9e15a45216384501048957bf101bba228a09b0cadc74386c457a5e1ec3d9242d",
+      "phrases": [
+        "Can you tell me which queries are currently blocked and what database processes are holding the locks on my tables?",
+        "I need to find out exactly which transaction IDs are causing the lock contention on my main schema",
+        "What specific queries are stuck because another process is holding a row lock on my data?",
+        "Please list all the blocked queries along with the PIDs that are preventing them from running"
+      ]
+    },
+    {
+      "tool_name": "postgres__list_partitions",
+      "input_sha256": "0917d3320a9bd6cb49e7def5a55ac1a8f44fddcd5ef1497d20b4cb738e0fcb2c",
+      "phrases": [
+        "I need to find all the child range partitions that are attached to my main users table",
+        "Can you show me every partition that belongs to the products table?",
+        "What are the bound expressions for the partitions on my orders table?",
+        "List all the child partitions for the inventory table so I can see what's missing"
+      ]
+    },
+    {
+      "tool_name": "postgres__list_publications_slots",
+      "input_sha256": "23bbfea0048b26d5b0820a744093bf2f279c3b9fe96a235f58e03e01f7cb2321",
+      "phrases": [
+        "How can I check which logical replication slots are currently active on my database?",
+        "I need to see how much WAL data is still being retained by each replication slot",
+        "What publications are set up for logical replication on my PostgreSQL server?",
+        "Can you tell me the status of all my logical replication slots and their retained bytes?"
+      ]
+    },
+    {
+      "tool_name": "postgres__list_roles_permissions",
+      "input_sha256": "967fb76e603b8a76c1de2b1865b2209e0032ba5c2d695020c39b46ea464abdb6",
+      "phrases": [
+        "Can you show me all the database roles that have the word \"admin\" in their name?",
+        "I need a list of every role in the system along with their login flags and superuser status",
+        "What are the table-level privileges granted to roles that contain the term \"editor\"?",
+        "Please display the roles, their login settings, and any table grants for roles matching \"user\""
+      ]
+    },
+    {
+      "tool_name": "postgres__list_schemas",
+      "input_sha256": "605bd733e8655000b1656129d698ce35c71828ba782f1e22187e0cb972d29ceb",
+      "phrases": [
+        "Can you show me all the database schemas in my project except for the system ones?",
+        "I need a list of every schema I've created so I can check who owns each one",
+        "Please exclude the pg_catalog schema and just give me the user-defined tables and their owners",
+        "What are all the non-system schemas in my database along with the role that owns them?"
+      ]
+    },
+    {
+      "tool_name": "postgres__list_sequences",
+      "input_sha256": "d4e92a7f7ddd78504c35386ffa9abb291832e5d7e8d3551572bffb49ab8e300e",
+      "phrases": [
+        "Can you tell me how many more numbers I can add to my user_id sequence before it breaks?",
+        "I'm getting an error about sequence exhaustion, so what's the current value and how many steps are left?",
+        "My database is throwing an overflow error on the order_id sequence, can you check the remaining headroom?",
+        "I need to know if my product_id sequence is about to run out of integers, what is the current value and increment step?"
+      ]
+    },
+    {
+      "tool_name": "postgres__list_tables",
+      "input_sha256": "4667bbce22418d7bd5935cf61fd1b93dbb16a56f2404ed17823e180c5314e0a9",
+      "phrases": [
+        "What tables are in the public schema along with how many rows they have and how much space they take up?",
+        "I need to see a list of all tables in the public schema with their estimated row counts and byte sizes",
+        "Can you show me the tables in the public schema, including their row estimates and disk usage?",
+        "What are the tables in the public schema, and for each one, what are the estimated row count and on-disk size?"
+      ]
+    },
+    {
+      "tool_name": "postgres__list_triggers",
+      "input_sha256": "3fc22d2ed1f50154484723c439b44065cec718a584f333b13278f608cfdabdf4",
+      "phrases": [
+        "Can you show me all the triggers currently set up on my main database table?",
+        "I need a list of every trigger attached to the users table so I can review them",
+        "What are the PL/pgSQL functions that are backing the triggers for my products table?",
+        "Could you list all the row and statement triggers I have defined for the orders table?"
+      ]
+    },
+    {
+      "tool_name": "postgres__list_views",
+      "input_sha256": "2c51156a9f95ddf53ef02241f9efd0af88790fc739971ae54d70077348012915",
+      "phrases": [
+        "Can you show me all the regular views in the `public` schema?",
+        "I need a list of every materialized view in the `analytics` schema",
+        "What are the SQL definitions for the views in the `reports` schema?",
+        "Please list both standard and materialized views in the `finance` schema"
+      ]
+    },
+    {
+      "tool_name": "postgres__preview_write_dryrun",
+      "input_sha256": "edaac050250db7e850040b24e76c6261e0d9c3d46f614090ec0558558ea4b87d",
+      "phrases": [
+        "I want to run this SQL query in a safe sandbox to see how many rows it would affect before I commit it",
+        "Can you execute this DML statement inside a rollback test so I can preview the row count without making any changes?",
+        "I need to preview the impact of this SQL statement by running it in a BEGIN ROLLBACK block to check the affected row count",
+        "What happens if I run this SQL in a preview mode that rolls back immediately, just to see how many rows would be changed?"
+      ]
+    },
+    {
+      "tool_name": "postgres__query_parameterized",
+      "input_sha256": "751a4cee674aee9561461ebb1437e30e09c6e385543f32bab7479efcfea1c5aa",
+      "phrases": [
+        "I need to run a safe SQL query on my database using this template with these specific values",
+        "Can you execute this read-only search for me using the provided parameter list?",
+        "I want to safely insert these values into my query without worrying about injection attacks",
+        "Please run this parameterized SELECT statement against my database with the given data"
+      ]
+    },
+    {
+      "tool_name": "postgres__query_readonly",
+      "input_sha256": "76864bdeef1c3cc729559d3e6ca1257a6b64b73cd70212d4e6dca45c89bafb77",
+      "phrases": [
+        "Can you run this read-only SQL query to get the latest customer orders?",
+        "I need to execute a SELECT statement that only reads data without making any changes",
+        "What happens if I run this query with a limit of 100 rows?",
+        "Please execute this read-only transaction to fetch the product inventory counts"
+      ]
+    },
+    {
+      "tool_name": "postgres__refresh_materialized_view",
+      "input_sha256": "d5f5691a433b8061e5a2487b173eaef50edd4a6c47623a621218304e87c45d75",
+      "phrases": [
+        "I need to refresh my sales report materialized view in the public schema so the numbers are up to date",
+        "Can you run a concurrent refresh on the inventory view without stopping other queries?",
+        "Please update the customer_summary view in the analytics schema to reflect the latest data",
+        "I want to refresh the daily_aggregates view without blocking other operations, so can you do that?"
+      ]
+    },
+    {
+      "tool_name": "postgres__run_vacuum_analyze",
+      "input_sha256": "8a2db80dc86d72b6a7911c5aa79602cc3679a6f550b78be93601923924d50545",
+      "phrases": [
+        "I need to run a vacuum analyze on the users table in the public schema to clean up old records",
+        "Can you execute a vacuum analyze on the orders table so the database can reclaim space from deleted entries?",
+        "Please run the vacuum analyze command on the products table in the inventory schema to update the planner statistics",
+        "I want to vacuum and analyze the transactions table to remove dead tuples and refresh the histograms"
+      ]
+    },
+    {
+      "tool_name": "postgres__sample_table_rows",
+      "input_sha256": "b943fe6f107a0bbbe794b28e9b8d7cf9e0b200851581a67d0455ea7dc4a55f40",
+      "phrases": [
+        "I need to quickly see a few rows from the users table without scanning the entire dataset",
+        "Can you grab a sample of 10 rows from the products table to check the data format?",
+        "What does a random sample of 5 rows look like from the orders table?",
+        "I'd like to preview just 3 rows from the inventory table to verify the column names"
+      ]
+    },
+    {
+      "tool_name": "postgres__validate_sql_syntax",
+      "input_sha256": "a8afb8cfcecbbfb5eabeaf7504faff0bd160aa839464b9bef2dc4859a82371fd",
+      "phrases": [
+        "Can you check if my SQL query is written correctly without actually running it?",
+        "I need to validate the syntax of this SQL statement before I execute it",
+        "Could you run the server-side parser on this SQL string to catch any errors?",
+        "Please verify that this SQL code has valid syntax using the database parser"
+      ]
+    },
+    {
+      "tool_name": "slack__add_bookmark",
+      "input_sha256": "1252da2b68ee35c2f22c9c01d0a655d655c269ff4ffe87c8159c0732c48dc5da",
+      "phrases": [
+        "I want to add a quick link to our team's project page to the top of the #general channel",
+        "Can you create a bookmark for the #design channel that points to our Figma board and labels it \"Design Assets\"?",
+        "I need to save a URL to the #marketing channel so I can jump straight to our latest campaign page",
+        "Please add a shortcut to the #support channel that links to our help documentation and call it \"Help Center\""
+      ]
+    },
+    {
+      "tool_name": "slack__add_reaction",
+      "input_sha256": "d45c5fc1f2625ecf5e7cbc6d48d00dd29af0ad00a4a205b7a097516cb36105ab",
+      "phrases": [
+        "I want to add a checkmark reaction to that message in the #project-updates channel",
+        "Can you put an eyes emoji on the comment with timestamp 1234567890 in the dev channel?",
+        "I need to react with a white_check_mark to the latest message in the #team-announcements channel",
+        "Please add a thumbs-up reaction to the message identified by ts 9876543210 in the #general channel"
+      ]
+    },
+    {
+      "tool_name": "slack__archive_channel",
+      "input_sha256": "ec19e4ab3e7f8fea8fcb88b4a334a160092260cd07caaae9ba536441cc3b6724",
+      "phrases": [
+        "I need to archive this Slack channel so we can stop getting notifications for it",
+        "Can you please archive the channel with the ID abc123 since it's no longer active?",
+        "I want to disable posting in this Slack channel, so how do I archive it using its channel ID?",
+        "Please archive the inactive Slack channel identified by the ID xyz789"
+      ]
+    },
+    {
+      "tool_name": "slack__cancel_scheduled_message",
+      "input_sha256": "3cbec769b0090951035bd183598af3aab293728b233fb9f3b6b3e074098777fd",
+      "phrases": [
+        "I need to delete a scheduled message I accidentally set in the #team-updates channel before it goes out",
+        "Can you cancel the pending message with ID 12345 that I scheduled for the marketing team channel?",
+        "I scheduled a message to the #announcements channel but changed my mind, so I need to remove it before it sends",
+        "How do I stop a scheduled message from being sent to the #support channel if I haven't received a confirmation yet?"
+      ]
+    },
+    {
+      "tool_name": "slack__create_canvas",
+      "input_sha256": "63586202dcea610517a3ca7f1ae1db7ce2e2031e1c4eb78107bf90d8124e1a7c",
+      "phrases": [
+        "I want to create a new collaborative document in Slack called \"Project Kickoff Notes\" with this initial text about our meeting agenda",
+        "Can you set up a new Slack Canvas titled \"Team Brainstorming Session\" and paste this draft of our brainstorming points into it?",
+        "I need to add a new Markdown Canvas to our \"Engineering Updates\" channel with the title \"Q3 Roadmap Draft\" and this content about the upcoming features",
+        "Help me create a Slack Canvas named \"Client Onboarding Guide\" with this summary of the process, and if"
+      ]
+    },
+    {
+      "tool_name": "slack__create_channel",
+      "input_sha256": "5e98d74cb18f01e92fabf01315c5f0f5187c0782cd24fe014db83b8496aec33b",
+      "phrases": [
+        "I need to set up a new public channel in Slack called \"design-team\" to share our project files",
+        "Can you create a private channel named \"executive-updates\" so only my manager and I can see it?",
+        "I'd like to add a new public channel called \"qa-testing\" for our quality assurance group to discuss bugs",
+        "Please create a private channel named \"hr-announcements\" that I can invite to for internal company news"
+      ]
+    },
+    {
+      "tool_name": "slack__create_reminder",
+      "input_sha256": "c4aac3267f31bc71fda0fe454d62ef5dd15d34204c68f9f11743298c1ad7dca4",
+      "phrases": [
+        "I need to set up a reminder for my team member with ID abc123 to send them the project update notes",
+        "Can you create a Slack notification for user john_doe to remind them about the 5 PM meeting?",
+        "I want to schedule a reminder for user 98765 that says \"Don't forget to submit the report\" using a specific time phrase",
+        "Please add a reminder for user alice_smith at 10:00 AM with the text \"Please review the attached document before lunch"
+      ]
+    },
+    {
+      "tool_name": "slack__delete_message",
+      "input_sha256": "566237d20fbbc70e65aa65f67df4ff475b4b846d7c09158c360e1f06e0b477cc",
+      "phrases": [
+        "I need to get rid of that rude comment I accidentally posted in the #team-updates channel",
+        "Can you please delete the message with the timestamp 1678901234.567890 from our main Slack workspace?",
+        "I accidentally sent the wrong file link in the #project-alpha channel and I want to remove it immediately",
+        "How can I permanently delete that specific message I posted in the #general channel at 12:30 PM today?"
+      ]
+    },
+    {
+      "tool_name": "slack__get_channel_info",
+      "input_sha256": "605c2793c2b7aa10678e37eac78ffa566d1e723551bef8f3aeb1d2b084cfcefb",
+      "phrases": [
+        "What are the details about the #general channel like its purpose, who created it, and how many members are in it?",
+        "I need to find out the topic, pin count, and member count for the channel with the ID C0123456789",
+        "Can you tell me the purpose and creator of the channel named #team-updates?",
+        "How many members are in the #random channel and what is its current topic?"
+      ]
+    },
+    {
+      "tool_name": "slack__get_user_profile",
+      "input_sha256": "a1fed05bf70f5a80977082dc31ac7c93cff36c12528046f1d126b577480ef9bf",
+      "phrases": [
+        "Who is the person with the Slack user ID I just pasted?",
+        "Can you tell me what job title and timezone this Slack user has?",
+        "I need to know if this specific Slack user is currently online, away, or in Do Not Disturb",
+        "What is the display name and online status for this Slack user ID?"
+      ]
+    },
+    {
+      "tool_name": "slack__invite_users_to_channel",
+      "input_sha256": "13e643a0747cf587b518f1c8008e2c94e87d3bae6e334ee649e2ca1e61f3931a",
+      "phrases": [
+        "I need to add my team members to our new project channel using their Slack user IDs",
+        "Can you help me invite a few people to our public channel by their user IDs?",
+        "I have a list of user IDs and want to add them all to a specific channel at once",
+        "How do I add multiple users to a private channel using their Slack IDs?"
+      ]
+    },
+    {
+      "tool_name": "slack__list_bookmarks",
+      "input_sha256": "c0cfc0da8c85d747808059ab3341fccb48f2a104f22e5b16e9497c4badb86d3a",
+      "phrases": [
+        "What are the top-bar URL bookmarks I've set up for the #engineering channel?",
+        "Can you show me all the dashboards, runbooks, and repos that are bookmarked in the devops channel?",
+        "I need a list of every link configured in the slack channel with ID C0123456789",
+        "What channels or resources are currently bookmarked in the main engineering slack channel?"
+      ]
+    },
+    {
+      "tool_name": "slack__list_channel_members",
+      "input_sha256": "2bd861613a6f2cfbc4c689f84ae66b80e395c1adedba97cf53f6cbae3154208b",
+      "phrases": [
+        "Can you show me a list of everyone currently in the #general channel?",
+        "I need to see the user IDs for all the people in the marketing team channel",
+        "What are the Slack user IDs for everyone who is part of the #random channel?",
+        "Please give me the list of members in the #engineering channel so I can reach out to them"
+      ]
+    },
+    {
+      "tool_name": "slack__list_files",
+      "input_sha256": "18df5b7375adce7dfe98b3cbde8900b44d3c495b930577cbdde7399a36fb0bd8",
+      "phrases": [
+        "What files, images, or code snippets have been shared in the #general channel?",
+        "Can you show me all the PDF documents that were uploaded to the #marketing channel?",
+        "I need a list of every screenshot that anyone has posted in the #design channel",
+        "What are the shared files in the #dev channel, including both images and code snippets?"
+      ]
+    },
+    {
+      "tool_name": "slack__list_pins",
+      "input_sha256": "fcc3a281110c94c61a368b6c0f885cad461930a13532ceb929eca5fa50e9e45a",
+      "phrases": [
+        "Can you show me all the pinned messages and files in the #general channel?",
+        "I need a list of everything that's pinned in the #team-updates channel",
+        "What are the pinned items currently visible in the #product-announcements channel?",
+        "Please list all pinned messages and attachments for the #engineering channel"
+      ]
+    },
+    {
+      "tool_name": "slack__list_private_channels",
+      "input_sha256": "90ff6fd46697581956b2b16fcbe70e1b3bb0cc2f024dc44630013f71c315dde0",
+      "phrases": [
+        "I need to find out which private channels my Slack bot is currently a member of",
+        "Can you show me a list of all the private channels where the bot has been invited?",
+        "What are the private channels that the authorized bot integration has access to?",
+        "I'm trying to see which private channels the bot can post in, so please list them for me"
+      ]
+    },
+    {
+      "tool_name": "slack__list_public_channels",
+      "input_sha256": "fe46f1490f733e0a2cb6e39043149607d783edb98a4a0f780ec8b9e7b15261da",
+      "phrases": [
+        "I need to see a list of all the public channels in our Slack workspace",
+        "Can you show me the public channels that are still active and not archived?",
+        "I'm looking for public channels to see how many members are in each one",
+        "Please list the public channels for our team, skipping any that have already been archived"
+      ]
+    },
+    {
+      "tool_name": "slack__list_scheduled_messages",
+      "input_sha256": "7df30170724a8a7003a0e52997c20ce9e833cb304a401eb95c409048be95d0df",
+      "phrases": [
+        "What messages are currently scheduled to send in the #general channel?",
+        "I need to see a list of all pending scheduled messages in the #team-updates channel",
+        "Can you show me the scheduled messages that are waiting to fire in the #announcements channel?",
+        "What are the pending scheduled messages in the #dev-ops channel?"
+      ]
+    },
+    {
+      "tool_name": "slack__list_usergroups",
+      "input_sha256": "56d87510e0dd9c86f1f599cee0c5a1aa3cbf1f14973755527a518660a12ee041",
+      "phrases": [
+        "Can you show me all the Slack usergroups in our workspace along with their member IDs?",
+        "I need a list of every team handle like @sre-oncall and who is currently in each group",
+        "Please include the full member arrays for each usergroup so I can see exactly who is assigned",
+        "What are the available Slack usergroups and their current members in our organization?"
+      ]
+    },
+    {
+      "tool_name": "slack__lookup_user_by_email",
+      "input_sha256": "3424248d1f5205c5b013513737f6834ffaf5480fedcdea00a372adf65d372ef9",
+      "phrases": [
+        "I need to find out who the Slack user is for this work email address",
+        "Can you look up the Slack profile details for this corporate email?",
+        "What is the Slack user ID, timezone, and job title for this work email?",
+        "I'm trying to find the Slack handle and timezone associated with this work email"
+      ]
+    },
+    {
+      "tool_name": "slack__pin_message",
+      "input_sha256": "8158215746d6d302bdd82658fd6cb76d1dd3dd1a9ef81fdcb2bbba2b40bf5fa8",
+      "phrases": [
+        "I want to pin this specific message to the top of the #general channel so everyone can see it",
+        "Can you pin the message with timestamp 1234567890 to our team channel?",
+        "I need to pin this important update to the header of the #project-alpha channel",
+        "Please pin this message to the top of the channel so it stays visible for everyone"
+      ]
+    },
+    {
+      "tool_name": "slack__post_message",
+      "input_sha256": "f88c781276006404001e5d8b41f8d3f5399c49ca09a132e5b4cd777d4985396e",
+      "phrases": [
+        "I want to send a quick update to the #general channel",
+        "Can you post this formatted message to the #team-updates channel?",
+        "Please send this block kit message to the #dev-ops channel",
+        "I need to post this markdown message to the #announcements channel"
+      ]
+    },
+    {
+      "tool_name": "slack__read_channel_history",
+      "input_sha256": "0bf3034f289c20ee69d59b26fd2f6a4387c64439b9d26463c1cf8418691b1670",
+      "phrases": [
+        "Can you show me the last 10 messages from the #general channel?",
+        "I need to see all messages from the #team-updates channel since yesterday",
+        "What are the most recent messages in the #product-launch channel?",
+        "Please list the last 20 messages from the #random-chat channel"
+      ]
+    },
+    {
+      "tool_name": "slack__read_thread_replies",
+      "input_sha256": "605b32a2c041c465ab9bdfce05048bc80904c39166cebceff75cacbfbf1ac333",
+      "phrases": [
+        "I need to find all the replies to that specific comment I made in the #general channel",
+        "Can you pull up every response to the message with the timestamp 1234567890.123456 in our main team channel?",
+        "I'm looking for all the back-and-forth comments on that thread in the #product-updates channel",
+        "What are all the nested replies to the message with thread ID 1234567890.123456 in the"
+      ]
+    },
+    {
+      "tool_name": "slack__remove_reaction",
+      "input_sha256": "3dadfb70acedaca1360ee6c3bd2ca7fcf27b1e944386b3e71863dc604b8b5144",
+      "phrases": [
+        "I need to take off the star emoji I accidentally added to that message in the #team-updates channel",
+        "Can you remove the heart reaction from the last thing I posted in the #product-announcements channel?",
+        "I want to get rid of the thumbs-up emoji from that specific message in the #general channel",
+        "How do I remove the fire emoji reaction from the message with timestamp 1234567890 in the #dev-team channel?"
+      ]
+    },
+    {
+      "tool_name": "slack__reply_in_thread",
+      "input_sha256": "7a132e412ec985ce298ac586bd8306e7db74ddb91aa4d2bbbc3434d58f6b9690",
+      "phrases": [
+        "I want to add my response to that specific comment thread in the #general channel without it showing up in the main chat",
+        "Can you post my reply under the message with the thread ID 1234567890 in the #dev-team channel?",
+        "I need to send a quick follow-up to the discussion thread about the bug fix, but I don't want it to broadcast to everyone",
+        "Please post my answer to the thread about the login issue in the #support channel, but keep it private from the general channel"
+      ]
+    },
+    {
+      "tool_name": "slack__schedule_message",
+      "input_sha256": "753af7947df4d1c17ad579649df4435259dc013bc6d14e1bf2c7820456164b6e",
+      "phrases": [
+        "I want to schedule a reminder in the #team-updates channel to post at 9 AM tomorrow",
+        "Can you set up a message to go into #general that says \"Meeting starts in 5 minutes\" for 2 hours from now?",
+        "Please queue a post to #dev-ops that will appear at the Unix timestamp 1735689600",
+        "I need to schedule a message for the #announcements channel to be posted at the exact time of 1735689600 seconds"
+      ]
+    },
+    {
+      "tool_name": "slack__search_messages",
+      "input_sha256": "2c7255302bd78da38fa5dc61f035f91ac95b23b058a7a95007e86d8618c0b1b7",
+      "phrases": [
+        "I want to find all messages from my boss in the #project-alpha channel from last week",
+        "Can you show me the last 20 messages that mention \"urgent\" in the #dev-team channel?",
+        "I need to see all messages sent by Sarah in the #marketing channel over the past month",
+        "Please list up to 10 messages from the #general channel that contain the word \"meeting\""
+      ]
+    },
+    {
+      "tool_name": "slack__send_ephemeral_message",
+      "input_sha256": "3dbf972b434c794011d8990f4ebdb7e943a411597220a5227fe3d66f9b538bdf",
+      "phrases": [
+        "I need to send a quick reminder to just Alex in the #project-alpha channel without anyone else seeing it",
+        "Can you send a private note to Sarah in the #marketing-team channel explaining the schedule change?",
+        "I want to drop a temporary message to John in the #devops channel letting him know I'll be back online later",
+        "Please send a one-time notification to the user with ID u992 in the #support channel about the system maintenance"
+      ]
+    },
+    {
+      "tool_name": "slack__set_channel_topic",
+      "input_sha256": "3d33a27df0923b4f6bab86b41744682c84538cdb3e364ee0a36aec1b3baa6a55",
+      "phrases": [
+        "How do I change the topic banner text for our team's Slack channel?",
+        "I need to update the short header topic for the #marketing channel to reflect our new branding",
+        "What's the easiest way to set a new topic message for our project channel?",
+        "Can you help me update the channel topic banner to say \"Welcome to our new team space\"?"
+      ]
+    },
+    {
+      "tool_name": "slack__update_canvas",
+      "input_sha256": "9fa969ac49847ca09f60809a659ff10950444ec6f77775494db45b6a8a8ff27d",
+      "phrases": [
+        "I want to add a new section about our team meeting to the end of my Slack Canvas",
+        "Can you replace the old \"Project Timeline\" section in my canvas with this updated schedule?",
+        "I need to insert a new \"Action Items\" block at the bottom of my existing Slack Canvas",
+        "How do I update the \"Meeting Notes\" section in my canvas with these new bullet points?"
+      ]
+    },
+    {
+      "tool_name": "slack__update_message",
+      "input_sha256": "f0cb5181a4929680ae177b767536f44d0568586d7188e1acb5d233005db62b0f",
+      "phrases": [
+        "I need to change the text in that old message I sent to the #general channel",
+        "Can you update the message with timestamp 1234567890 in the #team channel to say \"Meeting moved to 3 PM\"?",
+        "I want to fix a typo in the message I just sent to the #dev channel, so please edit it to read \"deployed successfully\"",
+        "Could you edit the message from 10 minutes ago in the #support channel to remove the incorrect date I accidentally included?"
+      ]
+    },
+    {
+      "tool_name": "slack__update_usergroup_members",
+      "input_sha256": "409ca7a228a1589eaccb995d3ca9a3f7fb3f9c812b09d4ad25899703a8a1fb77",
+      "phrases": [
+        "I need to update the members for the marketing team usergroup by adding these specific user IDs",
+        "Can you rotate the user list for the @team usergroup with the new IDs I just provided?",
+        "I want to change the active members for the project team usergroup to include these specific user IDs",
+        "Please update the @team usergroup so that these specific user IDs are now the active members"
+      ]
+    },
+    {
+      "tool_name": "slack__upload_text_snippet",
+      "input_sha256": "b2b589152a7081fcbc71060959c8dbd63645400dc60db6c1371885c2edcc8880",
+      "phrases": [
+        "I want to post a code snippet from my Python file to the #dev channel",
+        "Can you upload my error log to the #support channel with the title \"Login Issue\"?",
+        "Please share this text file called \"config.json\" to the #ops channel",
+        "I need to add a highlighted log message to the #alerts channel"
+      ]
+    },
+    {
+      "tool_name": "stripe__add_invoice_item",
+      "input_sha256": "39d30a7d82fa85ad27c2795c6a4ca73cd855b86202328de612172dc6114b5b5a",
+      "phrases": [
+        "I need to add a single $50 charge for a one-time consulting session to my draft invoice for customer cus_abc123",
+        "Can you append a one-off line item for a $200 equipment rental to my pending invoice in_456789?",
+        "I want to add a $15 fee for a late delivery to my draft invoice for customer cus_xyz987",
+        "Please add a $75 charge for a one-time software license to my draft invoice for customer cus_demo01"
+      ]
+    },
+    {
+      "tool_name": "stripe__cancel_payment_intent",
+      "input_sha256": "6ab9ac10de8e7d8677747b525dcce236199fc0c1d98d69d0e5b961c6a0a2fa5d",
+      "phrases": [
+        "I need to cancel the payment for order ID pi_abc123 because I accidentally clicked the wrong button",
+        "Can you void the uncaptured payment for transaction pi_xyz789 since I changed my mind before it went through?",
+        "I want to cancel a failed payment attempt with ID pi_def456 because the customer decided not to buy the item",
+        "How do I cancel the pending payment for pi_ghi901 since it looks like a duplicate of a previous order?"
+      ]
+    },
+    {
+      "tool_name": "stripe__cancel_subscription",
+      "input_sha256": "702ee71a29c5939149188b1d910582334eff874620b785e2f2b043864605cbd8",
+      "phrases": [
+        "I need to cancel my subscription to Stripe right away",
+        "Can you stop my recurring charge for subscription sub_... immediately?",
+        "I want to cancel my Stripe subscription at the end of this billing period",
+        "How do I turn off my Stripe subscription starting with the next renewal?"
+      ]
+    },
+    {
+      "tool_name": "stripe__capture_payment_intent",
+      "input_sha256": "6114ac5a5ebb6904e5791d4e333d9c720a13e759b24097925ce8bf4f1430e108",
+      "phrases": [
+        "I need to collect the remaining money from my order using the payment ID pi_",
+        "Can you grab 50 cents off the total for my order pi_...?",
+        "How do I take a partial payment of 200 cents from the hold on pi_...?",
+        "I want to collect the full amount from the pending transaction with ID pi_"
+      ]
+    },
+    {
+      "tool_name": "stripe__create_billing_portal_session",
+      "input_sha256": "b002e64821c143c46bd78cd331be44c4bc83447a8a16d5655ada7ff6e2bfff48",
+      "phrases": [
+        "I need a temporary link to let my customer update their payment card or download their invoices",
+        "Can you generate a short-lived billing portal URL for customer ID cus_12345 with the return URL set to https://myshop.com/checkout?",
+        "I'm trying to get a self-service link so my client can change their credit card without me having to do it manually",
+        "Please create a billing portal link for customer cus_67890 that redirects them back to https://myapp.com/dashboard after they finish updating their info"
+      ]
+    },
+    {
+      "tool_name": "stripe__create_checkout_session",
+      "input_sha256": "920d703c4bc5a7e58cf87d8dc43a18a5ce6be29bbe3775bc03733914c0bdc2b6",
+      "phrases": [
+        "I need to create a Stripe checkout link for a one-time purchase using my price ID, set the mode to payment, and redirect customers to my store after they buy",
+        "Can you generate a hosted checkout URL for a subscription signup using my price ID, with the mode set to subscription and a redirect to my thank you page?",
+        "I want to build a checkout link for a single item from my price ID, configure it as a payment mode, and have it send buyers to my homepage upon successful purchase",
+        "Please create a hosted Stripe checkout link for a"
+      ]
+    },
+    {
+      "tool_name": "stripe__create_coupon",
+      "input_sha256": "82d9ee0fb029d74c372f5ca3b60a8adfb030744b8be60968c59a34705f639ad6",
+      "phrases": [
+        "I need to set up a 20% off coupon for my customers that only works once per person",
+        "Can you create a coupon that gives a $10 discount and stays active forever?",
+        "I want to make a repeating coupon that offers 15% off for the next 3 months",
+        "Please generate a coupon named \"Summer Sale\" that gives 25% off and lasts for one time only"
+      ]
+    },
+    {
+      "tool_name": "stripe__create_customer",
+      "input_sha256": "c0033b067054c513c6dcf460b41955f8babde0019a59a748db5829d1a1c9d0a7",
+      "phrases": [
+        "I need to set up a new customer in Stripe using their billing email address and full legal name",
+        "Can you create a Stripe customer record for john.doe@example.com with the name John Doe and add some custom notes in the metadata?",
+        "I want to add a new customer to my Stripe account with their email and name, but I also need to include a few extra details in the metadata field",
+        "Please create a new Stripe customer entry using the provided email and name, and include a JSON object with their phone number and company ID in the metadata"
+      ]
+    },
+    {
+      "tool_name": "stripe__create_draft_invoice",
+      "input_sha256": "0743bd2c2af9d08dc2e7c002d26dba1810e1c793755f6cc16ee2847761f5b8bb",
+      "phrases": [
+        "I need to generate a draft invoice for customer cus_12345 so I can review the details before sending it out",
+        "Can you create an editable invoice for customer cus_12345 that will automatically charge their card when they pay?",
+        "I'd like to set up a draft invoice for customer cus_12345 with payment due in 30 days instead of immediately",
+        "Please create a draft invoice for customer cus_12345 that will be sent to them as a bill rather than charged right"
+      ]
+    },
+    {
+      "tool_name": "stripe__create_payment_intent",
+      "input_sha256": "e083b108820ce667aade01d29268465c1b1abdf664151d73bd1682fb2c2a298c",
+      "phrases": [
+        "I need to create a payment for $50 in Euros using my customer's account",
+        "Can you set up a payment intent for 5000 cents in USD for my customer?",
+        "I want to process a 2000 cent transaction in GBP for a new order",
+        "How do I create a payment request for 1000 cents in JPY for my existing customer?"
+      ]
+    },
+    {
+      "tool_name": "stripe__create_refund",
+      "input_sha256": "78721ab0e1f3d6d75133e4e9a7ddbdb6dbb1c80dde63d2a24e3c8590883948cc",
+      "phrases": [
+        "I need to process a full refund for the settled payment I made to my online store",
+        "Can you issue a partial refund of 50 cents back to my original transaction?",
+        "I want to cancel a charge that was already settled because I requested a refund from the customer",
+        "How do I get a refund for a fraudulent transaction that has already been settled?"
+      ]
+    },
+    {
+      "tool_name": "stripe__create_subscription",
+      "input_sha256": "0a0daf6414edbcd1011fdca2266bdbebe0c615208ccff8fd9c6f0c46603dfc69",
+      "phrases": [
+        "I want to sign up my customer cus_12345 for the premium plan price_67890 with 2 seats and a 14-day trial",
+        "Can you enroll customer cus_12345 into the basic price_67890 with 1 seat but no trial period?",
+        "I need to add customer cus_12345 to the enterprise price_67890 with 5 seats and a 30-day trial",
+        "Please subscribe customer cus_123"
+      ]
+    },
+    {
+      "tool_name": "stripe__finalize_and_send_invoice",
+      "input_sha256": "b81a424dbf84006d41197e393cc1a2337403ed196337a751fedc17855eb37657",
+      "phrases": [
+        "I need to lock in my draft invoice for order #12345 so the customer can pay",
+        "Can you finalize this invoice and send the payment link to my client?",
+        "I want to lock my pending invoice and have the payment link emailed to the buyer",
+        "Please finalize this draft invoice and enable automatic collection for the payment"
+      ]
+    },
+    {
+      "tool_name": "stripe__get_account_balance",
+      "input_sha256": "be816427676305b7ff02b32c3313223575e3ceea9b49e6a59b7c2c393ffdd6ce",
+      "phrases": [
+        "How much money do I currently have available in my Stripe account?",
+        "I need to know the total balance across all currencies where I have pending transactions",
+        "What is the combined amount of my available funds and any pending charges in Stripe?",
+        "Can you tell me the current merchant balance for my Stripe account including all currencies?"
+      ]
+    },
+    {
+      "tool_name": "stripe__get_customer",
+      "input_sha256": "91927925f6e8c336c432294df742f256d4bfb2427ae3246d0c1481d62b69a630",
+      "phrases": [
+        "I need to look up the details for my customer account using the ID cus_123456",
+        "Can you tell me what payment method is set as default for customer cus_123456?",
+        "What currency is this customer currently using and do they have any overdue payments?",
+        "I have the customer ID cus_123456 and I need to see their full profile information"
+      ]
+    },
+    {
+      "tool_name": "stripe__get_dispute",
+      "input_sha256": "fb301911d78f08f074b8b7b7f0926944124a1ca8ca204bb9635ba7a973f45c6b",
+      "phrases": [
+        "What is the current status of the evidence for my Stripe dispute with ID dp_12345?",
+        "Can you tell me all the evidence fields that have already been submitted for dispute dp_12345?",
+        "I need to know the full network reason code and when my dispute dp_12345 is due",
+        "What are the remaining evidence requirements and the deadline for dispute dp_12345?"
+      ]
+    },
+    {
+      "tool_name": "stripe__get_invoice",
+      "input_sha256": "a6f80900b74ef3f5c4d50417746f94c2e91c34f2784838ff88210655f8cb270f",
+      "phrases": [
+        "I need to see the full breakdown of charges and discounts for my Stripe invoice with ID inv_12345",
+        "Can you pull up all the line items, tax amounts, and the hosted PDF link for invoice inv_12345?",
+        "I'm trying to understand exactly what was charged on my Stripe invoice inv_12345, including any discounts and taxes",
+        "Please get me the complete details for invoice inv_12345, including the list of items, applied discounts, and the download link for"
+      ]
+    },
+    {
+      "tool_name": "stripe__get_payment_intent",
+      "input_sha256": "10587be7394920ed55a5c0ae661b9ad829181758f84e36812f74af59321f7d9a",
+      "phrases": [
+        "I need to check the current status of my payment intent with the ID pi_... to see if it was approved or declined",
+        "Can you tell me what error code was returned when my payment for pi_... was rejected?",
+        "I want to know if my 3D Secure authentication succeeded or failed for the payment intent pi_",
+        "What is the latest charge amount and result for my payment intent with the ID pi_...?"
+      ]
+    },
+    {
+      "tool_name": "stripe__get_setup_intent",
+      "input_sha256": "a79e93e3ff645a5abbfddfa690316b65eb39eadb6eeda8f8a132ce6b04742f9c",
+      "phrases": [
+        "Can you check if my saved payment method is still active for the next time I shop?",
+        "I need to verify the status of my saved card details using the setup intent ID",
+        "How can I confirm whether my off-session payment method is currently set up correctly?",
+        "Please look up the details for my saved card using this specific setup intent code"
+      ]
+    },
+    {
+      "tool_name": "stripe__get_subscription",
+      "input_sha256": "f980f051b1020b0e375ad1837d95a63afb2717db3aae68a242ac5ff4f822500a",
+      "phrases": [
+        "I need to find out when my current billing period starts and ends for my subscription",
+        "Can you tell me how many items I'm currently subscribed to and what price tier I'm on?",
+        "I want to check if my subscription will automatically renew at the end of this month",
+        "What are the specific dates for my current billing cycle and when my next payment is due?"
+      ]
+    },
+    {
+      "tool_name": "stripe__list_balance_transactions",
+      "input_sha256": "732189e8975d1e06ce5b04e3dada3f0e60b347d2c547d3fea7401f40445f978d",
+      "phrases": [
+        "I need to see a list of all my recent Stripe charges and refunds so I can check the gross amount, the processing fee, and the net settlement for each one",
+        "Can you show me the breakdown of fees and net payments for all my recent payouts and adjustments?",
+        "I'm trying to understand how much Stripe is taking from my transactions, so please list the gross amount, fee, and net for every charge and refund I have",
+        "Could you generate a report that shows the net ledger movements for my recent Stripe charges, including the gross amount, Stripe"
+      ]
+    },
+    {
+      "tool_name": "stripe__list_disputes",
+      "input_sha256": "124e9075df350e96adc1b2e48fe081b8d0f3c3173bd7e7e2ac95856f32fc9e79",
+      "phrases": [
+        "I need to find all my recent chargeback disputes that are still open and waiting for a response",
+        "Can you show me a list of my lost chargeback disputes along with the evidence deadlines?",
+        "I'm looking for any chargeback disputes that are currently under review so I can follow up",
+        "Please list all my chargeback disputes that have been won, including the amounts involved"
+      ]
+    },
+    {
+      "tool_name": "stripe__list_events",
+      "input_sha256": "74b5efbd981089e8e7c1f1d396b05730f0946c29f1185f8c3f7fc6d3cc2a2bfd",
+      "phrases": [
+        "Can you show me the last 10 times a payment failed for my store?",
+        "I need to see all the recent checkout sessions that have just been completed",
+        "What are the most recent webhook events for invoice payment failures?",
+        "Please list the last 50 Stripe events so I can check for any issues"
+      ]
+    },
+    {
+      "tool_name": "stripe__list_invoices",
+      "input_sha256": "3ba0dda833dcd3034b12c8a727a2c6be4c1ba75db1334c5a55308f8a202fa43d",
+      "phrases": [
+        "Can you show me all the unpaid invoices for my customer account?",
+        "I need to see a list of every invoice that is still open for my customer cus_",
+        "Could you pull up any draft invoices for this customer so I can review them before they are sent?",
+        "What are the voided invoices for customer cus_... that I can check for errors?"
+      ]
+    },
+    {
+      "tool_name": "stripe__list_payment_intents",
+      "input_sha256": "4c98a566e7ebfb8639d90e1d333e4cc1d730ba629b372024c05a11dee95c7e13",
+      "phrases": [
+        "Can you show me all the payment intents for my customer ID that have been successfully completed?",
+        "I need a list of payment intents for a specific customer that are currently stuck in the requires_payment_method state",
+        "What are the recent payment intents for customer ID cus_... that were created within the last week?",
+        "Please list all payment intents for a customer that have been canceled, up to a maximum of 50 results"
+      ]
+    },
+    {
+      "tool_name": "stripe__list_payouts",
+      "input_sha256": "90317c622b321172658357bdd1e99949bd20476db6428be86753e510c3bf81a9",
+      "phrases": [
+        "Can you show me all the bank payouts Stripe sent to our corporate account?",
+        "I need to see a list of all our recent bank settlement payouts with their arrival dates",
+        "What are the different statuses for our Stripe bank payouts, and can you list them all?",
+        "Please list all the bank payouts from Stripe to our corporate account, including any that are still pending or in transit"
+      ]
+    },
+    {
+      "tool_name": "stripe__list_products_and_prices",
+      "input_sha256": "e9cf691a6180da9559616a6e8dff0d445f27ab27ad009ad98bc0934bfdf70d43",
+      "phrases": [
+        "I need to see a list of all the products and pricing tiers that are currently available in my Stripe catalog",
+        "Can you show me the active products and their one-time or recurring prices?",
+        "I'm looking for a list of my catalog items that are still active, including their price IDs",
+        "What are the current active products and their associated price tiers in my Stripe account?"
+      ]
+    },
+    {
+      "tool_name": "stripe__list_refunds",
+      "input_sha256": "c94385b2eacc2feaa5a7c532ed349cd6fc110b977a25ff25683039adaf685f6a",
+      "phrases": [
+        "Can you show me all the refunds I've issued for my recent Stripe payments?",
+        "I need a list of my refunds to check which ones are still pending settlement",
+        "Could you pull up my refund history for the specific payment ID I just used?",
+        "What are the settlement statuses for all the refunds I've created, and how many are still pending?"
+      ]
+    },
+    {
+      "tool_name": "stripe__list_subscriptions",
+      "input_sha256": "ba774cac02506cb802e8d18992f7b279304a85828e18b328241ceff7e2210fb9",
+      "phrases": [
+        "Can you show me all the active subscriptions for my customer ID cus_12345?",
+        "I need a list of subscriptions that are currently past due for customer cus_12345",
+        "What are the subscriptions for customer cus_12345 that are in a trialing state?",
+        "Please list all canceled subscriptions for the customer with ID cus_12345"
+      ]
+    },
+    {
+      "tool_name": "stripe__list_tax_rates",
+      "input_sha256": "de44459f54fcdc38e42d34c993bd921d4a3e36a0ee810a684f1d4827e3c73ab9",
+      "phrases": [
+        "I need to see all the tax rates I have set up for my store",
+        "Can you show me a list of my configured VAT and GST rates?",
+        "I'd like to check which sales tax rates are currently active for my business",
+        "What are the tax percentages and jurisdictions for all my configured tax rules?"
+      ]
+    },
+    {
+      "tool_name": "stripe__list_webhook_endpoints",
+      "input_sha256": "ea0f7d7a51a3d9df3b093f192186204932ac03f49adea08a764ca95cf8ff8031",
+      "phrases": [
+        "I need to see all the webhook URLs I have set up in my Stripe account",
+        "Can you show me which event types are currently subscribed to each of my webhooks?",
+        "I want to check the status of my webhooks to see which ones are enabled and which are disabled",
+        "Please list all the registered webhook receivers so I can verify my configuration"
+      ]
+    },
+    {
+      "tool_name": "stripe__report_meter_usage",
+      "input_sha256": "20cb3cd4e3e04b947c49aec576906e2a806e0315e99497e4900a47a94ce8396c",
+      "phrases": [
+        "I need to log 500 usage units for my customer cus_12345 on the meter event called \"api_calls\"",
+        "Can you record 120 usage units for customer cus_67890 under the meter event \"webhook_triggers\"?",
+        "I want to track 300 usage units for my customer cus_abc123 using the meter event \"data_transfer\"",
+        "Please record 75 usage units for customer cus_xyz789 on the meter event \"search_queries\""
+      ]
+    },
+    {
+      "tool_name": "stripe__search_customers",
+      "input_sha256": "a2833c1130047edb68b87e3d72135380b4f794594cfc0d383101fa6f8c0d1200",
+      "phrases": [
+        "I need to find my old order using the email address a@b.com",
+        "Can you look up John Smith by his name in the Stripe system?",
+        "I want to search for any customers who have a specific phone number",
+        "Please find all customers where the metadata key \"vip\" is set to true"
+      ]
+    },
+    {
+      "tool_name": "stripe__update_customer",
+      "input_sha256": "d533a0ce27c1cc9ca99535e88f91278af0bdcb7c840dfb2c9386311a27fec492",
+      "phrases": [
+        "I need to change the billing email address for my customer account cus_12345",
+        "Can you update the tax address details for customer ID cus_12345?",
+        "I want to add some new custom information to the metadata for customer cus_12345",
+        "How do I update the billing email and tax address for my Stripe customer cus_12345?"
+      ]
+    },
+    {
+      "tool_name": "stripe__update_subscription_seats",
+      "input_sha256": "2ad487f97e14218b2356b044db977f385a36b0edc11de905673a05056fe731fb",
+      "phrases": [
+        "I need to add 5 more seats to my current Stripe subscription",
+        "Can you update my subscription to switch from the monthly plan to the annual plan?",
+        "How do I change the number of seats on my active subscription?",
+        "I want to increase my subscription quantity and apply proration, so please update it"
+      ]
+    },
+    {
+      "tool_name": "stripe__void_invoice",
+      "input_sha256": "860f70825b7fb49731eec63ec390c0ee73f523f5f331fc572329f7d335fe1809",
+      "phrases": [
+        "I need to cancel this Stripe invoice because I accidentally finalized it and it shouldn't be paid",
+        "Can you mark invoice ID abc123 as void so it can no longer be processed?",
+        "I want to undo the finalization on my Stripe invoice with the ID xyz789",
+        "Please void this specific Stripe invoice number so it's no longer open for payment"
+      ]
+    }
+  ]
+}
