@@ -54,11 +54,14 @@ pip install "mcp-sifter @ git+https://github.com/yes999zc/mcp-sifter.git"
 # 本地神经检索完整版（BAAI/bge-m3 + bge-reranker-v2-m3 + Apple MLX 离线意图扩展）：
 pip install "mcp-sifter[neural] @ git+https://github.com/yes999zc/mcp-sifter.git"
 
-# （可选，一次性离线）仅基于工具 Schema 构建日常意图多视角缓存：
+# （可选，一次性离线）仅基于工具 Schema 构建多视角意图缓存：
+# 跨平台纯 CPU 启发式（Linux / macOS / Windows 通用）：
+mcp-sifter index path/to/tools_list.json --enrich --heuristic-only -o ~/.mcp-sifter/enriched_views.json
+# 或 Apple Silicon MLX 本地小模型离线生成（需安装 [neural]）：
 mcp-sifter index path/to/tools_list.json --enrich -o ~/.mcp-sifter/enriched_views.json
 ```
 
-直接写入 `claude_desktop_config.json` 或 `.cursor/mcp.json`：
+直接写入 `claude_desktop_config.json` 或 `.cursor/mcp.json`（若装在虚拟环境中，请将 `"command"` 改为 `/path/to/.venv/bin/mcp-sifter`，或使用 `pipx` / `uv tool` 全局安装）：
 
 ```json
 {

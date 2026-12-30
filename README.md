@@ -54,11 +54,14 @@ pip install "mcp-sifter @ git+https://github.com/yes999zc/mcp-sifter.git"
 # With local neural retrieval (BAAI/bge-m3 + bge-reranker-v2-m3 + Apple MLX offline enrichment):
 pip install "mcp-sifter[neural] @ git+https://github.com/yes999zc/mcp-sifter.git"
 
-# (Optional, one-time offline) Build schema-only multi-view everyday intent cache:
+# (Optional, one-time offline) Build schema-only multi-view intent cache:
+# Cross-platform pure-CPU heuristic (Linux / macOS / Windows):
+mcp-sifter index path/to/tools_list.json --enrich --heuristic-only -o ~/.mcp-sifter/enriched_views.json
+# Or Apple Silicon MLX local-LLM enrichment (requires [neural]):
 mcp-sifter index path/to/tools_list.json --enrich -o ~/.mcp-sifter/enriched_views.json
 ```
 
-Add `mcp-sifter` to `claude_desktop_config.json` or `.cursor/mcp.json`:
+Add `mcp-sifter` to `claude_desktop_config.json` or `.cursor/mcp.json` (if installed inside a virtualenv, point `"command"` to `/path/to/.venv/bin/mcp-sifter`, or install globally via `pipx` / `uv tool`):
 
 ```json
 {

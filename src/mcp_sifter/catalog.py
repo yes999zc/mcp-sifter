@@ -98,7 +98,7 @@ def extract_tools_list(payload: Any) -> tuple[list[dict[str, Any]], str]:
 def load_catalog(source: str | Path | Sequence[Mapping[str, Any]] | Mapping[str, Any]) -> LoadedCatalog:
     """Load an MCP tool catalog from a JSON file path or in-memory object."""
     if isinstance(source, (str, Path)):
-        path = Path(source)
+        path = Path(source).expanduser()
         raw_bytes = path.read_bytes()
         payload = json.loads(raw_bytes.decode("utf-8"))
         tools, fmt = extract_tools_list(payload)

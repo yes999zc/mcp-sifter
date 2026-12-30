@@ -240,3 +240,50 @@ def test_cli_proxy_wiring_enrich_cache_split_clauses_strip_calibration_and_encod
     assert routed_res["_meta"]["mcp_sifter"]["pruned"] is True
     assert routed_res["_meta"]["mcp_sifter"]["reason"] == "multi_clause_conformal_union"
     assert all("outputSchema" not in t and "inputSchema" in t for t in routed_res["tools"])
+
+
+def test_tilde_path_expansion_and_missing_mlx_graceful_error(tmp_path: Path, monkeypatch, capsys) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path))
+    cat_path = tmp_path / "tools.json"
+    orig_tools = _write_sample_catalog(cat_path)
+
+    # Tilde paths must work across CLI index, EnrichmentCache.load, load_catalog, and calibration save/load
+    rc = main(["index", "~/tools.json", "--enrich", "--heuristic-only", "-o", "~/.mcp-sifter/views.json"])
+    assert rc == 0
+    assert (tmp_path / ".mcp-sifter" / "views.json").is_file()
+
+    from mcp_sifter import EnrichmentCache
+    from mcp_sifter.catalog import load_catalog
+
+    loaded = load_catalog("~/tools.json")
+    assert len(loaded.tools) == len(orig_tools)
+    cache = EnrichmentCache.load("~/.mcp-sifter/views.json")
+    assert len(cache.entries) == len(orig_tools)
+
+    router = SifterRouter(svd_dim=8, enrichment_cache=cache).index(orig_tools)
+    router.calibrate(
+        [f"financial operation {i} for enterprise workflows" for i in range(6)],
+        [[f"corp_tool_{i}"] for i in range(6)],
+    )
+    router.save_calibration("~/.mcp-sifter/cal.json")
+    assert (tmp_path / ".mcp-sifter" / "cal.json").is_file()
+    router2 = SifterRouter(svd_dim=8).index(orig_tools).load_calibration("~/.mcp-sifter/cal.json")
+    assert router2.pruner.is_calibrated is True
+
+    # Missing MLX on non-Apple-Silicon / pure-CPU installs must exit cleanly with guidance
+    import mcp_sifter.cli as cli_mod
+
+    class _NoMlxEnricher:
+        def __init__(self, *args, **kwargs) -> None:
+            pass
+
+        def enrich_catalog(self, *args, **kwargs):
+            raise ImportError("No module named 'mlx_lm'")
+
+        def close(self) -> None:
+            pass
+
+    monkeypatch.setattr(cli_mod, "MLXIndexEnricher", _NoMlxEnricher)
+    rc_err = main(["index", "~/tools.json", "--enrich", "-o", "~/.mcp-sifter/mlx_views.json"])
+    assert rc_err == 2
+    assert "--heuristic-only" in capsys.readouterr().err

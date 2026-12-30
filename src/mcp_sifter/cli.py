@@ -51,7 +51,7 @@ def _cmd_audit(args: argparse.Namespace) -> int:
         "audit": report.to_dict(),
     }
     if args.out:
-        out_path = Path(args.out)
+        out_path = Path(args.out).expanduser()
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(json.dumps(out_dict, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
@@ -99,7 +99,7 @@ def _cmd_denoise(args: argparse.Namespace) -> int:
         ensure_ascii=False,
     )
     if args.output:
-        out_path = Path(args.output)
+        out_path = Path(args.output).expanduser()
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(rendered + "\n", encoding="utf-8")
         print(
@@ -117,6 +117,8 @@ def _cmd_index(args: argparse.Namespace) -> int:
     denoiser = SchemaDenoiser()
     report, denoised = denoiser.audit(loaded.tools, compute_crowding=False)
 
+    out_path = Path(args.output).expanduser() if args.output else None
+
     if not args.enrich:
         summary = {
             "tool_count": len(denoised),
@@ -125,16 +127,16 @@ def _cmd_index(args: argparse.Namespace) -> int:
             "bytes_reduction_pct": round(report.bytes_reduction_pct, 2),
             "enriched": False,
         }
-        if args.output:
-            Path(args.output).parent.mkdir(parents=True, exist_ok=True)
-            Path(args.output).write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        if out_path is not None:
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(json.dumps(summary, indent=2, ensure_ascii=False))
         return 0
 
     existing: EnrichmentCache | None = None
-    if args.output and Path(args.output).exists() and not args.force:
+    if out_path is not None and out_path.exists() and not args.force:
         try:
-            existing = EnrichmentCache.load(args.output)
+            existing = EnrichmentCache.load(out_path)
         except Exception:
             existing = None
 
@@ -155,8 +157,8 @@ def _cmd_index(args: argparse.Namespace) -> int:
             phrases_per_tool=args.phrases_per_tool,
             generation_seconds=time.perf_counter() - t0,
         )
-        if args.output:
-            cache.save(args.output)
+        if out_path is not None:
+            cache.save(out_path)
     else:
         pub_id = canonicalize_public_model_id(args.enrich_model, args.enrich_label)
         enricher = MLXIndexEnricher(
@@ -170,8 +172,15 @@ def _cmd_index(args: argparse.Namespace) -> int:
                 denoised,
                 catalog_sha256=loaded.source_sha256 or "",
                 existing_cache=existing,
-                cache_out_path=args.output,
+                cache_out_path=out_path,
             )
+        except ImportError as exc:
+            print(
+                f"Error: Offline LLM enrichment requires Apple Silicon MLX (`pip install \"mcp-sifter[neural] @ ...\"`). "
+                f"On Linux, Windows, or pure-CPU setups, pass `--heuristic-only` ({exc}).",
+                file=sys.stderr,
+            )
+            return 2
         finally:
             enricher.close()
 

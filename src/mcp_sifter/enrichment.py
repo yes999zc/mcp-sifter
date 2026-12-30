@@ -221,13 +221,13 @@ class EnrichmentCache:
         }
 
     def save(self, path: str | Path) -> None:
-        out_p = Path(path)
+        out_p = Path(path).expanduser()
         out_p.parent.mkdir(parents=True, exist_ok=True)
         out_p.write_text(json.dumps(self.to_dict(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     @classmethod
     def load(cls, path: str | Path) -> "EnrichmentCache":
-        raw = json.loads(Path(path).read_text(encoding="utf-8"))
+        raw = json.loads(Path(path).expanduser().read_text(encoding="utf-8"))
         entries: dict[str, EnrichedToolViews] = {}
         for row in raw.get("tools", []):
             tname = str(row["tool_name"])

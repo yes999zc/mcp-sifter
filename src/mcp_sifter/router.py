@@ -419,7 +419,7 @@ class SifterRouter:
 
     def save_calibration(self, path: str | Path) -> None:
         """Persist calibrated `ConformalPruner` quantiles and order statistics to JSON."""
-        out_p = Path(path)
+        out_p = Path(path).expanduser()
         out_p.parent.mkdir(parents=True, exist_ok=True)
         payload = self.pruner.to_dict()
         out_p.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -432,7 +432,7 @@ class SifterRouter:
         alpha_oov: float | None = None,
     ) -> "SifterRouter":
         """Load pre-saved `ConformalPruner` quantiles so CLI/SDK routes emit calibrated sets."""
-        raw = json.loads(Path(path).read_text(encoding="utf-8"))
+        raw = json.loads(Path(path).expanduser().read_text(encoding="utf-8"))
         self.pruner = ConformalPruner.from_dict(raw, alpha=alpha, alpha_oov=alpha_oov)
         return self
 
