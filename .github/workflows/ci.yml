@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python ${{ matrix.python-version }} (Pure-CPU)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install core & dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Run unit test suite
+        run: pytest -v
+
+      - name: Verify CLI entrypoint & package import
+        run: |
+          python -c "import mcp_sifter; assert mcp_sifter.__version__; print('mcp-sifter', mcp_sifter.__version__)"
+          mcp-sifter --help > /dev/null
+          mcp-sifter proxy --help > /dev/null
+
+      - name: Verify frozen benchmark macro parity
+        if: matrix.python-version == '3.12'
+        run: |
+          python scripts/sync_paper_macros.py
+          git diff --exit-code paper/tables/generated_metrics.tex

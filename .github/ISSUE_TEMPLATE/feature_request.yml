@@ -1,0 +1,26 @@
+name: Feature Request
+description: Propose a new MCP transport, encoder adapter, guard policy, or CLI workflow
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What MCP catalog scale, latency, routing, or safety bottleneck are you running into?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the CLI flag, Python API, or proxy behavior you would like to see.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Upstream MCP server(s), tool count, client environment, or links to MCP spec details.
+    validations:
+      required: false

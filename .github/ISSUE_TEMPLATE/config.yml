@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Project Site & Technical Reports
+    url: https://mcpsifter.bakeyzhang.dev
+    about: Interactive overview, benchmarks, and EN/ZH technical report PDFs
+  - name: Security Advisories
+    url: https://github.com/yes999zc/mcp-sifter/security/advisories/new
+    about: Privately report TaintGuard / LoopGuard bypasses or proxy vulnerabilities
+  - name: Discussions
+    url: https://github.com/yes999zc/mcp-sifter/discussions
+    about: Ask usage questions or share large-catalog MCP deployment setups

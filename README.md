@@ -1,10 +1,42 @@
+<div align="center">
+
 # mcp-sifter
 
-**Zero-training MCP tool router, protocol-safe schema denoiser, and sub-millisecond runtime safety proxy for large MCP tool catalogs.**
+### *Zero-Training MCP Tool Catalog Denoiser, 3-Stage Whitened Conformal Router & Sub-Millisecond Runtime Safety Proxy*
 
-![mcp-sifter v0.2.1 Architecture](docs/assets/architecture_funnel.svg)
+**[English](README.md) · [简体中文](README_zh.md)**
 
-`mcp-sifter` sits transparently between any MCP client (`Claude Desktop`, `Cursor`, `Windsurf`, `LangGraph`, or custom agent loops) and any upstream stdio or Streamable HTTP MCP servers exposing tens to thousands of tools—requiring **zero model fine-tuning** and **zero changes to upstream servers**.
+<p>
+  <a href="https://mcpsifter.bakeyzhang.dev"><img src="https://img.shields.io/badge/Website-mcpsifter.bakeyzhang.dev-1E40AF.svg?logo=githubpages&logoColor=white" alt="Website"></a>
+  <a href="https://github.com/yes999zc/mcp-sifter/actions/workflows/ci.yml"><img src="https://github.com/yes999zc/mcp-sifter/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/yes999zc/mcp-sifter/releases/latest"><img src="https://img.shields.io/github/v/release/yes999zc/mcp-sifter?color=0A6B63&label=Release" alt="Release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-0A6B63.svg" alt="Apache-2.0 License"></a>
+</p>
+
+<p>
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB.svg?logo=python&logoColor=white" alt="Python 3.10+"></a>
+  <a href="docs/benchmarks_guard_redteam_v021.json"><img src="https://img.shields.io/badge/Runtime_Guards-103.8_%C2%B5s_p50-16A34A.svg" alt="Runtime Guards 103.8 us p50"></a>
+  <a href="https://github.com/yes999zc/mcp-sifter/releases/latest"><img src="https://img.shields.io/badge/Tech_Report-EN_%2F_%E4%B8%AD%E6%96%87_PDF-B45309.svg" alt="Technical Report PDFs"></a>
+  <a href="https://psd.bakeyzhang.dev"><img src="https://img.shields.io/badge/Companion-PSD_2.0-1E40AF.svg" alt="PSD 2.0 Companion"></a>
+</p>
+
+**[Project Site (`mcpsifter.bakeyzhang.dev`)](https://mcpsifter.bakeyzhang.dev) · [EN PDF (`v0.2.1`)](https://github.com/yes999zc/mcp-sifter/releases/latest/download/mcp_sifter_tech_report_en.pdf) · [中文 PDF (`v0.2.1`)](https://github.com/yes999zc/mcp-sifter/releases/latest/download/mcp_sifter_tech_report_zh.pdf) · [Research Hub (`bakeyzhang.dev`)](https://bakeyzhang.dev)**
+
+<br/>
+
+<img src="docs/assets/mcpsifter_compare_en.svg" alt="Static Slices vs Naive Top-K RAG vs mcp-sifter 3-Stage Funnel" width="98%"/>
+
+</div>
+
+> `mcp-sifter` sits transparently between any MCP client (`Claude Desktop`, `Cursor`, `Windsurf`, `LangGraph`, or custom agent loops) and any upstream stdio or Streamable HTTP MCP servers exposing tens to thousands of tools—requiring **zero model fine-tuning** and **zero changes to upstream servers**.
+
+---
+
+## Architecture at a Glance
+
+<div align="center">
+  <img src="docs/assets/architecture_funnel.svg" alt="mcp-sifter v0.2.1 3-Stage Funnel Architecture" width="98%"/>
+</div>
 
 1. **Stage 0 — Protocol-Safe Schema Denoiser**: Automatically strips non-routing JSON metadata (`outputSchema`, `_meta`, `annotations`) and statistically mines repeated auth/billing footers while preserving exact `name` and `inputSchema` for execution (`-44.7%` to `-70.9%` raw payload bytes, zero vendor rules).
 2. **Stage 1 — Online Ridge-Whitened Multi-View Retrieval**: Pairs optional one-time offline schema-only intent enrichment (`0 ms` online LLM latency) with $O(d^2)$ Sherman-Morrison **Online Ridge Whitening** $P = (\Sigma + \lambda^* I)^{-1}$ and `MaxSim` scoring—rescuing collapsed causal-LLM embeddings (`+53.05 pp` over mean centering on unmodified 4B prefill) and supporting live `add_tool` / `remove_tool` updates.
@@ -179,7 +211,7 @@ mcp-sifter denoise path/to/tools_list.json --pretty -o stage1_tools.json
 mcp-sifter index path/to/tools_list.json --enrich -o enrichment_cache.json
 mcp-sifter index path/to/tools_list.json --enrich --heuristic-only -o cpu_enrichment_cache.json
 
-# 4. Run unit tests, regenerate SVG charts, and sync LaTeX macros locally (pure CPU, < 10 s)
+# 4. Run unit tests, verify macro parity, and regenerate SVG charts locally (pure CPU, < 10 s)
 pytest -v
 python3 scripts/sync_paper_macros.py
 python3 scripts/generate_charts.py
@@ -187,12 +219,9 @@ python3 scripts/generate_charts.py
 
 ---
 
-## License & Ecosystem
+## Contributing, Security & License
 
-`mcp-sifter` is open-source software licensed under the **Apache License 2.0** (see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE)). Individuals and organizations may freely use, modify, and deploy it in commercial and internal production infrastructure.
-
-- **Product site & Technical Report PDFs**: [mcpsifter.bakeyzhang.dev](https://mcpsifter.bakeyzhang.dev)
-- **White-box static-KV architecture companion**: [psd.bakeyzhang.dev](https://psd.bakeyzhang.dev)
-- **Research hub & issues**: [bakeyzhang.dev](https://bakeyzhang.dev) / [GitHub Issues](https://github.com/yes999zc/mcp-sifter/issues)
-
-Citation metadata is provided in [`CITATION.cff`](CITATION.cff).
+- **License:** Open-source under the **Apache License 2.0** ([`LICENSE`](LICENSE) · [`NOTICE`](NOTICE)). Free for commercial, enterprise, and personal deployments.
+- **Contributing & Security:** See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`SECURITY.md`](SECURITY.md) (responsible disclosure for guard bypasses or proxy issues).
+- **Citation:** Metadata in [`CITATION.cff`](CITATION.cff).
+- **Ecosystem:** [mcpsifter.bakeyzhang.dev](https://mcpsifter.bakeyzhang.dev) · [psd.bakeyzhang.dev](https://psd.bakeyzhang.dev) · [bakeyzhang.dev](https://bakeyzhang.dev) · [GitHub Discussions](https://github.com/yes999zc/mcp-sifter/discussions) · [Issues](https://github.com/yes999zc/mcp-sifter/issues)

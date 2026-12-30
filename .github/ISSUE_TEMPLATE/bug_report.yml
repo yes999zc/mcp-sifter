@@ -1,0 +1,42 @@
+name: Bug Report
+description: Report a bug in the mcp-sifter router, schema denoiser, guards, or MCP proxy
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Concise description of the issue and expected behavior.
+      placeholder: e.g., mcp-sifter proxy failed to forward tools/call when upstream returned chunked Streamable HTTP...
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Stage-0 Schema Denoiser
+        - Stage-1 Whitened Multi-View Router
+        - Stage-1.5 Cross-Encoder / Conformal Pruner / MultiClauseSplitter
+        - Runtime Guards (LoopGuard / TaintGuard)
+        - MCP Proxy (stdio / Streamable HTTP)
+        - CLI / Packaging / Docs
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: Sanitized command, config snippet, or Python snippet (no secrets or private URLs).
+      render: bash
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Python version, mcp-sifter version, and MCP client (Claude Desktop / Cursor / LangGraph / etc.).
+      placeholder: macOS 15, Python 3.12, mcp-sifter 0.2.1, Cursor
+    validations:
+      required: true
