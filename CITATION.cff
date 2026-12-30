@@ -2,9 +2,9 @@ cff-version: 1.2.0
 title: "mcp-sifter: Zero-Training 3-Stage Conformal MCP Router and Runtime Safety Proxy"
 message: "If you use mcp-sifter in your software, benchmarks, or research, please cite it using the metadata from this file."
 type: software
-version: "0.2.1"
-date-released: "2026-12-29"
-# doi: automatically assigned by Zenodo upon publishing GitHub Release v0.2.1
+version: "0.2.2"
+date-released: "2026-12-30"
+# doi: automatically assigned by Zenodo upon publishing GitHub Release v0.2.2
 authors:
   - family-names: "Zhang"
     given-names: "Cong"

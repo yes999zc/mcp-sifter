@@ -75,7 +75,7 @@ class StaticCatalogUpstream:
                 "result": {
                     "protocolVersion": "2025-03-26",
                     "capabilities": {"tools": {"listChanged": False}},
-                    "serverInfo": {"name": self._server_name, "version": "0.2.1"},
+                    "serverInfo": {"name": self._server_name, "version": "0.2.2"},
                 },
             }
         if method == "ping":

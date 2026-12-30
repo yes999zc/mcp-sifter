@@ -17,7 +17,7 @@ from .router import RouteResult, SifterRouter
 from .splitter import MultiClauseSplitter
 from .whitening import OnlineRidgeWhitener, compute_crowding_metrics, ledoit_wolf_shrinkage, symmetric_multi_target_mrr
 
-__version__ = "0.2.1"
+__version__ = "0.2.2"
 
 __all__ = [
     "__version__",

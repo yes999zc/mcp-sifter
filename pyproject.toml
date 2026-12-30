@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mcp-sifter"
-version = "0.2.1"
+version = "0.2.2"
 description = "Zero-training MCP tool catalog denoiser, 3-stage whitened conformal router (multi-view MaxSim + cross-encoder reranking + multi-clause pruning), and runtime safety proxy."
 readme = "README.md"
 license = "Apache-2.0"
