@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 456" width="1200" height="456" role="img" aria-label="Large MCP Catalogs: Three Approaches Side-by-Side (Catalog-1010)">
+  <defs>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#506075"/>
+    </marker>
+    <marker id="arr-cobalt" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#1E40AF"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0A6B63"/>
+    </marker>
+    <marker id="arr-ochre" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#9A4A0B"/>
+    </marker>
+    <marker id="arr-crimson" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#B42318"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1200" height="456" rx="10" fill="#F8FAFC"/>
+  <text x="36" y="38" font-family="'Source Sans 3', 'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif" font-size="20" font-weight="700" fill="#111827">Large MCP Catalogs: Three Approaches Side-by-Side (Catalog-1010)</text>
+  <text x="36" y="60" font-family="'Source Sans 3', 'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#506075">Zero model fine-tuning and zero upstream changes: Naive dump vs. fixed Top-8 RAG vs. mcp-sifter v0.2.1</text>
+  <rect x="28" y="82" width="1144" height="106" rx="9" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <rect x="44" y="94" width="290" height="24" rx="5" fill="#FEF2F2" stroke="#FCA5A5"/>
+  <text x="189.0" y="110" text-anchor="middle" font-family="'Source Sans 3', 'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#B42318">Approach 1 · Raw Dump / Static Slices</text>
+  <rect x="44" y="126" width="336" height="50" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.15"/>
+  <text x="58" y="147" font-family="'Source Sans 3', 'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#111827">1,010 Raw Tools</text>
+  <text x="58" y="166" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.1" fill="#334155">1.86 MB · ~465,800 tok</text>
+  <line x1="384" y1="151" x2="406" y2="151" stroke="#B42318" stroke-width="1.7" marker-end="url(#arr-crimson)"/>
+  <rect x="412" y="126" width="336" height="50" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.15"/>
+  <text x="426" y="147" font-family="'Source Sans 3', 'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#111827">Dump All or 5 Manual Slices</text>
+  <text x="426" y="166" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.1" fill="#334155">Static slices miss 94.5% tools</text>
+  <line x1="752" y1="151" x2="774" y2="151" stroke="#B42318" stroke-width="1.7" marker-end="url(#arr-crimson)"/>
+  <rect x="780" y="126" width="336" height="50" rx="6" fill="#F8FAFC" stroke="#FCA5A5" stroke-width="1.15"/>
+  <text x="794" y="147" font-family="'Source Sans 3', 'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#B42318">Context Blowup · Unprotected</text>
+  <text x="794" y="166" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.1" fill="#334155">5.5% recall · 11,440 tok/turn</text>
+  <rect x="28" y="202" width="1144" height="106" rx="9" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <rect x="44" y="214" width="270" height="24" rx="5" fill="#FFF8EB" stroke="#F59E0B"/>
+  <text x="179.0" y="230" text-anchor="middle" font-family="'Source Sans 3', 'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#9A4A0B">Approach 2 · Fixed Top-8 Tool RAG</text>
+  <rect x="44" y="246" width="336" height="50" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.15"/>
+  <text x="58" y="267" font-family="'Source Sans 3', 'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#111827">Raw Bi-Encoder Top-8</text>
+  <text x="58" y="286" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.1" fill="#334155">Keeps boilerplate &amp; outputSchema</text>
+  <line x1="384" y1="271" x2="406" y2="271" stroke="#9A4A0B" stroke-width="1.7" marker-end="url(#arr-ochre)"/>
+  <rect x="412" y="246" width="336" height="50" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.15"/>
+  <text x="426" y="267" font-family="'Source Sans 3', 'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#111827">Single-Vector Fixed Top-8</text>
+  <text x="426" y="286" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.1" fill="#334155">Misses 33.3% 2-tool · 4,146 tok</text>
+  <line x1="752" y1="271" x2="774" y2="271" stroke="#9A4A0B" stroke-width="1.7" marker-end="url(#arr-ochre)"/>
+  <rect x="780" y="246" width="336" height="50" rx="6" fill="#F8FAFC" stroke="#F59E0B" stroke-width="1.15"/>
+  <text x="794" y="267" font-family="'Source Sans 3', 'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#9A4A0B">High Cost · 4-Bit Drop · No Guards</text>
+  <text x="794" y="286" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.1" fill="#334155">Flash 83.9% · $1.30/1k · 4-bit -2.74 pp</text>
+  <rect x="28" y="322" width="1144" height="106" rx="9" fill="#ECFDF9" stroke="#0A6B63" stroke-width="1.8"/>
+  <rect x="44" y="334" width="380" height="24" rx="5" fill="#0A6B63" stroke="#5EEAD4"/>
+  <text x="234.0" y="350" text-anchor="middle" font-family="'Source Sans 3', 'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">Approach 3 · mcp-sifter v0.2.1 (Zero-Training Proxy)</text>
+  <rect x="44" y="366" width="336" height="50" rx="6" fill="#FFFFFF" stroke="#5EEAD4" stroke-width="1.15"/>
+  <text x="58" y="387" font-family="'Source Sans 3', 'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#0A6B63">Stage-0 Denoise + Ridge Whiten</text>
+  <text x="58" y="406" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.1" fill="#334155">-44.7% to -70.9% bytes · 4B +53.1 pp</text>
+  <line x1="384" y1="391" x2="406" y2="391" stroke="#0A6B63" stroke-width="1.7" marker-end="url(#arr-teal)"/>
+  <rect x="412" y="366" width="336" height="50" rx="6" fill="#FFFFFF" stroke="#5EEAD4" stroke-width="1.15"/>
+  <text x="426" y="387" font-family="'Source Sans 3', 'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#0A6B63">Rerank + Split + Boole Prune</text>
+  <text x="426" y="406" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.1" fill="#334155">2.2–3.1 tools · 0-tok OOV gate</text>
+  <line x1="752" y1="391" x2="774" y2="391" stroke="#0A6B63" stroke-width="1.7" marker-end="url(#arr-teal)"/>
+  <rect x="780" y="366" width="336" height="50" rx="6" fill="#FFFFFF" stroke="#5EEAD4" stroke-width="1.15"/>
+  <text x="794" y="387" font-family="'Source Sans 3', 'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#0A6B63">Higher Acc · -75.5% List USD · Guards</text>
+  <text x="794" y="406" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.1" fill="#334155">Flash 89.0% · 896 tok (-78.4%) · 103.8 µs</text>
+</svg>

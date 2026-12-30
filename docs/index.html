@@ -1020,12 +1020,28 @@
     }
 
     .innovation-head h3 {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
       margin: 0 0 0.45rem;
       font-family: var(--font-display);
       font-size: 1.18rem;
       font-weight: 700;
       line-height: 1.25;
       color: var(--ink);
+    }
+
+    .ui-icon {
+      inline-size: 1.15rem;
+      block-size: 1.15rem;
+      flex-shrink: 0;
+      color: var(--verdigris);
+    }
+    .ui-icon-cobalt { color: var(--cobalt); }
+    .heading-icon {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
     }
 
     .innovation-metric {
@@ -1556,9 +1572,24 @@
           </p>
         </div>
 
+        <!-- Directly Visible 3-Approach Side-by-Side Comparison (No Hidden Tab) -->
+        <figure class="plate-figure" style="margin-block-end: 1.5rem;">
+          <button type="button" class="plate-trigger" data-lightbox-src="assets/mcpsifter_compare_en.svg" data-lightbox-src-zh="assets/mcpsifter_compare_zh.svg" data-lightbox-title="Large MCP Catalogs: Three Approaches Side-by-Side (Catalog-1010)" data-lightbox-title-zh="大目录 MCP 三种接入方式一图对比（Catalog-1010 实测）">
+            <img data-en src="assets/mcpsifter_compare_en.svg" alt="Side-by-side comparison of Raw Dump / Static Slices vs Fixed Top-8 Tool RAG vs mcp-sifter v0.2.1 across tokens, two-tool recall, 4-bit stabilization, cloud cost, and runtime guards" width="1200" height="456">
+            <img data-zh src="assets/mcpsifter_compare_zh.svg" alt="大目录 MCP 全量直灌、常规 Top-8 RAG 与 mcp-sifter v0.2.1 三种接入方式一图对比" width="1200" height="456">
+          </button>
+          <figcaption>
+            <span>
+              <span data-en><strong>At-a-glance comparison:</strong> Raw catalog dump vs. fixed Top-8 tool RAG vs. <code>mcp-sifter v0.2.1</code> across prompt tokens, multi-tool recall, 4-bit stability, uncached API cost, and runtime guards.</span>
+              <span data-zh><strong>一图看懂差异：</strong>全量直灌/人工切片 vs. 常规 Top-8 工具 RAG vs. <code>mcp-sifter v0.2.1</code> 在提示词体积、双工具召回、4-bit 稳态、云端账单与安全护栏上的直观对比。</span>
+            </span>
+            <span class="plate-zoom-hint"><span data-en>Click diagram to zoom</span><span data-zh>点击放大原图</span></span>
+          </figcaption>
+        </figure>
+
         <figure class="plate-figure">
           <button type="button" class="plate-trigger" data-lightbox-src="assets/architecture_funnel.svg" data-lightbox-title="mcp-sifter v0.2.1 3-Stage Conformal Funnel and Runtime Safety Guards" data-lightbox-title-zh="mcp-sifter v0.2.1 三阶段保形漏斗与运行时安全双护栏架构">
-            <img src="assets/architecture_funnel.svg" alt="mcp-sifter v0.2.1 3-stage funnel: Stage 0 Schema Denoiser and Offline Multi-View Enrichment, Stage 1 Online Ridge-Whitened MaxSim, Stage 1.5 Cross-Encoder Reranker and MultiClause Boole Conformal Pruning, and Runtime LoopGuard/TaintGuard" width="1240" height="496">
+            <img src="assets/architecture_funnel.svg" alt="mcp-sifter v0.2.1 3-stage funnel: Stage 0 Schema Denoiser and Offline Multi-View Enrichment, Stage 1 Online Ridge-Whitened MaxSim, Stage 1.5 Cross-Encoder Reranker and MultiClause Boole Conformal Pruning, and Runtime LoopGuard/TaintGuard" width="1240" height="496" loading="lazy">
           </button>
           <figcaption>
             <span>
@@ -1573,6 +1604,7 @@
           <article class="innovation-row">
             <div class="innovation-head">
               <h3>
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4L3 5z"/></svg>
                 <span data-en>1. Zero-Rule Stage-0 Schema Denoising</span>
                 <span data-zh>1. 零硬编码的 Stage-0 协议安全去噪</span>
               </h3>
@@ -1593,6 +1625,7 @@
           <article class="innovation-row">
             <div class="innovation-head">
               <h3>
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/></svg>
                 <span data-en>2. Online Ridge Whitening vs. Mean Centering</span>
                 <span data-zh>2. 在线岭白化与纯去均值的谱秩分离</span>
               </h3>
@@ -1614,6 +1647,7 @@
           <article class="innovation-row">
             <div class="innovation-head">
               <h3>
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M8.2 11 15.8 7M8.2 13l7.6 4"/></svg>
                 <span data-en>3. Multi-Clause Boole Conformal Funnel &amp; OOV Gate</span>
                 <span data-zh>3. 误差分解、多子句 Boole 保形漏斗与零 Token OOV 门</span>
               </h3>
@@ -1635,6 +1669,7 @@
           <article class="innovation-row">
             <div class="innovation-head">
               <h3>
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9zM9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/></svg>
                 <span data-en>4. 4-Bit Edge Stabilization &amp; Cloud Billing Compression</span>
                 <span data-zh>4. 端侧 4-Bit 量化稳态效应与云端成本压缩</span>
               </h3>
@@ -1655,6 +1690,7 @@
           <article class="innovation-row">
             <div class="innovation-head">
               <h3>
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v6c0 4.5 3 7.8 7 9 4-1.2 7-4.5 7-9V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg>
                 <span data-en>5. Sub-Millisecond Brent Loop &amp; Sink-Taint Guards</span>
                 <span data-zh>5. 亚毫秒级 Brent 长环路与高熵汇点污点双护栏</span>
               </h3>
@@ -2382,7 +2418,7 @@ verdict = taint_guard.check_tool_call("send_wire", tool_args)</code></pre>
 
         <div class="split-grid">
           <article class="boundary-sheet sheet-active">
-            <h3><code>mcp-sifter</code> — <span data-en>Black-Box Protocol Layer</span><span data-zh>黑盒协议代理层</span></h3>
+            <h3 class="heading-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4L3 5z"/></svg><span><code>mcp-sifter</code> — <span data-en>Black-Box Protocol Layer</span><span data-zh>黑盒协议代理层</span></span></h3>
             <p class="boundary-sub">
               <span data-en>Deploy today across any closed or open LLM (Apache-2.0, zero training).</span>
               <span data-zh>今天即可无痛部署到任意闭源/开源大模型前（Apache-2.0，零微调）。</span>
@@ -2395,7 +2431,7 @@ verdict = taint_guard.check_tool_call("send_wire", tool_args)</code></pre>
           </article>
 
           <article class="boundary-sheet sheet-whitebox">
-            <h3>PSD 2.0 — <span data-en>White-Box Native Static-KV Layer</span><span data-zh>白盒原生静态 KV 层</span></h3>
+            <h3 class="heading-icon"><svg class="ui-icon ui-icon-cobalt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="4" width="7" height="7" rx="1.5"/><rect x="3" y="13" width="7" height="7" rx="1.5"/><rect x="14" y="13" width="7" height="7" rx="1.5"/></svg><span>PSD 2.0 — <span data-en>White-Box Native Static-KV Layer</span><span data-zh>白盒原生静态 KV 层</span></span></h3>
             <p class="boundary-sub">
               <span data-en>Architecture specification &amp; 9-module verified suite (M1–M9) for open-weight models.</span>
               <span data-zh>面向开源权重模型的白盒架构规范与 9 模块验证套件（M1–M9）。</span>
@@ -2911,9 +2947,10 @@ verdict = taint_guard.check_tool_call("send_wire", tool_args)</code></pre>
           if (!dialog || !dialogBody || !dialogTitle) return;
           var zh = currentLang() === 'zh';
           var title = (zh && btn.dataset.lightboxTitleZh) ? btn.dataset.lightboxTitleZh : (btn.dataset.lightboxTitle || 'Diagram Preview');
+          var src = (zh && btn.dataset.lightboxSrcZh) ? btn.dataset.lightboxSrcZh : (btn.dataset.lightboxSrc || '');
           dialogBody.textContent = '';
           var img = document.createElement('img');
-          img.src = btn.dataset.lightboxSrc || '';
+          img.src = src;
           img.alt = title;
           dialogBody.appendChild(img);
           dialogTitle.textContent = title;
