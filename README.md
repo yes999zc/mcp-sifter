@@ -9,6 +9,7 @@
 <p>
   <a href="https://mcpsifter.bakeyzhang.dev"><img src="https://img.shields.io/badge/Website-mcpsifter.bakeyzhang.dev-1E40AF.svg?logo=githubpages&logoColor=white" alt="Website"></a>
   <a href="https://github.com/yes999zc/mcp-sifter/actions/workflows/ci.yml"><img src="https://github.com/yes999zc/mcp-sifter/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://doi.org/10.5281/zenodo.25775704"><img src="https://zenodo.org/badge/github/1516921242.svg" alt="Zenodo DOI"></a>
   <a href="https://github.com/yes999zc/mcp-sifter/releases/latest"><img src="https://img.shields.io/github/v/release/yes999zc/mcp-sifter?color=0A6B63&label=Release" alt="Release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-0A6B63.svg" alt="Apache-2.0 License"></a>
 </p>
@@ -222,9 +223,22 @@ python3 scripts/generate_charts.py
 
 ---
 
-## Contributing, Security & License
+## Citation, Contributing & License
+
+```bibtex
+@software{zhang2026mcpsifter,
+  author  = {Zhang, Cong},
+  title   = {mcp-sifter: Zero-Training MCP Tool Catalog Denoiser, 3-Stage Whitened Conformal Router, and Runtime Safety Proxy},
+  version = {v0.2.2},
+  year    = {2026},
+  month   = dec,
+  doi     = {10.5281/zenodo.25775704},
+  url     = {https://doi.org/10.5281/zenodo.25775704},
+  license = {Apache-2.0}
+}
+```
 
 - **License:** Open-source under the **Apache License 2.0** ([`LICENSE`](LICENSE) · [`NOTICE`](NOTICE)). Free for commercial, enterprise, and personal deployments.
 - **Contributing & Security:** See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`SECURITY.md`](SECURITY.md) (responsible disclosure for guard bypasses or proxy issues).
-- **Citation:** Metadata in [`CITATION.cff`](CITATION.cff).
+- **Citation:** Permanent Zenodo Concept DOI [`10.5281/zenodo.25775704`](https://doi.org/10.5281/zenodo.25775704) · [`CITATION.cff`](CITATION.cff).
 - **Ecosystem:** [mcpsifter.bakeyzhang.dev](https://mcpsifter.bakeyzhang.dev) · [psd.bakeyzhang.dev](https://psd.bakeyzhang.dev) · [bakeyzhang.dev](https://bakeyzhang.dev) · [GitHub Discussions](https://github.com/yes999zc/mcp-sifter/discussions) · [Issues](https://github.com/yes999zc/mcp-sifter/issues)

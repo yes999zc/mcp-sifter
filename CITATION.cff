@@ -4,7 +4,14 @@ message: "If you use mcp-sifter in your software, benchmarks, or research, pleas
 type: software
 version: "0.2.2"
 date-released: "2026-12-30"
-# doi: automatically assigned by Zenodo upon publishing GitHub Release v0.2.2
+doi: "10.5281/zenodo.25775704"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25775704"
+    description: "Concept DOI (always resolves to latest version)"
+  - type: doi
+    value: "10.5281/zenodo.25775705"
+    description: "Version v0.2.2 DOI"
 authors:
   - family-names: "Zhang"
     given-names: "Cong"

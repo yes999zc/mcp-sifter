@@ -30,6 +30,7 @@ dependencies = [
 Homepage = "https://mcpsifter.bakeyzhang.dev"
 Repository = "https://github.com/yes999zc/mcp-sifter"
 Issues = "https://github.com/yes999zc/mcp-sifter/issues"
+DOI = "https://doi.org/10.5281/zenodo.25775704"
 Author = "https://bakeyzhang.dev"
 
 [project.optional-dependencies]
