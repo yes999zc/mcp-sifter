@@ -2434,12 +2434,12 @@ verdict = taint_guard.check_tool_call("send_wire", tool_args)</code></pre>
           <article class="boundary-sheet sheet-whitebox">
             <h3 class="heading-icon"><svg class="ui-icon ui-icon-cobalt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="4" width="7" height="7" rx="1.5"/><rect x="3" y="13" width="7" height="7" rx="1.5"/><rect x="14" y="13" width="7" height="7" rx="1.5"/></svg><span>PSD 2.0 — <span data-en>White-Box Native Static-KV Layer</span><span data-zh>白盒原生静态 KV 层</span></span></h3>
             <p class="boundary-sub">
-              <span data-en>Architecture specification &amp; 9-module verified suite (M1–M9) for open-weight models.</span>
-              <span data-zh>面向开源权重模型的白盒架构规范与 9 模块验证套件（M1–M9）。</span>
+              <span data-en>Scalable static-KV architecture &amp; 3-pillar pure-CPU verification suite for open-weight models.</span>
+              <span data-zh>面向开源权重模型的可扩展静态 KV 架构与三大核心纯 CPU 验证套件。</span>
             </p>
             <ul class="boundary-list">
               <li><strong><span data-en>Model access:</span><span data-zh>模型依赖：</span></strong> <span data-en>Reads and updates internal Transformer KV states directly in open-weight edge or self-hosted deployments.</span><span data-zh>直接读写开源权重模型内部 Transformer KV 缓存状态，面向自建集群与边缘端设备。</span></li>
-              <li><strong><span data-en>Primary mechanism:</span><span data-zh>核心机理：</span></strong> <span data-en>Dynamic block KV with unified RoPE alignment, 0%-padding Paley-Kronecker 4-bit quantization, cross-turn execution DAGs, and 3D spatial grounding.</span><span data-zh>动态分块 KV 统一 RoPE 对齐、零填充 4-bit Hadamard 量化、跨轮执行 DAG 与三维空间锚定。</span></li>
+              <li><strong><span data-en>Primary mechanism:</span><span data-zh>核心机理：</span></strong> <span data-en>Dynamic block KV with unified RoPE alignment, Mondrian-k conformal escalation, and 0%-padding Paley-Kronecker 4-bit quantization over Apple MLX.</span><span data-zh>动态分块 KV 统一 RoPE 对齐、Mondrian-k 保形端云升级与基于 Apple MLX 的零填充 4-bit Hadamard 量化。</span></li>
               <li><strong><span data-en>Where to read:</span><span data-zh>延伸阅读：</span></strong> <a href="https://psd.bakeyzhang.dev/">psd.bakeyzhang.dev</a> / <a href="https://doi.org/10.5281/zenodo.25436807">DOI 10.5281/zenodo.25436807</a></li>
             </ul>
           </article>
